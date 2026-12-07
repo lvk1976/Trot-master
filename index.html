@@ -1552,7 +1552,7 @@ const PATHV=[{"id": "montmirail", "n": "Montmirail", "reg": "Sarthe", "L": 1000,
    VENUES.push(V);}
   V.surf=P.id==='paris'?'machefer':P.surf;V.right=!!P.right;if(P.L&&P.ok[2]&&!V.track){const st=Math.round(P.L*(P.L>1700?0.27:0.25));V.st=st;V.tu=Math.round(P.L/2-st);}V._ti=null;
   if(k<25&&V.id!=='laval'&&!t('city')){V.stand=(P.stand==='perche'||P.stand==='vibraye'||P.stand==='ecommoy'||P.stand==='sable')?P.stand:'champetre';V.city=0;V.grass=GRASS.camp;V.trees=Math.max(V.trees||0,900);V.sc=null;}
-  V.mood=P.mood;if(t('mount'))V.mount=true;V.castle=t('castle');V.forest=t('forest');V.picnic=t('picnic');V.games=t('games');V.fair=t('fair');V.perche=t('perche');V.vib=t('vib');V.ecom=t('ecom');if(V.ecom)V.pines=170;V.sab=t('sab');V.deco=V.perche||V.vib||V.ecom||V.sab;if(V.perche){V.plots=true;V.plotCap=0xf6f6f2;V.plotStep=9;V.mmIn=true;}if(k>=25&&!V.sc&&V.id!=='paris'&&V.id!=='laval')V.sc=SC[k%SC.length];
+  V.mood=P.mood;if(t('mount'))V.mount=true;V.castle=t('castle');V.forest=t('forest');V.picnic=t('picnic');V.games=t('games');V.fair=t('fair');V.perche=t('perche');V.vib=t('vib');V.ecom=t('ecom');if(V.ecom)V.pines=170;V.sab=t('sab');V.deco=V.perche||V.vib||V.ecom||V.sab;if(V.vib){V.st=200;V.tu=400;V._ti=null;}if(V.perche){V.plots=true;V.plotCap=0xf6f6f2;V.plotStep=9;V.mmIn=true;}if(k>=25&&!V.sc&&V.id!=='paris'&&V.id!=='laval')V.sc=SC[k%SC.length];
   const ck=(ok,txt)=>ok?txt:txt+' (à vérifier)';
   V.info=[ck(P.ok[0],{herbe:'Herbe',sable:'Sable',sablegris:'Sable gris',rose:'Sable rose',rouge:'Pouzzolane',machefer:'Mâchefer',cendree:'Cendrée'}[P.surf]||P.surf),ck(P.ok[1],P.right?'corde à droite':'corde à gauche'),P.L&&P.ok[2]?P.L.toLocaleString('fr-FR')+' m':'longueur à vérifier'].join(' · ');}})();
 function pathGeo(){const pg=document.getElementById('page'),W=Math.max(320,Math.min(560,(pg&&pg.clientWidth)||390)),N=PATHV.length,SP=158,H=170+N*SP+90,pts=[];
@@ -2081,7 +2081,7 @@ function pylonPs(){return VENUE&&VENUE.track?[60,220,...SEGS.slice(1).map(s=>s.p
 // ---------- giant screen (live feed of the leader) ----------
 const screenRT=new THREE.WebGLRenderTarget(512,288);screenRT.texture.encoding=THREE.sRGBEncoding;
 const tvCam=new THREE.PerspectiveCamera(40,512/288,0.5,900);
-const PANO={paris:{src:'assets/pano_vincennes.webp',rep:8,r:950,h:165,y:-30,rot:0,tree:0xc9bf8c,fog:0x8a9364},montmirail:{src:'assets/pano_montmirail.webp',rep:6,r:950,h:150,y:-26,rot:0,tree:0xd4ca98,fog:0xa49c6a}};
+const PANO={paris:{src:'assets/pano_vincennes.webp',rep:8,r:950,h:165,y:-30,rot:0,tree:0xc9bf8c,fog:0x8a9364},montmirail:{src:'assets/pano_montmirail.webp',rep:6,r:950,h:150,y:-26,rot:0,tree:0xd4ca98,fog:0xa49c6a},vibraye:{src:'assets/pano_vibraye.webp',rep:10,r:800,h:190,y:-22,rot:0,tree:0xffffff,fog:0x6f8a5a}};
 function buildVenue(V){CROWD.u.uLight.value=V.night?0.62:1;if(TRACK_W!==(V.tw||19.5)){TRACK_W=V.tw||19.5;V._ti=null;}
   if(VG){scene.remove(VG);const seen=new Set();VG.traverse(o=>{if(o.geometry)o.geometry.dispose();const ms=o.material?(Array.isArray(o.material)?o.material:[o.material]):[];
     for(const m of ms){if(!m||seen.has(m)||m===TREE_MAT)continue;seen.add(m);for(const k of ['map','emissiveMap']){const t=m[k];if(t&&!(t.userData&&t.userData.keep)&&t!==TREE_TEX&&t!==screenRT.texture){t.dispose();if(t._cv){t._cv.width=t._cv.height=1;t._cv=null;}}}m.dispose();}});}
@@ -2550,7 +2550,10 @@ if(V.deco)try{const ST_=standOf(V),fp=trackPos(FINISH_P,0),cx=fp.x-DIR*ST_.len*0
   // barnum bleu
   {const mx=cx+DIR*(len/2+14),mz=z0+8,my=terrainH(mx,mz),mq=new THREE.Group();mq.position.set(mx,my,mz);g.add(mq);const bl=SM({color:0x3a8fc8,roughness:.6}),wt=SM({color:0xeeeeee,metalness:.3});
    const rf=new THREE.Mesh(new THREE.ConeGeometry(6.4,1.6,4),bl);rf.rotation.y=Math.PI/4;rf.scale.set(1.4,1,1);rf.position.y=3.4;mq.add(rf);const vl=new THREE.Mesh(new THREE.BoxGeometry(12.5,0.6,9),bl);vl.position.y=2.4;mq.add(vl);
-   for(const ox of [-6,6])for(const oz of [-4.4,4.4]){const p=new THREE.Mesh(new THREE.CylinderGeometry(0.06,0.06,2.4,5),wt);p.position.set(ox,1.2,oz);mq.add(p);}for(let i=0;i<8;i++)crowd2(mx+rnd(-5,5),my,mz+rnd(-3,3));}}
+   for(const ox of [-6,6])for(const oz of [-4.4,4.4]){const p=new THREE.Mesh(new THREE.CylinderGeometry(0.06,0.06,2.4,5),wt);p.position.set(ox,1.2,oz);mq.add(p);}for(let i=0;i<8;i++)crowd2(mx+rnd(-5,5),my,mz+rnd(-3,3));}
+  // bosquet d'arbres au milieu de l'intérieur, décalé vers un virage (vue aérienne)
+  {const c0=-DIR*ST*0.18,pts=[];for(let i=0;i<14;i++){const a=rnd(0,6.283),d=Math.sqrt(Math.random())*1;pts.push([c0+Math.cos(a)*d*26,Math.sin(a)*d*11]);}let q=0;
+   plantTrees(g,0,pts.length,()=>pts[q++]||null,()=>{const k=rnd(1.0,1.5);return [11*k,15*k];});}}
  else if(V.sab){ // Sablé : tour métallique à escaliers, hangars bardés gris à toit vert, parasols verts, haies, clocher au loin
   const gr=SM({color:0xb9bdbf,roughness:.5,metalness:.5}),dk=new THREE.MeshStandardMaterial({color:0x26313b,roughness:.1,metalness:.5}),grn=SM({color:0x5f9a4c,roughness:.6});
   {const tx=cx-DIR*(len/2+8),tz=z0+2,ty=terrainH(tx,tz),tw=new THREE.Group();tw.position.set(tx,ty,tz);g.add(tw);
