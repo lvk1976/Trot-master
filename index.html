@@ -1983,7 +1983,7 @@ let skyMat=null,hillMat=null;
        pos.push(Math.cos(a)*r,y,Math.sin(a)*r);const sh=0.78+0.22*t+rnd(-.03,.03);col.push(sh,sh,sh);
        if(i<NA&&j<NR){const k=i*(NR+1)+j;idx.push(k,k+NR+1,k+1,k+1,k+NR+1,k+NR+2);}}}
    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.setIndex(idx);g.computeVertexNormals();
-   const m=new THREE.Mesh(g,mat);m.renderOrder=-8;scene.add(m);};
+   const m=new THREE.Mesh(g,mat);m.renderOrder=-8;scene.add(m);(window.__ridges=window.__ridges||[]).push(m);};
  ridge(1180,260,170,30,7.3,hillMat2);ridge(930,220,90,12,2.1,hillMat);
 }
 const hemi=new THREE.HemisphereLight(0xdcecff,0x5d7440,0.7);scene.add(hemi);
@@ -2037,6 +2037,7 @@ function buildTheme(V){
   if(V.city&&!PANO[V.id]){const n=90,b=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),SM({color:0xffffff,roughness:.6,metalness:.2}),n);
     for(let i=0;i<n;i++){const a=rnd(-0.9,0.9)+Math.PI*1.5,r=rnd(700,900),w=rnd(20,45),h=rnd(18,V.city),d=rnd(20,40);M4.makeScale(w,h,d);M4.setPosition(Math.cos(a)*r*1.4,h/2-4,Math.sin(a)*r);b.setMatrixAt(i,M4);C.setHSL(rnd(.55,.62),rnd(.05,.2),rnd(.55,.82));if(b.setColorAt)b.setColorAt(i,C);}
     add(b);}
+  for(const r of (window.__ridges||[]))r.visible=!PANO[V.id]; // collines génériques masquées là où un panorama peint existe
   if(hillMat){const hz=new THREE.Color(0xc4d3dc);hillMat.color.set(V.hill||0x6f8f6a).lerp(hz,0.35);if(window.__hillMat2)window.__hillMat2.color.set(V.hill||0x6f8f6a).lerp(hz,0.62);}
 }
 function applyLighting(V){
