@@ -1120,6 +1120,17 @@ body.essai #ehud .eh-risk,body.essai #ehud .eh-gauges{display:none!important}
 #tuto .tt-nav button{flex:1;border:0;border-radius:14px;padding:13px;font:900 15px system-ui}
 #tuto .tt-nav .pv{flex:0 0 70px;background:rgba(255,255,255,.12);color:#fff}
 #tuto .tt-nav .nx{background:linear-gradient(180deg,#ffe07a,#e3a41c);color:#2a1a00;box-shadow:0 4px 0 #8a5a06}
+
+#tuto .tt-stage{display:flex;flex-direction:column;background:linear-gradient(180deg,#0b1338,#101a4a)}
+#tuto .tt-img{position:relative;width:100%;aspect-ratio:16/9;flex:none;overflow:hidden}
+#tuto .tt-img .tt-bg{inset:-4%}
+#tuto .tt-img .tt-bg::after{background:linear-gradient(180deg,rgba(7,11,34,0) 55%,rgba(11,19,56,.95))}
+#tuto .tt-anim{position:relative;flex:1;min-height:150px}
+#tuto .tt-anim>*{margin-top:0!important}
+#tuto .ta-big{font-size:64px}
+#tuto .ta-g{top:6px}#tuto .ta-gl{top:68px}#tuto .ta-reins{position:absolute;top:92px}
+#tuto .ta-reins .ta-bar{height:96px}#tuto .ta-reins .ta-rl{gap:30px}
+#tuto .ta-stars{position:absolute;top:10px}#tuto .ta-lv{bottom:10px}
 /* petites animations */
 .ta-stars{display:flex;gap:8px;font-size:40px;margin-top:-30px}.ta-stars span{opacity:0;transform:scale(.3);animation:tapop .5s cubic-bezier(.3,1.6,.5,1) forwards;filter:drop-shadow(0 2px 6px rgba(0,0,0,.6))}
 @keyframes tapop{to{opacity:1;transform:scale(1)}}
@@ -1141,6 +1152,7 @@ body.essai #ehud .eh-risk,body.essai #ehud .eh-gauges{display:none!important}
 @keyframes tagrow{to{transform:scaleY(1)}}
 .ta-big{font-size:74px;margin-top:-40px;animation:tabob 2.4s ease-in-out infinite;filter:drop-shadow(0 6px 12px rgba(0,0,0,.6))}@keyframes tabob{50%{transform:translateY(-8px) rotate(-3deg)}}
 .ta-cas{width:110px;height:110px;border-radius:24px;margin-top:-40px;box-shadow:0 0 0 3px #ffd257,0 10px 24px rgba(0,0,0,.6);animation:tabob 2.4s ease-in-out infinite;background-size:cover}
+.ttl-tuto{position:relative;z-index:2;display:block;margin:10px auto 0;background:rgba(10,16,40,.55);border:1px solid rgba(255,210,87,.55);color:#ffe9a8;border-radius:999px;padding:8px 16px;font:800 13px system-ui;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
 .hmini button.tutb{background:linear-gradient(180deg,#3a5bff,#2238b8)!important;color:#fff}
 </style>
 </head>
@@ -4533,7 +4545,7 @@ function careerModalClick(d){const H=prof.horse,ca=careToday(H);
     (async()=>{const t1=await nameTaken('dn',drv),t2=await nameTaken('en',ec);if(b){b.disabled=false;b.textContent='VALIDER MON PROFIL';}
       if(t1){er.textContent=`« ${drv} » est déjà pris par un autre joueur : choisis un autre nom de driver`;return;}if(t2){er.textContent=`L’écurie « ${ec} » existe déjà : choisis un autre nom`;return;}
       prof.ident={drv,ec,design:I.design,c1:I.c1,c2:I.c2,at:Date.now()};cfg.pseudo=drv;cfg.design=I.design;cfg.c1=I.c1;cfg.c2=I.c2;if(!wallet.designs.includes(I.design))wallet.designs.push(I.design);saveCfg();identRegister();
-      modalKind=null;$('#modal').classList.add('hidden');toastApp(`Bienvenue, ${drv} !`);renderApp();rebuildPreview();if(!prof.tutoSeen)setTimeout(openTuto,400);})();return true;}
+      modalKind=null;$('#modal').classList.add('hidden');toastApp(`Bienvenue, ${drv} !`);renderApp();rebuildPreview();})();return true;}
   if(d.crnew){closeModal();openCreate();return true;}
   if(d.rename){openModal('rename');return true;}
   if(d.renameok){const H=prof.horse,nm=(($('#rname')||{}).value||'').trim().slice(0,22);if(!nm){toastApp('Nom vide');return true;}
@@ -4753,7 +4765,8 @@ function renderApp(){
      <div class="ttl-logo"><svg viewBox="0 0 300 60"><defs><linearGradient id="tg1" x1="0" x2="1"><stop offset="0" stop-color="#ffd257" stop-opacity="0"/><stop offset=".55" stop-color="#ffd257"/><stop offset="1" stop-color="#fff3b8"/></linearGradient></defs><path d="M6 52 C90 30 190 22 296 8 C200 34 110 44 6 52Z" fill="url(#tg1)"/><path d="M40 58 C120 44 210 38 290 26 C210 46 130 54 40 58Z" fill="url(#tg1)" opacity=".6"/></svg>
       <b>TROT</b><span>MASTER</span><small>COURSE • STRATÉGIE • PASSION</small></div>
      <div class="ttl-sp"></div>
-     <button class="ttl-play" data-t="${prof.allUnl?'accueil':'parcours'}">▶ JOUER</button>
+     ${!prof.tutoSeen&&!prof.ident?`<button class="ttl-play" data-tuto="play">▶ JOUER</button>`:`<button class="ttl-play" data-t="${prof.allUnl?'accueil':'parcours'}">▶ JOUER</button>`}
+     <button class="ttl-tuto" data-tuto="1">❓ Découvrir le jeu en 1 minute</button>
      <div class="ttl-bar"><button data-t="classement"><i>🏆</i>Classements</button><button data-t="recomp"><i>🎁</i>Récompenses${dailyN?`<u>${dailyN}</u>`:''}</button><button data-t="boutique"><i>🛒</i>Boutique</button><button data-t="infos"><i>ℹ️</i>Infos</button></div></div>`;
   }else if(appTab==='accueil'){
     const rI=rankIdx(),rn=rankNext(),xpPct=rn?Math.min(100,(prof.dxp-RANK_RQ[rI].xp)/(rn.q.xp-RANK_RQ[rI].xp)*100):100;checkUnlocks();
@@ -5046,7 +5059,7 @@ function appClick(e){
     b.textContent='Réinitialisation…';window.saveCfg=()=>{};const wipe=()=>{try{['trotcfg10','trotwallet10','trotprof11','trotts'].forEach(k=>localStorage.removeItem(k));}catch(e){}location.reload();};
     (async()=>{try{const D=CLOUD.doc;CLOUD.doc=null;if(D)await Promise.race([D.set({ts:Date.now(),reset:1}),new Promise(r=>setTimeout(r,4000))]);}catch(e){}wipe();})();return;}
   else if(d.avis){openAvis();}
-  else if(d.tuto){openTuto();}
+  else if(d.tuto){ttPlay=d.tuto==='play';openTuto();}
   else if(d.resetask){openModal('resetq');}
   else if(d.film){prof.film=!prof.film;saveCfg();toastApp(prof.film?'🎬 Mode tournage activé : tous les hippodromes sont ouverts':'Mode tournage désactivé');renderApp();}
   else if(d.mute){setMute(!muted);$('#bSnd').textContent=muted?'🔇':'🔊';}
@@ -5297,29 +5310,29 @@ document.addEventListener('pointerdown',()=>{if(!AC||AC.state!=='running')audioI
 
 // ---------- Tutoriel « Découvrir Trot Master » : diapositives animées + voix ----------
 const DTUT=[
- {k:'Bienvenue',img:'hero.webp',t:'Bienvenue dans Trot Master',x:'Deviens le meilleur driver de trot. Tu pilotes ton cheval toi-même, en attelé comme en monté, des petits hippodromes de province jusqu’au Prix d’Amérique.',a:'<div class="ta-big">🏇</div>'},
- {k:'Ton identité',img:'card_profil.jpg',t:'Ton écurie, ton driver, ta casaque',x:'Au début, tu choisis le nom de ton écurie, ton nom de driver et ta casaque. C’est ta casaque que tu portes dans chaque course.',a:()=>`<div class="ta-cas" style="background-image:url(${casaquePreview(cfg.design||'manches',cfg.c1||'#d62b2b',cfg.c2||'#fff')})"></div>`},
- {k:'Le parcours',img:'map1.jpg',t:'Le parcours des 50 hippodromes',x:'Tu avances d’hippodrome en hippodrome. Avant chaque course, tu choisis ton niveau : Débutant, Médium ou Confirmé. Plus c’est difficile, plus tu gagnes d’étoiles. Cinq étoiles débloquent l’hippodrome suivant.',a:'<div class="ta-stars">'+[0,1,2,3,4].map(i=>`<span style="animation-delay:${0.3+i*0.35}s">⭐</span>`).join('')+'</div><div class="ta-lv"><div style="animation-delay:2.2s">🟢<b>Débutant</b>1er : 2 ⭐</div><div style="animation-delay:2.5s">🟠<b>Médium</b>1er : 3 ⭐</div><div style="animation-delay:2.8s">🔴<b>Confirmé</b>1er : 5 ⭐</div></div>'},
- {k:'Piloter',img:'hip_paris.jpg',t:'Les rênes entre tes pouces',x:'Pose tes deux pouces sur l’écran. Monte-les pour rendre les rênes et accélérer, descends-les pour tirer et calmer ton cheval. Surveille l’endurance, la vitesse et la stabilité : s’il perd l’équilibre, il part au galop.',a:'<div class="ta-g"><div style="--c:#38b6ff">❤️</div><div style="--c:#ffd257">⚡</div><div style="--c:#3fdc7a">⚖️</div></div><div class="ta-gl"><span>Endurance</span><span>Vitesse</span><span>Stabilité</span></div><div class="ta-reins" style="margin-top:120px"><div class="ta-rl"><span>⬆ Rendre</span><span>⬇ Tirer</span></div><div class="ta-bar"><i></i></div></div>'},
- {k:'Tes atouts',img:'hip_enghien.jpg',t:'À l’abri, œillères et bouchons',x:'Derrière un autre cheval, à l’abri, il récupère. Baisse les œillères une fois dans la course pour un petit coup de fouet, et enlève les bouchons dans les six cents derniers mètres pour le sprint. Les yeux sur les côtés te montrent ce qui arrive.',a:'<div class="ta-un"><div style="animation-delay:.3s">🐴 À l’abri : il souffle et récupère</div><div style="animation-delay:1s">🎭 Œillères : un coup de boost, une fois</div><div style="animation-delay:1.7s">🎧 Bouchons : le sprint final, dès 600 m</div><div style="animation-delay:2.4s">👀 Regarde à gauche et à droite</div></div>'},
- {k:'Ce que tu débloques',img:'mapA.jpg',t:'Le jeu s’ouvre au fil du parcours',x:'Plus tu avances, plus le jeu s’agrandit : le trot monté, la légende de la semaine, ton écurie, la compétition avec les plus grandes courses, puis la carrière et le calendrier.',a:()=>'<div class="ta-un">'+Object.values(FEAT).sort((a,b)=>a[0]-b[0]).map((f,i)=>`<div style="animation-delay:${0.25+i*0.45}s"><u>Étape ${f[0]+1}</u>${esc(f[1])}</div>`).join('')+'</div>'},
+ {k:'Bienvenue',img:'tt_logo.jpg',t:'Bienvenue dans Trot Master',x:'Deviens le meilleur driver de trot. Tu pilotes ton cheval toi-même, en attelé comme en monté, des petits hippodromes de province jusqu’au Prix d’Amérique.',a:'<div class="ta-big">🏇</div>'},
+ {k:'Ton identité',img:'tt_cheval.jpg',t:'Ton écurie, ton driver, ta casaque',x:'Au début, tu choisis le nom de ton écurie, ton nom de driver et ta casaque. C’est ta casaque que tu portes dans chaque course.',a:()=>`<div class="ta-cas" style="background-image:url(${casaquePreview(cfg.design||'manches',cfg.c1||'#d62b2b',cfg.c2||'#fff')})"></div>`},
+ {k:'Le parcours',img:'splash.jpg',t:'Le parcours des 50 hippodromes',x:'Tu avances d’hippodrome en hippodrome. Avant chaque course, tu choisis ton niveau : Débutant, Médium ou Confirmé. Plus c’est difficile, plus tu gagnes d’étoiles. Cinq étoiles débloquent l’hippodrome suivant.',a:'<div class="ta-stars">'+[0,1,2,3,4].map(i=>`<span style="animation-delay:${0.3+i*0.35}s">⭐</span>`).join('')+'</div><div class="ta-lv"><div style="animation-delay:2.2s">🟢<b>Débutant</b>1er : 2 ⭐</div><div style="animation-delay:2.5s">🟠<b>Médium</b>1er : 3 ⭐</div><div style="animation-delay:2.8s">🔴<b>Confirmé</b>1er : 5 ⭐</div></div>'},
+ {k:'Piloter',img:'tt_piloter.jpg',t:'Les rênes entre tes pouces',x:'Pose tes deux pouces sur l’écran. Monte-les pour rendre les rênes et accélérer, descends-les pour tirer et calmer ton cheval. Surveille l’endurance, la vitesse et la stabilité : s’il perd l’équilibre, il part au galop.',a:'<div class="ta-g"><div style="--c:#38b6ff">❤️</div><div style="--c:#ffd257">⚡</div><div style="--c:#3fdc7a">⚖️</div></div><div class="ta-gl"><span>Endurance</span><span>Vitesse</span><span>Stabilité</span></div><div class="ta-reins" style="margin-top:120px"><div class="ta-rl"><span>⬆ Rendre</span><span>⬇ Tirer</span></div><div class="ta-bar"><i></i></div></div>'},
+ {k:'Tes atouts',img:'intro1.jpg',t:'À l’abri, œillères et bouchons',x:'Derrière un autre cheval, à l’abri, il récupère. Baisse les œillères une fois dans la course pour un petit coup de fouet, et enlève les bouchons dans les six cents derniers mètres pour le sprint. Les yeux sur les côtés te montrent ce qui arrive.',a:'<div class="ta-un"><div style="animation-delay:.3s">🐴 À l’abri : il souffle et récupère</div><div style="animation-delay:1s">🎭 Œillères : un coup de boost, une fois</div><div style="animation-delay:1.7s">🎧 Bouchons : le sprint final, dès 600 m</div><div style="animation-delay:2.4s">👀 Regarde à gauche et à droite</div></div>'},
+ {k:'Ce que tu débloques',img:'hero.webp',t:'Le jeu s’ouvre au fil du parcours',x:'Plus tu avances, plus le jeu s’agrandit : le trot monté, la légende de la semaine, ton écurie, la compétition avec les plus grandes courses, puis la carrière et le calendrier.',a:()=>'<div class="ta-un">'+Object.values(FEAT).sort((a,b)=>a[0]-b[0]).map((f,i)=>`<div style="animation-delay:${0.25+i*0.45}s"><u>Étape ${f[0]+1}</u>${esc(f[1])}</div>`).join('')+'</div>'},
  {k:'Mon écurie',img:'card_ecurie.jpg',t:'Ton propre cheval',x:'Dans ton écurie, tu crées ou tu achètes ton cheval avec tes gains, tu l’entraînes, tu le soignes et tu tentes sa qualification. Il garde sa forme et sa fraîcheur : bien géré, il progresse de course en course.',a:'<div class="ta-big">🐎</div>',soon:'Fraîcheur et forme : bientôt'},
  {k:'Carrière',img:'card_carriere.jpg',t:'Une carrière, un calendrier',x:'Ton cheval court contre ceux de son âge jusqu’à cinq ans, puis contre les chevaux d’âge jusqu’à neuf ans. Tu choisis tes courses dans le calendrier, tu l’inscris et tu paies l’engagement. Laisse-lui du repos entre deux courses : un cheval reposé est plus performant.',a:'<div class="ta-cal">'+Array.from({length:28},(_,i)=>`<div class="${[3,17].includes(i)?'r':[4,5,6,7,8,18,19,20].includes(i)?'z':''}" style="animation-delay:${0.1+i*0.05}s">${[3,17].includes(i)?'🏁':i+1}</div>`).join('')+'</div><div class="ta-cl"><span style="--c:#3fdc7a">Course</span><span style="--c:rgba(120,170,255,.6)">Repos</span></div>',soon:'Calendrier par âge : bientôt'},
  {k:'Revivre',img:'card_compet.jpg',t:'Revis les plus grandes courses',x:'Prix d’Amérique, Prix de France, Prix de Cornulier : prends la place d’un driver et revis ces courses mythiques, avec le speaker qui annonce le départ.',a:'<div class="ta-big">🏆</div>'},
- {k:'Classements',img:'intro2.jpg',t:'Classements et récompenses',x:'Chaque victoire te rapporte des points de driver, encore plus en Confirmé. Chaque mois, les meilleurs de France et du monde seront récompensés. Et chaque jour, tente ta chance à la roue.',a:'<div class="ta-pod"><div style="height:80px;animation-delay:.6s">2<small>🇫🇷</small></div><div style="height:110px;animation-delay:.2s">1<small>👑</small></div><div style="height:60px;animation-delay:1s">3<small>🌍</small></div></div>',soon:'Classements mensuels : bientôt'},
- {k:'À toi de jouer',img:'intro1.jpg',t:'C’est parti !',x:'Commence par Montmirail, en Débutant, pour prendre les rênes en main. Bonne course !',a:'<div class="ta-big">🏁</div>',last:1}];
-let ttI=0,ttVoice=true,ttTimer=null;try{ttVoice=localStorage.getItem('tutoVoice')!=='0';}catch(e){}
+ {k:'Classements',img:'card_profil.jpg',t:'Classements et récompenses',x:'Chaque victoire te rapporte des points de driver, encore plus en Confirmé. Chaque mois, les meilleurs de France et du monde seront récompensés. Et chaque jour, tente ta chance à la roue.',a:'<div class="ta-pod"><div style="height:80px;animation-delay:.6s">2<small>🇫🇷</small></div><div style="height:110px;animation-delay:.2s">1<small>👑</small></div><div style="height:60px;animation-delay:1s">3<small>🌍</small></div></div>',soon:'Classements mensuels : bientôt'},
+ {k:'À toi de jouer',img:'intro2.jpg',t:'C’est parti !',x:'Crée ton profil, puis commence par Montmirail en Débutant pour prendre les rênes en main. Bonne course !',a:'<div class="ta-big">🏁</div>',last:1}];
+let ttI=0,ttVoice=true,ttTimer=null,ttPlay=false;try{ttVoice=localStorage.getItem('tutoVoice')!=='0';}catch(e){}
 function ttSpeak(txt,onEnd){try{if(!ttVoice||muted||!window.speechSynthesis){onEnd&&(ttTimer=setTimeout(onEnd,7000));return;}speechSynthesis.cancel();
   const vs=speechSynthesis.getVoices(),v=vs.find(x=>/^fr(-|_)FR/i.test(x.lang))||vs.find(x=>/^fr/i.test(x.lang));const u=new SpeechSynthesisUtterance(txt);u.lang='fr-FR';if(v)u.voice=v;u.rate=1.04;u.onend=()=>{if(onEnd)ttTimer=setTimeout(onEnd,1200);};speechSynthesis.speak(u);}catch(e){onEnd&&(ttTimer=setTimeout(onEnd,7000));}}
 function ttShow(i){clearTimeout(ttTimer);ttI=Math.max(0,Math.min(DTUT.length-1,i));const S=DTUT[ttI],dur=Math.max(6,S.x.length/14);
   $('#ttDots').innerHTML=DTUT.map((_,j)=>`<i class="${j<ttI?'on':j===ttI?'cur':''}" style="--d:${dur}s"></i>`).join('');
-  $('#ttStage').innerHTML=`<div class="tt-bg" style="background-image:url(assets/${S.img})"></div><div class="tt-anim">${typeof S.a==='function'?S.a():S.a}</div><div class="tt-k">${ttI+1}/${DTUT.length} · ${esc(S.k)}</div>${S.soon?`<div class="tt-soon">${esc(S.soon)}</div>`:''}`;
+  $('#ttStage').innerHTML=`<div class="tt-img"><div class="tt-bg" style="background-image:url(assets/${S.img})"></div></div><div class="tt-anim">${typeof S.a==='function'?S.a():S.a}</div><div class="tt-k">${ttI+1}/${DTUT.length} · ${esc(S.k)}</div>${S.soon?`<div class="tt-soon">${esc(S.soon)}</div>`:''}`;
   $('#ttTx').innerHTML=`<h2>${esc(S.t)}</h2><p>${esc(S.x)}</p>`;
-  $('#ttPrev').style.visibility=ttI?'visible':'hidden';$('#ttNext').textContent=S.last?'🏁 COMMENCER LE PARCOURS':'SUIVANT ›';$('#ttVoice').textContent=ttVoice?'🔊':'🔇';
+  $('#ttPrev').style.visibility=ttI?'visible':'hidden';$('#ttNext').textContent=S.last?'▶ JOUER':'SUIVANT ›';$('#ttVoice').textContent=ttVoice?'🔊':'🔇';
   ttSpeak(S.t+'. '+S.x,S.last?null:()=>ttShow(ttI+1));}
 window.__tuto=()=>openTuto();
 function openTuto(){prof.tutoSeen=1;saveCfg();$('#tuto').classList.remove('hidden');ttShow(0);}
-function closeTuto(go){clearTimeout(ttTimer);try{speechSynthesis.cancel();}catch(e){}$('#tuto').classList.add('hidden');if(go){appTab='parcours';renderApp();}else renderApp();}
+function closeTuto(go){clearTimeout(ttTimer);try{speechSynthesis.cancel();}catch(e){}$('#tuto').classList.add('hidden');if(go||ttPlay){appTab=prof.allUnl?'accueil':'parcours';}ttPlay=false;renderApp();}
 $('#ttNext').addEventListener('click',()=>{if(DTUT[ttI].last)closeTuto(true);else ttShow(ttI+1);});
 $('#ttPrev').addEventListener('click',()=>ttShow(ttI-1));
 $('#ttSkip').addEventListener('click',()=>closeTuto(false));
