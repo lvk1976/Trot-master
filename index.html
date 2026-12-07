@@ -2072,7 +2072,7 @@ function buildVenue(V){CROWD.u.uLight.value=V.night?0.62:1;if(TRACK_W!==(V.tw||1
     const mat=new THREE.MeshBasicMaterial({map:tex,transparent:true,side:THREE.BackSide,depthWrite:false,fog:false,color:V.night?0x4a5070:0xe8ecf0});
     const cy=new THREE.Mesh(geo,mat);cy.position.set(mx,Hh/2+(PANO[V.id].y||-8),mz);cy.rotation.y=PANO[V.id].rot||0;cy.renderOrder=-9;VG.add(cy);
     // sol lointain : grand disque vert olive (pris dans la brume) pour qu'aucun vide clair n'apparaisse entre la pelouse et le panorama, où que soit la caméra
-    {const gd=new THREE.Mesh(new THREE.RingGeometry(300,R*1.15,96,1),new THREE.MeshLambertMaterial({color:PANO[V.id].fog||0x7d8a5a}));gd.rotation.x=-Math.PI/2;gd.position.set(mx,-3,mz);gd.renderOrder=-7;VG.add(gd);}
+    {const gd=new THREE.Mesh(new THREE.RingGeometry(300,R*1.15,96,1),new THREE.MeshBasicMaterial({color:PANO[V.id].fog||0x7d8a5a,depthWrite:false,fog:false}));gd.rotation.x=-Math.PI/2;gd.position.set(mx,-14,mz);gd.renderOrder=-7;VG.add(gd);}
     // lisière : une 2e couronne plus proche, avec seulement la forêt du bas du panorama, pour fondre la pelouse dans le décor
     {const t2=tex.clone();t2.needsUpdate=true;t2.repeat.set((PANO[V.id].rep||8)*1.5,0.5);t2.offset.set(0.2,0);const R2=R*0.68,H2=46,g2=new THREE.CylinderGeometry(R2,R2,H2,96,1,true);
      const m2=new THREE.MeshBasicMaterial({map:t2,transparent:true,alphaTest:0.05,side:THREE.BackSide,depthWrite:false,fog:false,color:V.night?0x3a4060:0xd4d8d2});const c2=new THREE.Mesh(g2,m2);c2.position.set(mx,H2/2-6,mz);c2.renderOrder=-8;VG.add(c2);}}
