@@ -92,7 +92,7 @@ input[type=text]{width:100%;background:rgba(255,255,255,.07);border:1px solid va
 .zhint{position:absolute;bottom:12px;font-size:10px;font-weight:800;letter-spacing:1px;color:rgba(255,255,255,.6);text-transform:uppercase;text-shadow:0 1px 3px #000;pointer-events:none}
 #hL{left:12px}#hR{right:12px}
 /* results */
-#results{z-index:6;position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(520px,94vw);max-height:92vh;overflow-y:auto;background:rgba(10,15,12,.92);border:1px solid var(--line);border-radius:18px;padding:16px;touch-action:pan-y}
+#results{padding-bottom:calc(16px + env(safe-area-inset-bottom))!important;max-height:calc(100dvh - 24px)!important;z-index:6;position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(520px,94vw);max-height:92vh;overflow-y:auto;background:rgba(10,15,12,.92);border:1px solid var(--line);border-radius:18px;padding:16px;touch-action:pan-y}
 .verdict{font-size:28px;font-weight:900;margin:2px 0 8px}
 table{width:100%;border-collapse:collapse;font-size:13px}
 th,td{padding:6px 4px;text-align:left;border-bottom:1px solid var(--line)}
@@ -1157,12 +1157,12 @@ body.essai #ehud .eh-risk,body.essai #ehud .eh-gauges{display:none!important}
 <div id="results" class="hidden">
   <div style="color:#9fb3a5;font-size:12.5px" id="rRace"></div>
   <div class="verdict" id="rVerdict"></div><div class="gain" id="rGain"></div>
+  <button class="sec-btn" id="rAvis" style="width:100%;margin:8px 0 4px;padding:9px;font-weight:800">💬 Donner mon avis sur cette course</button>
   <table><thead><tr><th>Pl.</th><th>N°</th><th>Cheval</th><th>Temps</th><th>Réd. km</th></tr></thead><tbody id="rBody"></tbody></table>
   <div style="margin-top:12px;font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:#9fb3a5;font-weight:700">Le mot de l’entraîneur</div>
   <ul class="tips" id="rTips"></ul>
   <button class="sec-btn hidden" id="rReplay" style="width:100%;margin:6px 0">🎬 Revoir l’arrivée</button>
   <div class="row"><button class="sec-btn" id="edit">Mon cheval</button><button class="big-btn" id="again">NOUVELLE COURSE</button></div>
-  <button class="sec-btn" id="rAvis" style="width:100%;margin-top:8px">💬 Donner mon avis sur cette course</button>
 </div>
 <div id="cover" class="hidden"><div class="ttl">TROT <span>MASTER</span><small>Attelé · Monté · En ligne bientôt</small></div><img src="assets/hero.webp" alt=""></div>
 <div id="partants" class="hidden"><h2 id="pTitle"></h2><div class="sub" id="pSub"></div><div id="pDiff" class="pdiff"></div><div id="pNrun" class="nrun"></div><div id="pList"></div>
