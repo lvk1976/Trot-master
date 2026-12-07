@@ -1102,6 +1102,19 @@ body.essai #ehud .eh-risk,body.essai #ehud .eh-gauges{display:none!important}
 }
 
 #toast{position:fixed!important;z-index:65!important}
+
+/* === Habillage v2 (maquette Figma validée) : nuit de grand prix, bleu nuit et or === */
+#app .tabs{background:linear-gradient(180deg,rgba(13,20,56,.94),rgba(5,8,26,.98))!important;border-top:1px solid rgba(255,210,87,.28)!important;padding:6px 6px calc(6px + env(safe-area-inset-bottom))!important;gap:2px}
+#app .tab{border-radius:16px;padding:6px 0 7px!important;font-size:20px!important;color:#aeb8e8!important}
+#app .tab span{font-size:10px!important}
+#app .tab.on{color:#ffd257!important;background:rgba(255,210,87,.13)!important;box-shadow:none!important}
+.ttl{background:#060a1e!important}
+.ttl-bg{top:0!important;bottom:0!important;background:url(assets/ui_hero.jpg) 50% 30%/cover no-repeat!important;-webkit-mask-image:none!important;mask-image:none!important}
+.ttl-bg:before{background:linear-gradient(180deg,rgba(6,10,30,.85) 0%,rgba(6,10,30,.15) 30%,rgba(6,10,30,.2) 60%,rgba(6,10,30,.96) 100%)!important}
+.ttl-play{background:linear-gradient(180deg,#ffe58c,#f2c14e 55%,#d9951a)!important;color:#2a1a00!important;text-shadow:none!important;border:2px solid #fff4c2!important;box-shadow:0 5px 0 #8a5a06,0 8px 24px rgba(242,193,78,.45)!important}
+.hcard2{background:linear-gradient(135deg,var(--c),var(--bg) 70%)!important;border:1px solid rgba(255,255,255,.2)!important;border-radius:22px!important}
+.hcard2 .im{opacity:.85}
+.mtile{background-size:100% 100%!important}
 /* === Tutoriel « Découvrir Trot Master » === */
 #tuto{position:fixed;inset:0;z-index:60;background:radial-gradient(120% 80% at 50% 0%,#1d2f7a,#070b22 70%);color:#fff;display:flex;flex-direction:column;font-family:system-ui;padding:calc(10px + env(safe-area-inset-top)) 14px calc(12px + env(safe-area-inset-bottom))}
 #tuto.hidden{display:none}
@@ -1165,7 +1178,7 @@ body.essai #ehud .eh-risk,body.essai #ehud .eh-gauges{display:none!important}
 <div id="app">
   <div class="apptop"><button class="av" data-t="profil"><b id="avI">M</b><span id="avL">Niv. 1</span></button><div class="sp1"></div><button class="cur" data-shopgo="pieces">🪙 <b id="pcs">0</b><i>+</i></button><button class="cur" data-shopgo="pieces"><span class="fer"></span><b id="fers">0</b><i>+</i></button></div>
   <div id="page"></div>
-  <nav class="tabs"><button class="tab" data-t="accueil">🏠<span>Accueil</span></button><button class="tab" data-t="courses">📅<span>Courses</span></button><button class="tab" data-t="classement">📊<span>Classements</span></button><button class="tab" data-t="boutique">🛒<span>Boutique</span></button><button class="tab" data-t="plus">☰<span>Plus</span></button></nav>
+  <nav class="tabs"><button class="tab" data-t="accueil">🏠<span>Accueil</span></button><button class="tab" data-t="parcours">🗺️<span>Parcours</span></button><button class="tab" data-t="courses">📅<span>Courses</span></button><button class="tab" data-t="classement">📊<span>Classements</span></button><button class="tab" data-t="boutique">🛒<span>Boutique</span></button><button class="tab" data-t="plus">☰<span>Plus</span></button></nav>
   <div id="apptoast"></div>
 </div>
 <div id="loading" class="hidden">Construction de l’hippodrome…</div>
@@ -4788,7 +4801,7 @@ function renderApp(){
   gpSet(cfg.gpK||'pda');
   if(window._giftMsg){window._giftMsg=0;saveCfg();setTimeout(()=>{try{toastApp('🎁 +2 000 pièces offertes pour tester la création et l’achat de chevaux');}catch(e){}},600);}
   document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.t===appTab));
-  careerTick();const NAVOF={parcours:'accueil',recomp:'accueil',infos:'accueil',profil:'accueil',ecurie:'plus',titre:'accueil',cash:'accueil',jouer:'accueil',base:'accueil',gps:'accueil',pass:'accueil',carriere:'accueil',marche:'accueil',hippos:'accueil',pantheon:'accueil',grandsprix:'accueil'};document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.t===(NAVOF[appTab]||appTab)));
+  careerTick();const NAVOF={recomp:'accueil',infos:'accueil',profil:'accueil',ecurie:'plus',titre:'accueil',cash:'accueil',jouer:'accueil',base:'accueil',gps:'accueil',pass:'accueil',carriere:'accueil',marche:'accueil',hippos:'accueil',pantheon:'accueil',grandsprix:'accueil'};document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.t===(NAVOF[appTab]||appTab)));
   $('#app').classList.toggle('title',appTab==='titre');$('#app').classList.toggle('nv',['titre','accueil','courses','plus','recomp','infos','parcours'].includes(appTab));$('#app').classList.toggle('home',appTab==='accueil');$('#app').classList.toggle('full',['parcours','titre','courses','plus','recomp','infos','accueil','classement','profil','cash','base','gps','pass','carriere','marche','hippos','pantheon','grandsprix','pda','legendes'].includes(appTab)||(appTab==='boutique'&&shopTab==='pieces'));
   $('#fers').textContent=wallet.fers.toLocaleString('fr-FR');$('#pcs').textContent=prof.ecus.toLocaleString('fr-FR');$('#avI').textContent=((cfg.pseudo||'Moi').trim()[0]||'M').toUpperCase();$('#avL').textContent='Rang '+(rankIdx()+1);
   const V=venueById(cfg.venue),s=STARTERS.find(x=>x.id===prof.horse.starter)||STARTERS[2],my=myStats(),sl=sessionsLeft(),tier=tierOf(prof.xp);
@@ -4831,7 +4844,7 @@ function renderApp(){
   }else if(appTab==='parcours'){const PS=pathS(),n=PS.cur,ms={};for(const k in FEAT)(ms[FEAT[k][0]]=ms[FEAT[k][0]]||[]).push(FEAT[k][1]);
     const G0=pathGeo(),stars=Object.values(PS.s).reduce((a,b)=>a+b,0);
     h=`<div class="pmh"><button class="pmb" data-t="accueil">←</button><div class="pma">🐴</div><div class="pmt"><b>Mon Parcours</b><small>Deviens le maître des hippodromes</small></div><div class="pmc"><span>🪙 ${prof.ecus.toLocaleString('fr-FR')}</span><span>⭐ ${stars}</span></div></div>
-    <div class="pmap2" id="pmap" style="height:${G0.H}px">${(()=>{const W=G0.W,T=[['mapA',941/780],['mapB',500/792]],OV=70;let o='',y=G0.H,k=0;while(y>-40){const t=T[k%2],th=Math.round(W*t[1]);y-=th;o+=`<div class="mtile${k?' mfa':''}${(k>>1)%2?' mf':''}" style="top:${y}px;height:${th}px;background-image:url(assets/${t[0]}.jpg)"></div>`;y+=OV;k++;}return o;})()}<canvas id="pmcv"></canvas>
+    <div class="pmap2" id="pmap" style="height:${G0.H}px">${(()=>{const W=G0.W,T=[['ui_map',1536/1024],['ui_map',1536/1024]],OV=70;let o='',y=G0.H,k=0;while(y>-40){const t=T[k%2],th=Math.round(W*t[1]);y-=th;o+=`<div class="mtile${k?' mfa':''}${(k>>1)%2?' mf':''}" style="top:${y}px;height:${th}px;background-image:url(assets/${t[0]}.jpg)"></div>`;y+=OV;k++;}return o;})()}<canvas id="pmcv"></canvas>
     ${PATHV.map((P,i)=>{const q=G0.pts[i],st=PS.s[i]||0,lock=i>n,cur=i===n,done=i<n,big=i>=25,fin=i===PATHV.length-1,sc=fin?1.35:big?1.12:0.92,
       surfC={herbe:'#4a8a38',sablegris:'#b3b0aa',sable:'#c9a36e',rose:'#d19d86',rouge:'#a5532f',machefer:'#3b3633',cendree:'#4f4842'}[P.surf]||'#c9a36e';
       return `<button class="hip${lock?' hpl':''}${cur?' hpc':''}${big?' hpb':''}${fin?' hpf':''}" style="left:${q.x}px;top:${q.y}px;--s:${sc};--tc:${surfC}" data-pathb="${i}">
