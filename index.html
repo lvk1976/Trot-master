@@ -1062,6 +1062,30 @@ body.essai #ehud .eh-risk,body.essai #ehud .eh-gauges{display:none!important}
  #ehud .eh-risk{right:52px;top:46px}
 }
 @media (orientation:landscape) and (min-height:521px){#ehud .eh-risk{right:52px;top:200px}}
+
+/* === HUD portrait v164 : jauges en filigrane sur la largeur, rênes-jauge, regards gauche/droite, bouchons à gauche, œillères à droite === */
+#ehud .eh-btn .ico{width:34px;height:24px;display:block}
+.eh-look{display:none}
+@media (orientation:portrait){
+ #ehud .eh-shoes{left:6px!important;right:6px!important;top:156px!important;opacity:.72}
+ #ehud .eh-shoes .sh-row{justify-content:space-between;padding:0 2px}
+ #ehud .eh-shoes .shoe{background:transparent!important;box-shadow:none;width:76px}
+ #ehud .eh-shoes .shoe svg{width:76px;height:64px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.55))}
+ #ehud .eh-shoes .shoe em{text-shadow:0 1px 2px #000}
+ #ehud .eh-shoes .sh-i b{text-shadow:0 1px 3px #000}
+ #ehud .eh-shoes .ed-s{background:rgba(0,0,0,.25)!important;opacity:.9}
+ #ehud .eh-rn{left:50%!important;right:auto!important;top:auto!important;bottom:calc(14px + env(safe-area-inset-bottom))!important;transform:translateX(-50%);width:auto!important;background:none!important;border:0!important;box-shadow:none!important;padding:0!important;animation:none!important}
+ #ehud .eh-rn .ern-bar,#ehud .eh-rn .ern-h small{display:none}
+ #ehud .eh-rn .ern-h b{font:800 12px system-ui;color:rgba(255,255,255,.78);text-shadow:0 1px 3px #000;white-space:nowrap}
+ #ehud .eh-btn{opacity:.82;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);bottom:calc(10px + env(safe-area-inset-bottom))!important}
+ #ehud .eh-btn.spr{left:10px!important;right:auto!important}
+ #ehud .eh-btn.imp{right:10px!important;left:auto!important}
+ #ehud .eh-look{display:flex;position:absolute;bottom:calc(76px + env(safe-area-inset-bottom));width:auto;padding:0 10px;white-space:nowrap;height:38px;align-items:center;justify-content:center;gap:3px;pointer-events:auto;touch-action:none;border-radius:20px;border:1px solid rgba(255,255,255,.28);background:rgba(10,16,26,.32);color:#fff;font-size:13px;opacity:.75;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+ #ehud .eh-look b{font:900 10px system-ui}
+ #ehud .eh-look.l{left:10px}#ehud .eh-look.r{right:10px}
+ #ehud .eh-look.on{background:#f2c14e;color:#2a1c00;opacity:1}
+ #ehud .eh-back{right:10px!important;bottom:calc(124px + env(safe-area-inset-bottom))!important;opacity:.75;background:rgba(10,16,26,.32)!important}
+}
 </style>
 </head>
 <body>
@@ -1147,9 +1171,10 @@ body.essai #ehud .eh-risk,body.essai #ehud .eh-gauges{display:none!important}
   <div class="eg"><span>⚡</span><em>Réserve</em><div class="egb"><i id="eSprB"></i></div><b id="eSprV">100%</b></div>
   <div class="eg"><span>❤️</span><em>Cœur</em><div class="egb"><i id="eHr"></i></div><b id="eHrV">80</b></div></div>
  <div class="eh-p eh-speed"><svg viewBox="0 0 200 104"><path d="M18 98 A82 82 0 0 1 182 98" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="12" stroke-linecap="round"/><path id="eSpArc" d="M18 98 A82 82 0 0 1 182 98" pathLength="100" fill="none" stroke="#3fdc7a" stroke-width="12" stroke-linecap="round" stroke-dasharray="0 100"/></svg><div class="es-t"><small>Allure actuelle</small><b id="eSpd">0</b><em id="eAll">Trot régulier</em></div></div>
+ <button class="eh-look l" id="eLookL">👀<b>◀ Gauche</b></button><button class="eh-look r" id="eLookR"><b>Droite ▶</b>👀</button>
  <button class="eh-back" id="eBack">👀<b>Vue arrière</b><small>maintenir</small></button>
- <button class="eh-btn imp" id="eImp"><span>👁️</span><b>Œillères</b><small id="eImpS">à baisser</small></button>
- <button class="eh-btn spr rdy" id="eSpr"><span id="eSprI">🎧</span><b>Bouchons</b><small id="eSprS">dès 600 m</small></button>
+ <button class="eh-btn imp" id="eImp"><span><svg class="ico" viewBox="0 0 40 28"><path d="M3 6h34" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity=".75"/><path d="M6 7c-3 4-3 11 2 15l6 2c1-6 1-12-1-17z" fill="currentColor"/><path d="M34 7c3 4 3 11-2 15l-6 2c-1-6-1-12 1-17z" fill="currentColor"/><path d="M8.5 10c-1.3 3-1 7 1.5 9.5M31.5 10c1.3 3 1 7-1.5 9.5" stroke="rgba(0,0,0,.35)" stroke-width="1.3" fill="none"/></svg></span><b>Œillères</b><small id="eImpS">à baisser</small></button>
+ <button class="eh-btn spr rdy" id="eSpr"><span id="eSprI"><svg class="ico" viewBox="0 0 40 28"><path d="M9 21c6 3 16 3 22 0" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity=".8"/><circle cx="20" cy="23.5" r="2.4" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M4 9c0-4 3-6 6-6s5 2.5 4.5 6.5L12 19c-.3 1.6-3.3 1.6-3.8 0L4.6 11.5C4.2 10.6 4 9.8 4 9z" fill="currentColor"/><path d="M36 9c0-4-3-6-6-6s-5 2.5-4.5 6.5L28 19c.3 1.6 3.3 1.6 3.8 0l3.6-7.5c.4-.9.6-1.7.6-2.5z" fill="currentColor"/><path d="M6.5 7.5c1-2 3.5-2.6 5-1.2M33.5 7.5c-1-2-3.5-2.6-5-1.2" stroke="rgba(0,0,0,.35)" stroke-width="1.2" fill="none"/></svg></span><b>Bouchons</b><small id="eSprS">dès 600 m</small></button>
  <div class="eh-p eh-rn" id="eRn"><div class="ern-h"><small>Rendre</small><b id="eRnT">Rênes tenues</b><small>Tirer</small></div><div class="ern-bar"><u></u><i id="eRnK"></i></div></div>
  <div class="eh-rot">🔄 Tourne ton téléphone en mode paysage</div>
 </div>
@@ -2917,7 +2942,7 @@ function buildHorseReal(o){
 function buildHorse(o){return HA?buildHorseReal(o):buildHorseProc(o);}
 
 /* ================= GAME STATE ================= */
-let mode='setup',G=null,preview=null,camMode=0,lookBack=false,camHold=null,camView=0,sweep=0;try{camView=+(localStorage.getItem('trotview')||0);}catch(e){}
+let lookSide=0,sideS=0,mode='setup',G=null,preview=null,camMode=0,lookBack=false,camHold=null,camView=0,sweep=0;try{camView=+(localStorage.getItem('trotview')||0);}catch(e){}
 const CAMS=['Driver haut','Driver','Derrière','Drone'];
 const input={L:0,R:0,both:0,imp:0,rec:0,pace:0.6};
 const thr=h=>0.62+(h.equ||0.6)*0.2;const st7=s=>{const o={};for(const k of ALLK)o[k]=s[k]==null?0.6:s[k];return o;};const hasSk=(h,id)=>h.skills&&h.skills.includes(id);
@@ -3983,6 +4008,8 @@ function updateCamera(dt){
   else if(cm===1){const b=hm.body.position.y;if(hm.monte){R.localToWorld(tmpV.set(-0.12,2.42+b,0));R.localToWorld(tmpL.set(16,1.2,0));}else{R.localToWorld(tmpV.set(-2.88+SEATDX,1.78+SEATDY+b*0.5,0));R.localToWorld(tmpL.set(16,0.9,0));}}
   else if(cm===2){R.localToWorld(tmpV.set(-10.5,4.6,0));R.localToWorld(tmpL.set(10,0.8,0));}
   else{R.localToWorld(tmpV.set(-14,9.5,0));R.localToWorld(tmpL.set(10,0.6,0));}
+  sideS+=((mode==='run'?lookSide:0)-sideS)*Math.min(1,dt*6);
+  if(Math.abs(sideS)>0.002&&mode==='run'){const d=tmpL.clone().sub(tmpV);d.applyAxisAngle(_oy,sideS*1.25);tmpL.copy(tmpV).add(d);} // regard à gauche / à droite (maintenir)
   if(mode==='count'){
     const c=new THREE.Vector3();for(const o of G.horses)c.add(o.mesh.root.position);c.multiplyScalar(1/G.horses.length);
     const dd=G.volte?-20:G.horses.reduce((s,o)=>s+o.d,0)/G.horses.length,f0=posD(dd,0),f={x:f0.x,z:f0.z,hx:f0.hx*DIR,hz:f0.hz*DIR},ox=-f.hz,oz=f.hx;
@@ -4050,7 +4077,7 @@ function ovBuild(){if(OVH)return OVH;const HD=window.HANDS_DATA;if(!HD)return nu
     const bk=new THREE.Group();for(const [w,hh2,x,y] of [[0.13,0.02,0,0.045],[0.13,0.02,0,-0.045],[0.02,0.11,0.065,0],[0.02,0.11,-0.065,0],[0.11,0.014,0,0]]){const b=new THREE.Mesh(new THREE.BoxGeometry(w,hh2,0.02),bkM);b.position.set(x,y,0);bk.add(b);}S.add(bk);
     const top=new THREE.Vector3(D.top[0],D.top[1],D.top[2]),bot=new THREE.Vector3(D.top[0]*0.9,D.top[1]-0.52,D.top[2]+0.06);
     hands.push({h,top,bot,up:ribbon(24,upM),bk});}
-  OVH={S,cam,hands,pull:[0,0]};return OVH;}
+  OVH={S,cam,hands,pull:[0,0],upM};return OVH;}
 const _oa=new THREE.Vector3(),_ob=new THREE.Vector3(),_oc=new THREE.Vector3(),_od=new THREE.Vector3(),_oy=new THREE.Vector3(0,1,0),_oq=new THREE.Quaternion();
 const _bz=(a,b,c,d,t,o)=>{const m=1-t;return o.set(m*m*m*a.x+3*m*m*t*b.x+3*m*t*t*c.x+t*t*t*d.x,m*m*m*a.y+3*m*m*t*b.y+3*m*t*t*c.y+t*t*t*d.y,m*m*m*a.z+3*m*m*t*b.z+3*m*t*t*c.z+t*t*t*d.z);};
 function ovRib(me,A,B,C,D,w){const n=me.userData.n,P=me.geometry.attributes.position,pts=[];for(let i=0;i<=n;i++)pts.push(_bz(A,B,C,D,i/n,new THREE.Vector3()));
@@ -4059,6 +4086,8 @@ function ovRib(me,A,B,C,D,w){const n=me.userData.n,P=me.geometry.attributes.posi
 function ovRender(dt){if(!(G&&G.essai&&(mode==='run'||mode==='count'||mode==='end')))return;const O=ovBuild();if(!O)return;
   const w=renderer.domElement.clientWidth||innerWidth,hgt=renderer.domElement.clientHeight||innerHeight,por=w<hgt;O.cam.aspect=w/hgt;O.cam.updateProjectionMatrix();
   const E=G.ess||{},p=G.player,ph=(p&&p.phase)||0,bob=Math.sin(ph*2)*0.012,V=(x,y,z)=>new THREE.Vector3(x,y,z);
+  {const t=E.held?(E.ten||0):0,M=O.upM,pu=(Math.sin(performance.now()/260)+1)/2; // les rênes elles-mêmes servent de jauge : vertes rendues, orange tirées, dorées si les pouces ne sont pas posés
+   if(!E.held){M.emissive.setRGB(0.55*pu,0.42*pu,0.08*pu);}else if(t<-0.08){const a=Math.min(1,-t*1.6);M.emissive.setRGB(0.05*a,0.62*a,0.22*a);}else if(t>0.08){const a=Math.min(1,t*1.6);M.emissive.setRGB(0.85*a,0.38*a,0.05*a);}else M.emissive.setRGB(0.1,0.1,0.11);}
   const tgt=[E.rL||0,E.rR||0];if(E.crFx>0)E.crFx=Math.max(0,E.crFx-(dt||0.016));
   O.hands.forEach((H,i)=>{const s=i?1:-1;O.pull[i]+=(tgt[i]-O.pull[i])*Math.min(1,(dt||0.016)*12);const k=O.pull[i];
     const z=-2,hh=Math.tan(25*Math.PI/180)*2,hw=hh*O.cam.aspect,kk=por?Math.min(0.3,hw*0.7):Math.min(0.46,hh*0.5),
@@ -5169,7 +5198,7 @@ function bindZone(zid,side){const z=$(zid),T=touch[side];
   ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>z.addEventListener(ev,e=>{if(e.pointerId===T.id){T.id=null;T.v=0;T.dy=0;}}));
   z.addEventListener('contextmenu',e=>e.preventDefault());}
 bindZone('#zL','L');bindZone('#zR','R');
-function releaseAll(){input.eImp=input.eSpr=0;touch.L.id=touch.R.id=null;touch.L.v=touch.R.v=0;input.L=input.R=0;input.imp=input.rec=0;lookBack=false;}
+function releaseAll(){input.eImp=input.eSpr=0;touch.L.id=touch.R.id=null;touch.L.v=touch.R.v=0;input.L=input.R=0;input.imp=input.rec=0;lookBack=false;lookSide=0;}
 // speed cursor (drag up/down), whips, blinkers
 $('#wL').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();playerWhip('L');});
 $('#wR').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();playerWhip('R');});
@@ -5190,6 +5219,8 @@ for(const [id,k] of [['#eImp','eImp'],['#eSpr','eSpr']]){const b=$(id);
   b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(k==='eSpr'&&mode==='count'&&G&&G.iv){ivVolter();buzz(20);return;}if(k==='eSpr'){cravache();return;}if(k==='eImp'){oeilleres();return;}input[k]=1;try{b.setPointerCapture(e.pointerId);}catch(_){}buzz(8);});
   ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,()=>{input[k]=0;}));b.addEventListener('contextmenu',e=>e.preventDefault());}
 
+for(const [id,v] of [['#eLookL',1],['#eLookR',-1]]){const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();lookSide=v;b.classList.add('on');try{b.setPointerCapture(e.pointerId);}catch(_){}buzz(8);});
+ ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,()=>{if(lookSide===v)lookSide=0;b.classList.remove('on');}));b.addEventListener('contextmenu',e=>e.preventDefault());}
 {const bb=$('#eBack');bb.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();lookBack=true;bb.classList.add('on');try{bb.setPointerCapture(e.pointerId);}catch(_){}buzz(8);});
  ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>bb.addEventListener(ev,()=>{lookBack=false;bb.classList.remove('on');}));bb.addEventListener('contextmenu',e=>e.preventDefault());}
 $('#eCam').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(!G)return;G.ecam=((G.ecam|0)+1)%4;try{localStorage.setItem('tmcam2',G.ecam);}catch(_){}buzz(8);try{toast(['🎥 Vue pilote','🎥 Dos du driver','🎥 Vue haute','🎥 Vue d’ensemble'][G.ecam],'',900);}catch(_){}});
