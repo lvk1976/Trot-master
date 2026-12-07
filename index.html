@@ -2044,7 +2044,7 @@ function applyLighting(V){
   const n=!!V.night;
   const MO={overcast:{t:0x7f8e9c,m:0xbfc8cf,b:0xdde1e4,f:0xc6cdd2,fn:130,ff:650,h:0.95,s:0.6,sc:0xeef2f5},golden:{t:0x3d68a8,m:0xf0c089,b:0xf8dcb2,f:0xe9d0ae,fn:170,ff:850,h:0.65,s:1.25,sc:0xffc07a}}[V.mood]||null;
   skyMat.uniforms.top.value.set(n?0x060b1c:MO?MO.t:(V.skyTop||0x3f7fc4));skyMat.uniforms.mid.value.set(n?0x16203a:MO?MO.m:0xa6c8e4);skyMat.uniforms.bot.value.set(n?0x2a3550:MO?MO.b:0xe3ebee);
-  scene.fog.color.set(n?0x1a2236:MO?MO.f:0xd3e2ea);scene.fog.near=n?120:MO?MO.fn:180;scene.fog.far=n?700:MO?MO.ff:900;if(PANO[V.id]&&PANO[V.id].fog&&!n&&!MO){scene.fog.color.setHex(PANO[V.id].fog);scene.fog.near=220;scene.fog.far=1100;}
+  scene.fog.color.set(n?0x1a2236:MO?MO.f:0xd3e2ea);scene.fog.near=n?120:MO?MO.fn:180;scene.fog.far=n?700:MO?MO.ff:900;if(PANO[V.id]&&PANO[V.id].fog&&!n&&!MO){scene.fog.color.setHex(PANO[V.id].fog);scene.fog.near=260;scene.fog.far=1250;}
   hemi.intensity=n?0.28:MO?MO.h:0.7;hemi.color.set(n?0x8fa8ff:0xdcecff);sun.intensity=n?0.35:MO?MO.s:1.35;sun.color.set(n?0xbfd0ff:MO?MO.sc:0xfff0d4);
   renderer.toneMappingExposure=n?1.25:1.08;
   if(hillMat){const k=n?0.25:1;hillMat.color.multiplyScalar(k);if(window.__hillMat2)window.__hillMat2.color.multiplyScalar(k);}
@@ -2058,7 +2058,7 @@ function pylonPs(){return VENUE&&VENUE.track?[60,220,...SEGS.slice(1).map(s=>s.p
 // ---------- giant screen (live feed of the leader) ----------
 const screenRT=new THREE.WebGLRenderTarget(512,288);screenRT.texture.encoding=THREE.sRGBEncoding;
 const tvCam=new THREE.PerspectiveCamera(40,512/288,0.5,900);
-const PANO={paris:{src:'assets/pano_vincennes.webp',rep:8,r:950,h:165,y:-10,rot:0,tree:0xc9bf8c,fog:0xd6d8cc}};
+const PANO={paris:{src:'assets/pano_vincennes.webp',rep:8,r:950,h:165,y:-10,rot:0,tree:0xc9bf8c,fog:0x8a9364}};
 function buildVenue(V){CROWD.u.uLight.value=V.night?0.62:1;
   if(VG){scene.remove(VG);const seen=new Set();VG.traverse(o=>{if(o.geometry)o.geometry.dispose();const ms=o.material?(Array.isArray(o.material)?o.material:[o.material]):[];
     for(const m of ms){if(!m||seen.has(m)||m===TREE_MAT)continue;seen.add(m);for(const k of ['map','emissiveMap']){const t=m[k];if(t&&!(t.userData&&t.userData.keep)&&t!==TREE_TEX&&t!==screenRT.texture){t.dispose();if(t._cv){t._cv.width=t._cv.height=1;t._cv=null;}}}m.dispose();}});}
