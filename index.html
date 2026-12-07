@@ -1384,7 +1384,7 @@ if(typeof THREE==='undefined'){const e=document.getElementById('err');e.classLis
 else (function(){
 const $=s=>document.querySelector(s);
 /* ================= DATA ================= */
-const LANES=9, LW=1.85, TRACK_W=19.5;let R0=300/Math.PI;
+const LANES=9, LW=1.85;let TRACK_W=19.5;let R0=300/Math.PI; // largeur de piste : propre à chaque hippodrome (V.tw), 19,5 m par défaut
 const ROBES=[
  {n:'Bai',c:'#6e3b1e',mane:'#151110',leg:'#1b1512'},
  {n:'Alezan',c:'#a5552a',mane:'#c27a45',leg:'#9a4e26'},
@@ -1500,7 +1500,7 @@ const PASS=[ // free / premium reward per tier (100 XP per tier)
 const GRASS={camp:['#2c6a22','#337a27',[40,102,32]],temp:['#2e7628','#36862e',[44,116,38]],nord:['#286a2a','#2f7a31',[38,104,42]],med:['#567d2c','#5f8a33',[90,125,48]]};
 const VENUES=[
  {id:'paris',n:'Paris',cc:'FR',pays:'France',st:400,tu:300,surf:'machefer',stand:'grand',relief:true,
-  track:{segs:[{L:492},{A:184,R:190},{L:384},{A:50,R:80},{L:199},{A:126,R:100}],F:230,chuteSeg:4,chute:520,elev:[[0,0],[440,0],[1000,-9],[1450,-9],[1780,0],[1975,0]],petite:{S:348,R:100}},grass:GRASS.temp,trees:900,city:70,info:'Grande piste 1 975 m, petite piste, dégagement des départs, descente et montée'},
+  tw:30,track:{segs:[{L:492},{A:184,R:190},{L:384},{A:50,R:80},{L:199},{A:126,R:100}],F:250,chuteSeg:4,chute:520,elev:[[0,0],[440,0],[1000,-9],[1450,-9],[1780,0],[1975,0]],petite:{S:348,R:100}},grass:GRASS.temp,trees:900,city:70,info:'Grande piste 1 975 m, petite piste, dégagement des départs, descente et montée'},
  {id:'enghien',n:'Enghien',cc:'FR',pays:'France',st:340,tu:310,surf:'sable',stand:'lac',grass:GRASS.temp,trees:700,lake:true,info:'Sable, virage relevé au bord du lac'},
  {id:'cagnes',n:'Cagnes-sur-Mer',cc:'FR',pays:'France',st:344,tu:310,surf:'rouge',stand:'riviera',grass:GRASS.med,trees:200,palms:180,sea:true,info:'Terre rouge, bord de mer'},
  {id:'solvalla',n:'Solvalla',cc:'SE',pays:'Suède',st:250,tu:250,surf:'gravier',stand:'moderne',grass:GRASS.nord,trees:250,pines:500,city:55,night:true,info:'Gravier clair, en nocturne'},
@@ -2059,7 +2059,7 @@ function pylonPs(){return VENUE&&VENUE.track?[60,220,...SEGS.slice(1).map(s=>s.p
 const screenRT=new THREE.WebGLRenderTarget(512,288);screenRT.texture.encoding=THREE.sRGBEncoding;
 const tvCam=new THREE.PerspectiveCamera(40,512/288,0.5,900);
 const PANO={paris:{src:'assets/pano_vincennes.webp',rep:8,r:950,h:165,y:-30,rot:0,tree:0xc9bf8c,fog:0x8a9364}};
-function buildVenue(V){CROWD.u.uLight.value=V.night?0.62:1;
+function buildVenue(V){CROWD.u.uLight.value=V.night?0.62:1;if(TRACK_W!==(V.tw||19.5)){TRACK_W=V.tw||19.5;V._ti=null;}
   if(VG){scene.remove(VG);const seen=new Set();VG.traverse(o=>{if(o.geometry)o.geometry.dispose();const ms=o.material?(Array.isArray(o.material)?o.material:[o.material]):[];
     for(const m of ms){if(!m||seen.has(m)||m===TREE_MAT)continue;seen.add(m);for(const k of ['map','emissiveMap']){const t=m[k];if(t&&!(t.userData&&t.userData.keep)&&t!==TREE_TEX&&t!==screenRT.texture){t.dispose();if(t._cv){t._cv.width=t._cv.height=1;t._cv=null;}}}m.dispose();}});}
   VENUE=V;DIR=V.right?-1:1;{const T=trackInfo(V);SEGS=T.segs;LAP=T.L;ST=T.st;TU=T.tu;R0=T.R0;FINISH_P=T.F;CHUTE=T.chute?Object.assign({},T.chute):null;PETITE=T.petite||null;CH_C=0;
