@@ -1115,6 +1115,49 @@ body.essai #ehud .eh-risk,body.essai #ehud .eh-gauges{display:none!important}
 .hcard2{background:linear-gradient(135deg,var(--c),var(--bg) 70%)!important;border:1px solid rgba(255,255,255,.2)!important;border-radius:22px!important}
 .hcard2 .im{opacity:.85}
 .mtile{background-size:100% 100%!important}
+
+/* --- Habillage v2 : accueil --- */
+.hero2{position:relative;overflow:hidden;border-radius:24px;padding:16px 16px 16px;margin:6px 0 4px;background:linear-gradient(120deg,#1f3fb0,#0d1748);border:1.5px solid rgba(255,210,87,.55);box-shadow:0 10px 28px rgba(0,0,0,.4)}
+.hero2 .h2img{position:absolute;right:0;top:0;bottom:0;width:52%;background:url(assets/ui_hero.jpg) 50% 25%/cover;-webkit-mask-image:linear-gradient(90deg,transparent,#000 55%);mask-image:linear-gradient(90deg,transparent,#000 55%)}
+.hero2>*:not(.h2img){position:relative}
+.hero2 .h2k{font:900 11px system-ui;letter-spacing:.08em;text-transform:uppercase;color:#ffd257}
+.hero2 h2{margin:2px 0 0;font:italic 900 32px system-ui;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.5)}
+.hero2 .h2i{font:700 12.5px system-ui;color:#c9d2ff;margin:2px 0 6px;max-width:62%}
+.hero2 .h2s{font-size:17px;color:#ffd257;margin-bottom:10px}.hero2 .h2s i{font-style:normal;opacity:.7}.hero2 .h2s b{font:900 13px system-ui;margin-left:4px}
+.hero2 .h2go{border:2px solid #fff4c2;border-radius:18px;padding:11px 22px;font:italic 900 17px system-ui;color:#2a1a00;background:linear-gradient(180deg,#ffe58c,#f2c14e 55%,#d9951a);box-shadow:0 4px 0 #8a5a06,0 8px 20px rgba(242,193,78,.4)}
+.hsec{font:italic 900 18px system-ui;color:#fff;margin:16px 2px 8px}
+.hday{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.hday button{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:8px;align-items:center;text-align:left;padding:10px;border-radius:18px;background:rgba(10,16,40,.6);border:1px solid rgba(255,210,87,.3);color:#fff}
+.hday i{grid-row:1/3;font-size:24px;font-style:normal}.hday b{font:900 13px system-ui}.hday small{font:700 11px system-ui;color:#ffd257}
+/* --- Habillage v2 : fiche d'étape en panneau du bas --- */
+#modal.sheet{align-items:flex-end;padding:0}
+#modal.sheet #mbox{width:100%!important;max-width:560px;border-radius:32px 32px 0 0!important;border:1.5px solid rgba(255,210,87,.6)!important;border-bottom:0!important;background:linear-gradient(180deg,#1a2a70,#0b1236)!important;padding:12px 20px calc(18px + env(safe-area-inset-bottom))!important;max-height:90vh;animation:shUp .32s cubic-bezier(.2,.9,.3,1)}
+@keyframes shUp{from{transform:translateY(100%)}to{transform:none}}
+#modal.sheet .mx{background:#ff5d5d;color:#fff;border-radius:50%;width:36px;height:36px;top:22px;right:18px}
+.sh-grip{width:44px;height:5px;border-radius:3px;background:rgba(255,255,255,.35);margin:0 auto 12px}
+.sh-k{font:900 11px system-ui;letter-spacing:.08em;text-transform:uppercase;color:#ffd257}
+.sh-t{font:italic 900 34px system-ui!important;margin:0 0 8px!important;text-align:left!important}
+.sh-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}.sh-chips span{background:rgba(255,255,255,.08);border-radius:999px;padding:5px 10px;font:800 11px system-ui;color:#e6e9f5}
+.sh-h{font:italic 900 17px system-ui;margin:12px 0 8px}
+.sh-lv{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.sh-lv button{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;padding:12px 10px;border-radius:18px;background:rgba(255,255,255,.06);border:1.5px solid var(--lc);color:#fff;min-height:128px}
+.sh-lv i{font-style:normal;font-size:20px}.sh-lv b{font:italic 900 16px system-ui}.sh-lv small{font:700 10px/1.3 system-ui;opacity:.85}.sh-lv em{font:900 11px system-ui;font-style:normal;color:var(--lc);margin-top:auto}
+.sh-lv button.on{background:linear-gradient(180deg,#ffe58c,#d9951a);border:2px solid #fff4c2;color:#2a1a00}.sh-lv button.on em{color:#2a1a00}
+.sh-d{font:700 12px/1.45 system-ui;color:#c9d2ff;margin:10px 0}
+.sh-rows{display:flex;flex-direction:column;gap:6px}.sh-rows div{display:flex;justify-content:space-between;gap:10px;background:rgba(255,255,255,.05);border-radius:12px;padding:10px 14px}.sh-rows span{font:700 13px system-ui;color:#aeb8e8}.sh-rows b{font:900 13px system-ui;text-align:right}
+.sh-go{margin-top:14px!important;width:100%;font:italic 900 22px system-ui!important;border-radius:22px!important;padding:16px!important;background:linear-gradient(180deg,#ffe58c,#f2c14e 55%,#d9951a)!important;color:#2a1a00!important;border:2px solid #fff4c2!important;box-shadow:0 5px 0 #8a5a06!important}
+.sh-n{text-align:center;font:800 12px system-ui;color:#ffe9a8;margin-top:10px}
+
+/* --- Habillage v2 : résultats, cartes, boutons --- */
+#results{background:radial-gradient(120% 60% at 50% 0%,rgba(255,210,87,.22),transparent 60%),linear-gradient(180deg,#1a2a70,#0b1236)!important;border:1.5px solid rgba(255,210,87,.6)!important;border-radius:28px!important;box-shadow:0 18px 50px rgba(0,0,0,.6)!important}
+#results .verdict{font:italic 900 34px system-ui;color:#ffe58c;text-shadow:0 2px 10px rgba(242,193,78,.45);text-align:center}
+#results .gain span{background:rgba(255,255,255,.07);border-color:rgba(255,210,87,.35)}
+#results #rAvis{background:rgba(10,16,40,.55)!important;border:1.5px solid rgba(255,210,87,.55)!important;color:#ffe9a8!important;border-radius:999px!important}
+#results table tr.me td,#results .me{background:rgba(255,210,87,.18)}
+.big-btn{background:linear-gradient(180deg,#ffe58c,#f2c14e 55%,#d9951a)!important;color:#2a1a00!important;border:2px solid #fff4c2!important;border-radius:20px!important;font-style:italic;font-weight:900!important;box-shadow:0 4px 0 #8a5a06,0 8px 20px rgba(242,193,78,.35)!important}
+.gbtn{background:linear-gradient(180deg,#ffe58c,#f2c14e 55%,#d9951a)!important;color:#2a1a00!important;box-shadow:0 5px 0 #8a5a06!important;border:2px solid #fff4c2!important;font-style:italic}
+.hcard{background:linear-gradient(160deg,rgba(23,36,94,.92),rgba(14,22,64,.95))!important;border:1px solid rgba(255,210,87,.28)!important;border-radius:20px!important;box-shadow:0 10px 24px rgba(0,0,0,.3)}
+.sec-btn{border-radius:16px!important}
 /* === Tutoriel « Découvrir Trot Master » === */
 #tuto{position:fixed;inset:0;z-index:60;background:radial-gradient(120% 80% at 50% 0%,#1d2f7a,#070b22 70%);color:#fff;display:flex;flex-direction:column;font-family:system-ui;padding:calc(10px + env(safe-area-inset-top)) 14px calc(12px + env(safe-area-inset-bottom))}
 #tuto.hidden{display:none}
@@ -4502,14 +4545,20 @@ function renderModal(){
     <div class="sub" style="text-align:left;margin:10px 0 4px">Origines</div><div class="chips">${ORIGINS.map(o=>`<button class="chip${crt.o===o.id?' on':''}" data-corig="${o.id}"><div>${o.n}<small>${o.d}</small></div></button>`).join('')}</div>
     <div class="sub" style="text-align:left;margin:10px 0 4px">Niveau des origines</div><div class="chips">${BLOOD.map(b=>`<button class="chip${crt.b===b.id?' on':''}" data-cblood="${b.id}"><div>${b.n} · ${b.price.toLocaleString('fr-FR')} 🪙<small>${b.d}</small></div></button>`).join('')}</div>
     <button class="gbtn" data-createok="1">CRÉER · ${PR?PR.toLocaleString('fr-FR')+' 🪙':'offert'}</button>`;}
-  else if(k==='pathb'){const i=modalArg,P=PATHV[i],V=venueById(P.id),disc=can('monte')?(cfg.qDisc||'attele'):'attele',r=pathRace(i,disc),st=pathS().s[i]||0,T=PNIV[pnK()].n,NV=PNIV[pnK()];
-    h+=`<h2>${i===PATHV.length-1?'🏆 ':''}Étape ${i+1} · ${esc(P.n)}</h2><div class="sub">${esc(P.reg)}${P.note?' · '+esc(P.note):''}</div>
-    <div class="pinfo"><div><span>Piste</span><b>${esc(V.info)}</b></div><div><span>Course</span><b>${r.D.toLocaleString('fr-FR')} m · ${r.start==='volte'?'départ volté':'autostart'}</b></div><div><span>Adversaires</span><b>${T} · niveau ${pathLvl(i)+1}/${PATH_STEPS+1}</b></div><div><span>Engagement</span><b>${pathFee(i).toLocaleString('fr-FR')} 🪙</b></div><div><span>Gains</span><b>1er ${(pathFee(i)*2).toLocaleString('fr-FR')} · 2e ${pathFee(i).toLocaleString('fr-FR')} · 3e ${Math.round(pathFee(i)*0.75).toLocaleString('fr-FR')}</b></div><div><span>Étoiles</span><b>${i<pathS().cur?'✅ validé':st+' / '+STAR_NEED+' ⭐'}</b></div></div>
+  else if(k==='pathb'){const i=modalArg,P=PATHV[i],V=venueById(P.id),disc=can('monte')?(cfg.qDisc||'attele'):'attele',r=pathRace(i,disc),PSS=pathS(),st=PSS.s[i]||0,NV=PNIV[pnK()],done=i<PSS.cur,fee=pathFee(i);
+    const surf=/herbe/i.test(V.info)?'🌿 Herbe':/sable/i.test(V.info)?'🏖️ Sable':/m[âa]chefer|cendr/i.test(V.info)?'⚫ Mâchefer':'🟤 Piste',corde=/droite/i.test(V.info)?'↻ Corde à droite':/gauche/i.test(V.info)?'↺ Corde à gauche':'';
+    const NXT=PATHV[i+1],need=Math.max(0,STAR_NEED-st),cols={debutant:'#16A36A',medium:'#F5A524',confirme:'#FF5D5D'},desc={debutant:'Adversaires tendres, cheval facile à tenir.',medium:'Adversaires plus rythmés, il faut gérer son effort.',confirme:'Adversaires redoutables, aucune erreur permise.'};
+    h+=`<div class="sh-grip"></div><div class="sh-k">Étape ${i+1} · ${esc(P.reg)}</div><h2 class="sh-t">${i===PATHV.length-1?'🏆 ':''}${esc(P.n)}</h2>
+    <div class="sh-chips"><span>${surf}</span>${corde?`<span>${corde}</span>`:''}<span>${r.D.toLocaleString('fr-FR')} m</span><span>${r.start==='volte'?'🔄 Départ volté':'🚗 Autostart'}</span></div>
     ${can('monte')?`<div class="qd">${[['attele','🛞 Attelé'],['monte','🏇 Monté']].map(([k,n])=>`<button class="${disc===k?'on':''}" data-pqdisc="${k}">${n}</button>`).join('')}</div>`:''}
     ${pathAuto(i,disc)?(()=>{const sv=cfg.pathKind,rt=(cfg.pathKind='tenue',pathRace(i,disc)),rv=(cfg.pathKind='vitesse',pathRace(i,disc));cfg.pathKind=sv;return `<div class="qd">${[['tenue',`🏁 Tenue · ${rt.D.toLocaleString('fr-FR')} m ${rt.start==='volte'?'volté':'autostart'}`],['vitesse',`⚡ Vitesse · ${rv.D.toLocaleString('fr-FR')} m autostart`]].map(([k,n])=>`<button class="${(cfg.pathKind==='vitesse'?'vitesse':'tenue')===k?'on':''}" data-pkind="${k}">${n}</button>`).join('')}</div>`;})():''}
-    <div class="sub" style="text-align:left;margin:10px 0 4px">Niveau de jeu</div><div class="qd niv">${Object.entries(PNIV).map(([k,n])=>`<button class="${pnK()===k?'on':''}" data-pniv="${k}">${n.ic} ${n.n}<small>${nivStars(n.st)} · points ×${n.pts}</small></button>`).join('')}</div><div class="note" style="font-size:12px;margin-top:4px">${NV.d}. Même dotation dans les 3 niveaux : seuls les étoiles et les points driver changent.</div>
-    <p class="note" style="font-size:12px">Il faut ${STAR_NEED} ⭐ pour débloquer l’hippodrome suivant · ${NV.n} : ${nivStars(NV.st)} (les étoiles s’additionnent). Plus il y a de partants, plus les gains montent : 8 partants ×1,15 · 10 ×1,3 · 12 ×1,5.${prof.ecus<pathFee(i)?(pathFee(i)<=PATH_FEES[0]?' <b>Pas assez de pièces : course d’entraînement offerte (gains divisés par 2).</b>':' <b>Pas assez de pièces : reviens sur un hippodrome moins cher ou fais tourner la roue.</b>'):''} Les infos marquées « à vérifier » n’ont pas encore été confirmées.</p>
-    <button class="gbtn" data-pathgo="${i}">▶ COURIR</button>`;}
+    <div class="sh-h">Choisis ton niveau</div>
+    <div class="sh-lv">${Object.entries(PNIV).map(([k,n])=>`<button class="${pnK()===k?'on':''}" style="--lc:${cols[k]}" data-pniv="${k}"><i>${n.ic}</i><b>${n.n}</b><small>${nivStars(n.st)}</small><em>Points ×${n.pts}</em></button>`).join('')}</div>
+    <div class="sh-d">${desc[pnK()]} Même dotation dans les 3 niveaux.</div>
+    <div class="sh-rows"><div><span>Engagement</span><b>${fee.toLocaleString('fr-FR')} 🪙</b></div><div><span>Gains</span><b>1er ${(fee*2).toLocaleString('fr-FR')} · 2e ${fee.toLocaleString('fr-FR')} · 3e ${Math.round(fee*0.75).toLocaleString('fr-FR')}</b></div><div><span>Étoiles</span><b>${done?'✅ validé':st+' / '+STAR_NEED+' ⭐'}</b></div></div>
+    ${prof.ecus<fee?`<div class="sh-d" style="color:#ffe9a8">${fee<=PATH_FEES[0]?'Pas assez de pièces : course d’entraînement offerte (gains divisés par 2).':'Pas assez de pièces : reviens sur un hippodrome moins cher ou fais tourner la roue.'}</div>`:''}
+    <button class="gbtn sh-go" data-pathgo="${i}">▶ COURIR</button>
+    ${!done&&NXT?`<div class="sh-n">Il te manque ${need} ⭐ pour débloquer ${esc(NXT.n)}</div>`:''}`;}
   else if(k==='avis'){const A=window._avis||(window._avis={n:0,t:''});h=`<h2>💬 Ton avis</h2><div class="sub">Merci de tester Trot Master ! Dis-nous ce qui t’a plu, ce qui bloque, ou un bug.</div>
     <div class="avst">${[1,2,3,4,5].map(n=>`<button class="${A.n>=n?'on':''}" data-avn="${n}">★</button>`).join('')}</div>
     <textarea id="avTxt" rows="5" maxlength="1500" placeholder="Ton message…" style="width:100%;box-sizing:border-box;border-radius:12px;padding:10px;font:15px system-ui;border:1px solid #ffd257;background:#0b1440;color:#fff">${esc(A.t)}</textarea>
@@ -4541,7 +4590,7 @@ function renderModal(){
       <div class="sub" style="margin-top:6px">L’application rachète à 55 % de la valeur. Aux enchères, le prix dépend des acheteurs (souvent entre 85 % et 135 %).</div>`}`;}
   else if(k==='buy'){const B=buyDef(modalArg);
     h+=`<h2>🛒 ${B.n}</h2><div class="rew"><i>${B.pc?'💰':B.fe?'✨':'🚫'}</i><b>${B.eur}</b></div><div class="sub">Prototype : achat simulé, aucun paiement. Dans la version finale, le paiement passe par l’App Store ou Google Play.</div><button class="gbtn" data-buyok="${modalArg}">SIMULER L’ACHAT</button>`;}
-  $('#mbox').innerHTML=h;
+  $('#mbox').innerHTML=h;$('#modal').classList.toggle('sheet',k==='pathb');
 }
 function spinWheel(){if(spinning)return;const free=wheelFree(),adok=modalArg==='adok';if(!free&&!adok)return;
   const tot=WHEEL.reduce((a,W)=>a+W.w,0);let r=Math.random()*tot,i=0;for(;i<WHEEL.length;i++){r-=WHEEL[i].w;if(r<=0)break;}i=Math.min(i,7);
@@ -4824,17 +4873,20 @@ function renderApp(){
       <div class="hubcur"><button data-shopgo="pieces">🪙 ${prof.ecus.toLocaleString('fr-FR')}<em>+</em></button></div>
       <button class="hubmail" data-t="recomp" title="Récompenses">✉️${dailyN?`<u>${dailyN}</u>`:''}</button></div>
     ${TESTM?`<div class="testb">👀 MODE TEST nouveau joueur <button data-testquit="1">↩️ Retrouver ma partie</button></div>`:''}
-    ${!can('cal')?(()=>{const n=pathN(),P=PATHV[Math.min(n,PATHV.length-1)];return `<div class="nxr cour"><div class="k"><i>🗺️</i>Le parcours · étape ${Math.min(n+1,PATHV.length)}/${PATHV.length}</div><h2>${esc(P.n)}</h2><div style="font:800 15px system-ui;color:#fff;margin:4px 0 6px">${esc(P.reg)} · ${esc(venueById(P.id).info)}</div>
-      <button class="go big" data-t="parcours">▶ CONTINUER</button></div><div class="hmini"><button data-wheelgo="1">🎡 Roue du jour${wheelFree()?' <u>1</u>':''}</button><button data-shopgo="pieces">🛒 Boutique</button><button class="tutb" data-tuto="1">❓ Découvrir le jeu</button></div>`;})():`<button class="pathlink" data-t="parcours">🗺️ Le parcours des 50 hippodromes · ${pathN()}/${PATHV.length}</button><div class="nxr"><div class="k"><i>🏁</i>Prochaine course</div><h2>${V2.id==='paris'?'Vincennes':V2.n}</h2><h3>${R.n}</h3>
+    ${!can('cal')?(()=>{const n=pathN(),P=PATHV[Math.min(n,PATHV.length-1)];const ii=Math.min(n,PATHV.length-1),rr=pathRace(ii,'attele'),sN=pathS().s[ii]||0;return `<div class="hero2"><div class="h2img"></div><div class="h2k">Le parcours · étape ${ii+1}/${PATHV.length}</div><h2>${esc(P.n)}</h2><div class="h2i">${rr.D.toLocaleString('fr-FR')} m · ${rr.start==='volte'?'départ volté':'autostart'} · ${esc(P.reg)}</div>
+      <div class="h2s">${[0,1,2,3,4].map(k=>k<sN?'⭐':'<i>☆</i>').join('')} <b>${sN}/${STAR_NEED}</b></div><button class="h2go" data-t="parcours">▶ CONTINUER</button></div>`;})():`<button class="pathlink" data-t="parcours">🗺️ Le parcours des 50 hippodromes · ${pathN()}/${PATHV.length}</button><div class="nxr"><div class="k"><i>🏁</i>Prochaine course</div><h2>${V2.id==='paris'?'Vincennes':V2.n}</h2><h3>${R.n}</h3>
       <div class="ln"><i>🐎</i>${R.D.toLocaleString('fr-FR')} m | ${R.disc==='monte'?'Monté':'Attelé'} | ${'★'.repeat(R.star)}</div><div class="ln"><i>🕒</i>${calDate(R)} · ${calWhen(R)}</div>
       ${won?'<button class="go lock" data-t="courses">🏆 Gagnée · voir le calendrier</button>':raced?'<button class="go lock" data-t="courses">Déjà courue · calendrier</button>':`<button class="go${bl?' lock':''}" data-calgo="${R.cal}">${bl?bl:'PARTICIPER ›'}</button>`}</div>`}
     ${(()=>{const W=weekLeg();if(!W||!can('wleg'))return '';const ok=prof.wlegW===W.wk;return `<div class="wleg"><div class="wi">🏛️</div><div class="wt"><small>Légende de la semaine</small><b>${esc(W.l.n)}</b><span>${ok?'✅ Défi remporté · nouvelle légende dans ':'⏳ Plus que '}<u id="wlegT">${cdTxt(W.end-Date.now())}</u></span></div><button class="${ok?'done':''}" data-wleg="${W.l.id}">${ok?'REJOUER':'DÉFI ›'}</button></div>`;})()}
+    <div class="hsec">Modes de jeu</div>
     <div class="hcards">
       <button class="hcard2${can('carr')?'':' lk'}" ${can('carr')?'data-go="cash"':`data-lock="${FEAT.carr[0]}"`} style="--c:#ff9f3c;--g:rgba(255,140,40,.35);--bg:#4a2410"><div class="im" style="background-image:url(assets/card_carriere.jpg)"></div><div class="tx"><b>CARRIÈRE</b><small>Progressez et remportez des courses</small><s>📍 ${prof.unl.length}/10 hippodromes</s></div><em>›</em></button>
       <button class="hcard2${can('ecurie')?'':' lk'}" ${can('ecurie')?'data-go="carriere"':`data-lock="${FEAT.ecurie[0]}"`} style="--c:#8fdc4a;--g:rgba(120,220,70,.3);--bg:#1f3a12"><div class="im" style="background-image:url(assets/card_ecurie.jpg)"></div><div class="tx"><b>MON ÉCURIE</b><small>Entraînez, achetez et gérez vos chevaux</small><s>${prof.stable.length}/${MAXSTABLE} chevaux${bestH?' · '+'★'.repeat(bestH):''}</s></div><em>›</em></button>
       <button class="hcard2${can('compet')?'':' lk'}" ${can('compet')?'data-go="grandsprix"':`data-lock="${FEAT.compet[0]}"`} style="--c:#c58bff;--g:rgba(170,100,255,.35);--bg:#2c1452"><div class="im" style="background-image:url(assets/card_compet.jpg)"></div><div class="tx"><b>COMPÉTITION</b><small>Relevez des défis et gagnez des trophées</small><s>🏛️ ${(prof.legW||[]).length}/${LEGS.length} légendes</s></div><em>›</em></button>
       <button class="hcard2" data-t="profil" style="--c:#7fb8ff;--g:rgba(90,150,255,.35);--bg:#13264f"><div class="im" style="background-image:url(assets/card_profil.jpg)"></div><div class="tx"><b>PROFIL</b><small>Suivez vos stats et votre progression</small><s>${RANKS[rI]} · ${prof.prestige} prestige</s></div><em>›</em></button>
     </div>
+    <div class="hsec">Chaque jour</div>
+    <div class="hday"><button data-wheelgo="1"><i>🎡</i><b>Roue</b><small>${wheelFree()?'1 tour gratuit':'Demain'}</small></button><button data-t="recomp"><i>🎯</i><b>Missions</b><small>${missionsReady()?'À réclamer':'En cours'}</small></button><button data-t="recomp"><i>🎁</i><b>Coffre</b><small>${chestDay()?'Prêt !':'Demain'}</small></button></div>
     <div class="goal">🎯 ${nextGoal()}</div><button class="sec-btn" data-tuto="1" style="width:100%;margin-top:8px;padding:11px">❓ Découvrir le jeu en images (1 min)</button>`;
   }else if(appTab==='courses'){
     const L=calList(),H=prof.horse;let lastM=-1;
