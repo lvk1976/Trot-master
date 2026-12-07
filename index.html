@@ -1500,7 +1500,7 @@ const PASS=[ // free / premium reward per tier (100 XP per tier)
 const GRASS={camp:['#2c6a22','#337a27',[40,102,32]],temp:['#2e7628','#36862e',[44,116,38]],nord:['#286a2a','#2f7a31',[38,104,42]],med:['#567d2c','#5f8a33',[90,125,48]]};
 const VENUES=[
  {id:'paris',n:'Paris',cc:'FR',pays:'France',st:400,tu:300,surf:'machefer',stand:'grand',relief:true,
-  tw:30,track:{segs:[{L:492},{A:184,R:190},{L:384},{A:50,R:80},{L:199},{A:126,R:100}],F:250,chuteSeg:4,chute:520,elev:[[0,0],[440,0],[1000,-9],[1450,-9],[1780,0],[1975,0]],petite:{S:348,R:100}},grass:GRASS.temp,trees:900,city:70,info:'Grande piste 1 975 m, petite piste, dégagement des départs, descente et montée'},
+  tw:30,plots:true,poles:true,topiary:true,track:{segs:[{L:492},{A:184,R:190},{L:384},{A:50,R:80},{L:199},{A:126,R:100}],F:250,chuteSeg:4,chute:520,elev:[[0,0],[440,0],[1000,-9],[1450,-9],[1780,0],[1975,0]],petite:{S:348,R:100}},grass:GRASS.temp,trees:900,city:70,info:'Grande piste 1 975 m, petite piste, dégagement des départs, descente et montée'},
  {id:'enghien',n:'Enghien',cc:'FR',pays:'France',st:340,tu:310,surf:'sable',stand:'lac',grass:GRASS.temp,trees:700,lake:true,info:'Sable, virage relevé au bord du lac'},
  {id:'cagnes',n:'Cagnes-sur-Mer',cc:'FR',pays:'France',st:344,tu:310,surf:'rouge',stand:'riviera',grass:GRASS.med,trees:200,palms:180,sea:true,info:'Terre rouge, bord de mer'},
  {id:'solvalla',n:'Solvalla',cc:'SE',pays:'Suède',st:250,tu:250,surf:'gravier',stand:'moderne',grass:GRASS.nord,trees:250,pines:500,city:55,night:true,info:'Gravier clair, en nocturne'},
@@ -2224,7 +2224,12 @@ function railCurve(off,y){const pts=[];for(let p=0;p<LAP;p+=5){const t=trackPos(
    const m=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts,closed),Math.max(8,Math.round(pts.length*1.6)),r,8,closed),wm);m.castShadow=true;VG.add(m);if(inner)INNER_R.push(m);};
  const pg=new THREE.CylinderGeometry(0.04,0.045,1,6),M=new THREE.Matrix4();
  const posts=(PF,t0,t1,off,hh,inner)=>{const n=Math.floor((t1-t0)/4)+1,im=new THREE.InstancedMesh(pg,wm,n);for(let i=0;i<n;i++){const t=PF(t0+i*4,off);M.makeScale(1,hh,1);M.setPosition(t.x,hh/2+t.y,t.z);im.setMatrixAt(i,M);}VG.add(im);if(inner)INNER_R.push(im);};
- const lice=(PF,t0,t1,off,skip,closed)=>{const inner=off<0,H=inner?[[0.98,0.065],[0.62,0.03]]:[[1.1,0.06],[0.6,0.035]];
+ // corde en piquets flexibles (Vincennes) : piquets blancs fins, tous les 3 m, qui plient au contact
+ const ppg=new THREE.CylinderGeometry(0.035,0.05,1,6),ptg=new THREE.SphereGeometry(0.06,6,4);
+ const plots=(PF,t0,t1,off,skip)=>{const pts=[];for(let p=t0;p<=t1;p+=3){if(skip&&skip(p))continue;pts.push(PF(p,off));}if(!pts.length)return;
+   const im=new THREE.InstancedMesh(ppg,wm,pts.length),it=new THREE.InstancedMesh(ptg,SM({color:0xff5a2a,roughness:.5}),pts.length);
+   pts.forEach((t,i)=>{M.makeScale(1,0.9,1);M.setPosition(t.x,0.45+t.y,t.z);im.setMatrixAt(i,M);M.makeTranslation(t.x,0.92+t.y,t.z);it.setMatrixAt(i,M);});VG.add(im);VG.add(it);INNER_R.push(im);INNER_R.push(it);};
+ const lice=(PF,t0,t1,off,skip,closed)=>{if(V.plots&&off<0){plots(PF,t0,t1,off,skip);return;}const inner=off<0,H=inner?[[0.98,0.065],[0.62,0.03]]:[[1.1,0.06],[0.6,0.035]];
    const sk2=V.track&&Math.abs(off+8.8)>3?(p=>(skip&&skip(p))||(()=>{const q=PF(p,off);return roadNear(q.x,q.z,4.2);})()):skip,rr=runs(PF,t0,t1,sk2);
    if(closed&&rr.length===1&&rr[0][0]<=t0+0.01&&rr[0][1]>=t1-2.01){for(const [y,r] of H)tube(PF,t0,t1,off,y,r,true,inner);posts(PF,t0,t1-4,off,H[0][0],inner);return;}
    for(const [a,b] of rr){for(const [y,r] of H)tube(PF,a,b,off,y,r,false,inner);posts(PF,a,b,off,H[0][0],inner);}};
@@ -2234,6 +2239,18 @@ function railCurve(off,y){const pts=[];for(let p=0;p<LAP;p+=5){const t=trackPos(
    const a=cP(L,-0.75),b=cP(L,TRACK_W+1),len=Math.hypot(b.x-a.x,b.z-a.z);for(const [y,r] of [[1.1,0.06],[0.6,0.035]]){const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,len,8),wm);m.rotation.z=Math.PI/2;m.rotation.y=Math.atan2(-(b.z-a.z),b.x-a.x);m.position.set((a.x+b.x)/2,a.y+y,(a.z+b.z)/2);VG.add(m);}}
  if(PETITE){const pe=PETITE.L-PETITE.R*126*Math.PI/180;lice(petPos,PETITE.S,pe,-0.75,null,false);lice(petPos,PETITE.S,pe,PW+1.0,p=>!!PETSK[Math.round(p)|0],false);}
 }
+// ---------- Vincennes : mâts d'éclairage le long de la corde, haies taillées dans l'intérieur de la petite piste ----------
+if(V.poles){const pm=SM({color:0xd9dde2,roughness:.4,metalness:.5}),lm=new THREE.MeshStandardMaterial({color:0xfff6dc,emissive:0xfff1c8,emissiveIntensity:V.night?1.4:0.25}),pg=new THREE.CylinderGeometry(0.12,0.18,1,8),lg=new THREE.BoxGeometry(0.5,0.22,1.1),Mx=new THREE.Matrix4();
+ const P=[];for(let p=0;p<LAP;p+=36){const t=trackPos(p,-6);if(nearTrack(t.x,t.z,TRACK_W/2+2.5))continue;if(APR.length&&aprIn(t.x,t.z,2))continue;P.push(t);}
+ if(CHUTE)for(let c=30;c<CHUTE.len;c+=36){const t=chutePos(c,-6);P.push(t);}
+ if(PETITE)for(let p=0;p<PETITE.L;p+=34){const t=petPos(p,-5);if(nearTrack(t.x,t.z,PW/2+2.5))continue;P.push(t);}
+ const H=11,ip=new THREE.InstancedMesh(pg,pm,P.length),il=new THREE.InstancedMesh(lg,lm,P.length);
+ P.forEach((t,i)=>{Mx.makeScale(1,H,1);Mx.setPosition(t.x,t.y+H/2,t.z);ip.setMatrixAt(i,Mx);Mx.makeTranslation(t.x,t.y+H+0.05,t.z);il.setMatrixAt(i,Mx);});VG.add(ip);VG.add(il);}
+if(V.topiary&&PETITE){const hm=SM({map:LEAF_TEX,color:0x7da04a,roughness:.95}),hg=new THREE.BoxGeometry(7,2.2,2.2),Mx=new THREE.Matrix4(),Q=new THREE.Quaternion(),S=new THREE.Vector3(1,1,1),Pv=new THREE.Vector3();
+ const a=petPos(PETITE.S*0.15,0),b=petPos(PETITE.S*0.85,0),c0=petPos(PETITE.S*0.5,0),c1=petPos(PETITE.L-PETITE.S*0.5-Math.PI*PETITE.R,0);
+ const ux=(b.x-a.x),uz=(b.z-a.z),ul=Math.hypot(ux,uz),vx=(c1.x-c0.x),vz=(c1.z-c0.z),vl=Math.hypot(vx,vz),ang=Math.atan2(-uz,ux),list=[];
+ for(let i=0;i<9;i++)for(let j=0;j<6;j++){const fu=0.12+i*0.095,fv=0.25+j*0.1;if((i+j)%3===2)continue;const x=a.x+ux*fu+vx*fv,z=a.z+uz*fu+vz*fv;if(nearTrack(x,z,PW/2+8))continue;list.push([x,z]);}
+ const im=new THREE.InstancedMesh(hg,hm,list.length);Q.setFromAxisAngle(new THREE.Vector3(0,1,0),ang+Math.PI/2);list.forEach(([x,z],i)=>{Pv.set(x,terrainH(x,z)+1.1,z);Mx.compose(Pv,Q,S);im.setMatrixAt(i,Mx);});im.castShadow=true;VG.add(im);}
 // ---------- sponsor boards along the outer rail of both straights ----------
 {const names=['HARAS DES PINS','ÉCURIE DU VAL','TROT MASTER','CAFÉ DES COURSES','SELLERIE ROYALE','GRAND TROT TV','DOMAINE DE BRUMAIRE','CLUB DES DRIVERS'];
  const cols=[['#0f2f22','#f2c14e'],['#f4f4f4','#1f4f7a'],['#1f4f7a','#ffffff'],['#7a1d1d','#ffffff'],['#151515','#f2c14e'],['#f2c14e','#151515'],['#2e5d2a','#ffffff'],['#ffffff','#7a1d1d']];
