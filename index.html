@@ -14,7 +14,7 @@
 <script src="assets/legends.js?v=2"></script>
 <script src="assets/pda_history.js?v=9"></script>
 <script src="assets/pdc_history.js?v=1"></script>
-<script src="assets/i18n.js?v=1"></script>
+<script src="assets/i18n.js?v=2"></script>
 <script src="assets/gp_history.js?v=2"></script>
 <style>
 :root{--acc:#f2c14e;--green:#3fbf74;--red:#e5533d;--glass:rgba(12,18,15,.72);--line:rgba(255,255,255,.14)}
@@ -1158,6 +1158,27 @@ body.essai #ehud .eh-risk,body.essai #ehud .eh-gauges{display:none!important}
 .gbtn{background:linear-gradient(180deg,#ffe58c,#f2c14e 55%,#d9951a)!important;color:#2a1a00!important;box-shadow:0 5px 0 #8a5a06!important;border:2px solid #fff4c2!important;font-style:italic}
 .hcard{background:linear-gradient(160deg,rgba(23,36,94,.92),rgba(14,22,64,.95))!important;border:1px solid rgba(255,210,87,.28)!important;border-radius:20px!important;box-shadow:0 10px 24px rgba(0,0,0,.3)}
 .sec-btn{border-radius:16px!important}
+
+/* --- Habillage v2 : Mon écurie --- */
+.ec-top{position:relative;margin:-10px -12px 0;height:190px;overflow:hidden;border-radius:0 0 24px 24px}
+.ec-img{position:absolute;inset:0;background:url(assets/tt_ecurie.jpg) center 40%/cover}
+.ec-img:after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,10,30,.5),rgba(6,10,30,0) 40%,#0e1748)}
+.ec-tt{position:absolute;left:16px;bottom:44px}.ec-tt h3{margin:0;font:italic 900 28px system-ui;color:#fff;text-shadow:0 2px 8px #000}.ec-tt span{font:800 12px system-ui;color:#ffe9a8}
+.ec-card{position:relative;margin:-36px 0 6px;padding:14px;border-radius:24px;background:linear-gradient(160deg,rgba(27,42,110,.97),rgba(14,22,64,.98));border:1.5px solid rgba(255,210,87,.5);box-shadow:0 12px 28px rgba(0,0,0,.4)}
+.ec-h{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}.ec-h b{display:block;font:italic 900 21px system-ui}.ec-h small{font:700 12px system-ui;color:#aeb8e8}
+.ec-bars{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;margin:12px 0}
+.ec-bars span{display:flex;justify-content:space-between;font:800 11px system-ui;color:#c9d2ff}.ec-bars span b{color:#fff}
+.ec-b{position:relative;height:7px;border-radius:4px;background:rgba(255,255,255,.12);margin-top:5px}.ec-b i{position:absolute;left:0;top:0;bottom:0;border-radius:4px}.ec-b u{position:absolute;top:-2px;width:2px;height:11px;background:#ffd257;border-radius:1px}
+.ec-ff{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:8px}
+.ec-ff>div{border-radius:14px;padding:8px 10px;border:1px solid var(--fc);background:color-mix(in srgb,var(--fc) 12%,transparent)}
+.ec-ff em{display:block;font:800 11px system-ui;font-style:normal;color:#e6e9f5}.ec-ff b{display:block;font:italic 900 20px system-ui;color:var(--fc)}.ec-ff small{font:700 10.5px system-ui;color:#c9d2ff}
+.ec-act{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.ec-act .ctile{border-radius:18px;border:1px solid rgba(255,255,255,.2);padding:10px 6px;color:#fff;min-height:92px}
+#app .ec-act .ctile:nth-child(1){background:linear-gradient(135deg,#7a3cff,#2a1470)!important}#app .ec-act .ctile:nth-child(2){background:linear-gradient(135deg,#e3a41c,#6b4206)!important}#app .ec-act .ctile:nth-child(3){background:linear-gradient(135deg,#2b6bff,#13264f)!important}#app .ec-act .ctile:nth-child(4){background:linear-gradient(135deg,#16a36a,#0b4a33)!important}
+.ec-act .ctile.done{filter:grayscale(.6) brightness(.75)}
+.ec-next{position:relative;margin:12px 0 4px;padding:12px 110px 12px 14px;border-radius:20px;background:rgba(10,16,40,.7);border:1px solid rgba(255,210,87,.4)}
+.ec-next em{display:block;font:900 10px system-ui;font-style:normal;letter-spacing:.06em;text-transform:uppercase;color:#ffd257}.ec-next b{display:block;font:italic 900 16px system-ui;margin:2px 0}.ec-next small{font:700 11px system-ui;color:#aeb8e8}
+.ec-next button{position:absolute;right:12px;top:50%;transform:translateY(-50%);border:0;border-radius:12px;padding:9px 12px;font:900 12px system-ui;color:#2a1a00;background:linear-gradient(180deg,#ffe58c,#d9951a)}
 /* === Tutoriel « Découvrir Trot Master » === */
 #tuto{position:fixed;inset:0;z-index:60;background:radial-gradient(120% 80% at 50% 0%,#1d2f7a,#070b22 70%);color:#fff;display:flex;flex-direction:column;font-family:system-ui;padding:calc(10px + env(safe-area-inset-top)) 14px calc(12px + env(safe-area-inset-bottom))}
 #tuto.hidden{display:none}
@@ -1646,9 +1667,15 @@ function normProf(){if(!Number.isFinite(prof.ecus))prof.ecus=Number.isFinite(pro
  if(!(prof.active>=0&&prof.active<prof.stable.length))prof.active=0;
  prof.horse=prof.stable[prof.active];cfg.name=prof.horse.name;cfg.robe=prof.horse.robe;}
 normProf();
-const ageTxt=m=>{const y=Math.floor(m/12),mo=m%12;return `${y} an${y>1?'s':''}${mo?` ${mo} mois`:''}`;};
+const ageTxt=m=>{m=Math.floor(m+1e-6);const y=Math.floor(m/12),mo=m%12;return `${y} an${y>1?'s':''}${mo?` ${mo} mois`:''}`;};
 const ageF=m=>m<36?0.94+0.06*(m-24)/12:m<=96?1:Math.max(0.6,1-0.012*(m-96));
-const raceF=h=>(0.9+0.1*h.forme/100)*ageF(h.ageM);
+// fraîcheur = 100 − fatigue ; course de rentrée plus dure après 12 semaines (12 jours) sans courir, sauf si l'entraînement a été suivi
+const freshOf=h=>Math.max(0,Math.round(100-(h.fat||0)));
+const daysOff=h=>h.lastRD?Math.max(0,dayNum(today())-h.lastRD):0;
+const rentree=h=>h.lastRD&&daysOff(h)>=12&&(h.trSince||0)<Math.floor(daysOff(h)/3);
+const restWeeks=h=>Math.max(0,Math.ceil(((h.fat||0)-15)/12));
+const formeTxt=h=>rentree(h)?'Rentrée':h.forme>=80?'Au top':h.forme>=62?'En progrès':h.forme>=40?'Moyenne':'Méforme';
+const raceF=h=>(0.9+0.1*h.forme/100)*ageF(h.ageM)*(rentree(h)?0.95:1)*(freshOf(h)<70?0.96+0.04*freshOf(h)/70:1);
 const avgOf=o=>STATK.reduce((a,k)=>a+(o[k]||0),0)/STATK.length;
 const starOfH=h=>Math.min(5,starFromAvg(avgOf(h.st)));
 const starsOf=h=>Math.min(5,starFromAvg(avgOf(h.cap)));
@@ -1659,7 +1686,7 @@ const dayNum=d=>Math.floor(Date.parse(d+'T12:00:00Z')/864e5);
 function careerTick(){const t=new Date().toISOString().slice(0,10);if(!prof.cday){prof.cday=t;return;}if(prof.cday===t)return;
   const n=Math.min(30,dayNum(t)-dayNum(prof.cday));
   for(const h of prof.stable)for(let i=0;i<n;i++){const last=i===0&&h.care.day===prof.cday;
-    h.ageM+=1;h.fat=Math.max(0,h.fat-(10+10*((h.st.rec||45)/100)));if(!(last&&h.care.repas))h.forme-=10;if(!(last&&h.care.balade))h.forme-=3;h.forme+=(60-h.forme)*0.08;h.forme=Math.max(5,Math.min(100,Math.round(h.forme)));}
+    h.ageM+=12/52;h.fat=Math.max(0,h.fat-(8+8*((h.st.rec||45)/100)));if(!(last&&h.care.repas))h.forme-=6;if(!(last&&h.care.balade))h.forme-=2;h.forme+=(60-h.forme)*0.08;h.forme=Math.max(5,Math.min(100,Math.round(h.forme)));}
   prof.cday=t;}
 careerTick();
 function fixMoney(){if(!Number.isFinite(prof.ecus)){console.warn('ecus invalide',prof.ecus);prof.ecus=Number.isFinite(prof._ge)?prof._ge:2500;}else prof._ge=prof.ecus;if(!Number.isFinite(wallet.fers))wallet.fers=0;}
@@ -3430,7 +3457,7 @@ function startTraining(id){
   if(id==='qualif'){if(prof.horse.ageM<24){toastApp('Trop jeune : qualification possible à 2 ans');return false;}} // essais illimités et gratuits
   else{if(sessionsLeft()<=0){toastApp('Plus de séance aujourd’hui');return false;}
   if(prof.ecus<20){toastApp('Pas assez de pièces : cours pour en gagner');return false;}
-  prof.ecus-=20;sessionsLeft();prof.horse.ses.n++;prof.horse.trained++;}saveCfg();
+  prof.ecus-=20;sessionsLeft();prof.horse.ses.n++;prof.horse.trained++;prof.horse.trSince=(prof.horse.trSince||0)+1;}saveCfg();
   try{const de=document.documentElement;if(!document.fullscreenElement&&de.requestFullscreen&&matchMedia('(pointer:coarse)').matches)de.requestFullscreen().catch(()=>{});}catch(e){}
   audioInit();newTraining(sess);camInit=false;releaseAll();setReinColors(cfg.design==='manches'?cfg.c2:cfg.c1,cfg.c2);show('race');return true;
 }
@@ -5058,21 +5085,25 @@ function renderApp(){
   }else if(appTab==='carriere'){
     checkAuctions();const H=prof.horse,SH=starOfH(H),ca=careToday(H),cal=calendarToday(SH),slH=sessionsLeft(),val=horseValue(H);
     const tile=(k,ic,t,sub,done)=>`<button class="ctile${done?' done':''}" data-care="${k}"><i>${ic}</i><b>${t}</b><small>${sub}</small></button>`;
-    h=`<h3>🐴 Mon écurie</h3>
-    ${harasHTML()}
-    <div class="hcard"><div class="hc1"><div><b>${esc(H.name)}</b><small>${H.sex==='F'?'Jument':H.sex==='M'?'Mâle':'Hongre'} · ${ageTxt(H.ageM)} · ${(TEMPS[H.temp]||TEMPS.calme).n}</small></div>${starBadge(H)}</div>
-      <div class="hc2"><div><em>Forme</em><div class="qbar"><i style="width:${H.forme}%;background:${H.forme<35?'#ff5b4a':H.forme<60?'#ffc93c':'#3fdc7a'}"></i></div></div><div><em>Fatigue</em><div class="qbar"><i style="width:${H.fat}%;background:${H.fat>70?'#ff5b4a':H.fat>40?'#ff9f3c':'#9fb7ff'}"></i></div></div></div>
+    const FR=freshOf(H),rw=restWeeks(H),bars=[['Vitesse','vit','#FFD257'],['Endurance','end','#38B6FF'],['Accélération','acc','#F5A524'],['Stabilité','equ','#3FDC7A']];
+    const nextR=cal.find(r=>!raceBlock(H,r)),frC=FR>=70?'#3FDC7A':FR>=45?'#F5A524':'#FF5D5D';
+    h=`<div class="ec-top"><div class="ec-img"></div><div class="ec-tt"><h3>Mon écurie</h3><span>${prof.stable.length} / ${MAXSTABLE} boxes</span></div></div>
+    <div class="ec-card"><div class="ec-h"><div><b>${esc(H.name)}</b><small>${H.sex==='F'?'Jument':H.sex==='M'?'Mâle':'Hongre'} · ${ageTxt(H.ageM)} · ${(TEMPS[H.temp]||TEMPS.calme).n}</small></div>${starBadge(H)}</div>
+      <div class="ec-bars">${bars.map(([n,k,c])=>`<div><span>${n}<b>${Math.round(H.st[k]||0)}</b></span><div class="ec-b"><i style="width:${H.st[k]||0}%;background:linear-gradient(90deg,${c},${c}99)"></i><u style="left:${Math.min(99,H.cap[k]||100)}%"></u></div></div>`).join('')}</div>
+      <div class="ec-ff"><div style="--fc:${frC}"><em>🔋 Fraîcheur</em><b>${FR} %</b><small>${rw?`Repos conseillé : ${rw} sem.`:'Prêt à courir'}</small></div><div style="--fc:#FFD257"><em>💪 Forme</em><b>${formeTxt(H)}</b><small>${rentree(H)?'Course de rentrée : un peu plus dure':`${Math.round(H.forme)} / 100`}</small></div></div>
       <div class="musq">🎵 Musique <b>${musique(H)||'vierge'}</b></div>
       <div class="hc3"><span>Potentiel ${starTxt(starsOf(H))}</span><span>${H.races} courses · ${H.wins} victoires</span><span>Valeur ${val.toLocaleString('fr-FR')} 🪙</span></div>
       <div class="hc4"><em>Aptitudes</em><div class="aptr">${APTN.map(([n,k])=>`<span>${n} <b>${H.apt[k]}</b></span>`).join('')}</div></div>
       ${H.qualif===false?`<div class="qbox"><b>⚠ Pas encore qualifié</b><small>Temps à réaliser sur 2 000 m : <b>${fmt(qualifTime())}</b> (${rkTxt(qualifTime())} au km)${H.qBest?` · ton meilleur : ${fmt(H.qBest)}`:''}. Essais illimités et gratuits.</small><button data-qualif="1">🏁 TENTER LA QUALIFICATION</button></div>`:`<div class="qok">✅ Qualifié</div>`}
       <button class="sec-btn" style="width:100%;margin-top:8px" data-fiche="1">Fiche du cheval · vendre</button></div>
-    <h4>La journée de ${esc(H.name)}</h4>
-    <div class="care">${tile('balade','🌅','Balade','Matin · gratuit',ca.balade)}${tile('repas','🥕','Repas',ca.repas?['','Foin','Granulés','Complément'][ca.repas]:'Midi',ca.repas)}${tile('travail','🏋️','Travail',`${Math.max(0,slH)} séance${slH>1?'s':''}`,slH<=0)}${tile('soins','🧽','Soins',ca.soins?'Fait':'Soir',ca.soins)}</div>
+    <div class="hsec">Aujourd’hui</div>
+    <div class="ec-act">${tile('balade','🌅','Balade','Matin · gratuit',ca.balade)}${tile('repas','🥕','Nourrir',ca.repas?['','Foin','Granulés','Complément'][ca.repas]:'Forme +',ca.repas)}${tile('travail','⏱️','Entraîner',`${Math.max(0,slH)} séance${slH>1?'s':''}`,slH<=0)}${tile('soins','🧽','Soigner',ca.soins?'Fait':'Fraîcheur +',ca.soins)}</div>
+    ${nextR?(()=>{const V2=venueById(nextR.v);return `<div class="ec-next"><em>📅 Prochaine course conseillée</em><b>${esc(nextR.n)} · ${esc(V2.n)}</b><small>${nextR.age[0]} · ${nextR.D.toLocaleString('fr-FR')} m · ${rw?`repos conseillé ${rw} semaine${rw>1?'s':''} avant`:'ton cheval est prêt'}</small><button data-crace="${nextR.id}">S’inscrire</button></div>`;})():''}
+    <div class="hsec">Mes boxes</div>${harasHTML()}
     <h4>Calendrier du jour · ${ageGroup(H.ageM)[0]} · ${'★'.repeat(SH)} ${STARS[SH]}</h4>${YOUNG(H)?`<p class="note" style="margin:-2px 0 8px">Jusqu’à 4 ans, ${esc(H.name)} court contre des chevaux de son âge et se forge une musique. À 5 ans, il pourra courir en Carrière (courses des 5 à 9 ans). Vise aussi les Critériums de Vincennes de son âge dans l’onglet Courses.</p>`:''}
     ${cal.map(r=>{const V2=venueById(r.v),bl=raceBlock(H,r);return `<div class="crace"><div class="cr1"><b>${r.n}</b><small>${FLAG[V2.cc]} ${V2.n} · ${r.D.toLocaleString('fr-FR')} m · ${r.disc==='monte'?'monté':'attelé'} · ${r.age[0]}</small></div>
       <div class="cr2"><span>Allocation <b>${r.purse.toLocaleString('fr-FR')}</b></span><span>Engagement <b>${r.fee.toLocaleString('fr-FR')}</b></span><button ${bl?'disabled':''} data-crace="${r.id}">${bl||'S’ENGAGER'}</button></div></div>`;}).join('')}
-    <p class="note">Courses de la catégorie de ton cheval, sur les hippodromes que tu as débloqués. Gains répartis sur les 8 places (35 % au 1er … 2 % au 8e). Chaque course fatigue ton cheval (+30) : alterne courses, repos et soins. Il vieillit d’un mois par jour.</p>
+    <p class="note">Courses de la catégorie de ton cheval, sur les hippodromes que tu as débloqués. Gains répartis sur les 8 places (35 % au 1er … 2 % au 8e). Chaque course coûte 35 à 50 points de fraîcheur selon la distance et l’effort ; il en récupère environ 12 par semaine, plus avec les soins. 1 jour réel = 1 semaine de jeu.</p>
     ${H.hist&&H.hist.length?`<h4>Dernières courses de ${esc(H.name)}</h4><table class="lb">${H.hist.slice(0,6).map(x=>`<tr><td>${x.rk==='DQ'?'DQ':x.rk+'e'}</td><td>${esc(x.n)} · ${venueById(x.v).n}</td><td>+${x.g}</td></tr>`).join('')}</table>`:''}
     <div class="row2b"><button class="sec-btn" data-go="marche">🏪 Marché aux chevaux</button><button class="sec-btn" data-free="1">🏁 Course libre</button></div>`;
   }else if(appTab==='marche'){
@@ -5334,12 +5365,12 @@ function showResults(){
     else if(F.mode==='gp'){gain.push(...driverProgress(p,rank,G.horses.length,6,0));const g=GPS.find(x=>x.id===F.gp);const ec=rank===1?g.prize:rank===2?Math.round(g.prize*.5):rank===3?Math.round(g.prize*.3):rank<=5?Math.round(g.prize*.12):0;prof.ecus+=ec;gain.push(`<span>+${ec} pièces</span>`);
       if(rank===1){wallet.fers+=g.fers;if(!prof.gpWon.includes(g.id))prof.gpWon.push(g.id);gain.push(`<span class="up">🏆 ${g.n} gagné · <span class="fer"></span> +${g.fers}</span>`);}}
     else if(F.cRace){const R=F.cRace,H=prof.horse,nR=G.horses.length,rk=p.dq?99:rank,pay=p.dq?0:Math.round(R.purse*payShare(rk,nR)),net=pay-R.fee,s0=starOfH(H);
-      prof.ecus+=pay;G.adPay=pay;H.gains+=pay;H.races++;if(rk===1)H.wins++;H.fat=Math.min(100,H.fat+30);H.forme=Math.max(5,H.forme-4);H.raced[R.id]=1;mev('crace');if(R.cal&&rk===1){prof.calW=prof.calW||{};prof.calW[R.id]=1;}
+      prof.ecus+=pay;G.adPay=pay;H.gains+=pay;H.races++;if(rk===1)H.wins++;{const eff=G&&G.player&&isFinite(G.player.E)?Math.max(0,Math.min(1,1-G.player.E/100)):0.5;H.fat=Math.min(100,H.fat+Math.round(33+9*Math.max(0,Math.min(1,(R.D-1600)/1600))+8*eff));}H.lastRD=dayNum(today());H.trSince=0;H.forme=Math.max(5,H.forme-4);H.raced[R.id]=1;mev('crace');if(R.cal&&rk===1){prof.calW=prof.calW||{};prof.calW[R.id]=1;}
       if(!p.dq){for(const k of ['equ','res','men']){if(H.st[k]<H.cap[k])H.st[k]=Math.min(H.cap[k],H.st[k]+0.4);}}
       if(!H.hist)H.hist=[];H.hist.unshift({d:today(),di:G.disc==='monte'?'m':'a',n:R.n,v:R.v,D:R.D,rk:p.dq?'DQ':rk,t:p.dq?0:p.finishTime,g:pay});H.hist=H.hist.slice(0,30);
       gain.push(`<span class="${net>=0?'up':'dn'}">Engagement −${R.fee} · Gain +${pay} → ${net>=0?'+':''}${net} pièces</span>`,...driverProgress(p,rk>nR?nR+1:rk,nR,R.star,0));
       if(starOfH(H)>s0)gain.push(`<span class="up">⭐ ${esc(H.name)} passe ${STARS[starOfH(H)]} !</span>`);
-      gain.push(`<span>Fatigue ${Math.round(H.fat)} · prévois du repos et des soins</span>`);}
+      gain.push(`<span>Fraîcheur ${freshOf(H)} % · repos conseillé : ${restWeeks(H)} semaine${restWeeks(H)>1?'s':''}</span>`);}
     else{if(F.mode!=='labo'&&F.mode!=='gp')gain.push(...driverProgress(p,rank,G.horses.length,0,0));const ec=[0,120,70,50,25,25,10,10,10,0][rank]||0,pts=[0,10,6,4,2,0,0,0,0,0][rank]||0;prof.ecus+=ec;prof.gpPts+=pts;gain.push(`<span>+${ec} pièces</span>`);if(pts)gain.push(`<span class="up">+${pts} pts Grand Prix</span>`);}
     gain.push(`<span>Pass +${xp} XP</span>`);mev('race');if(F.mode==='carriere'&&!p.dq&&rank<=3){const hs=prof.horse;if(hs.st.men<hs.cap.men){hs.st.men=Math.min(hs.cap.men,hs.st.men+1);gain.push('<span class="up">Mental +1 (course réussie)</span>');}}if(F.mode==='driver')mev('cash');if(!p.dq&&rank<=3)mev('podium');if(!p.dq&&rank===1)mev('win');if(missionsReady())gain.push(`<span class="up">🎯 Mission réussie : récompense à l’accueil</span>`);
     if(!(G.adPay>0)&&G.adRefund>0)gain.push(`<button class="gbtn y adx" data-adrefund="1">📺 Regarder une pub : engagement remboursé (+${G.adRefund.toLocaleString('fr-FR')})</button>`);
