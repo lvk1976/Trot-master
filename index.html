@@ -1101,6 +1101,7 @@ body.essai #ehud .eh-risk,body.essai #ehud .eh-gauges{display:none!important}
  #ehud .eh-back.on{background:rgba(242,193,78,.9)!important;color:#2a1c00}
 }
 
+#toast{position:fixed!important;z-index:65!important}
 /* === Tutoriel « Découvrir Trot Master » === */
 #tuto{position:fixed;inset:0;z-index:60;background:radial-gradient(120% 80% at 50% 0%,#1d2f7a,#070b22 70%);color:#fff;display:flex;flex-direction:column;font-family:system-ui;padding:calc(10px + env(safe-area-inset-top)) 14px calc(12px + env(safe-area-inset-bottom))}
 #tuto.hidden{display:none}
@@ -3222,7 +3223,7 @@ function ivGo(){const h=G&&G.player;if(!h||!h.iv||h.iv.ph!=='wait')return false;
 function ivTick(h,dt,tau){const I=h.iv,top=TRACK_W-1.2,topC=top-3.8;
   if(I.ph==='wait'){const v=voltePos(h,tau);h.vw=v;h.speed=v.speed||0;
     {const RO=volteOff(G_vN||8),c0=posD(VOLTE_RD,RO),c1=posD(VOLTE_RD,RO+1),dx=v.x-c0.x,dz=v.z-c0.z;I.d=VOLTE_RD+dx*c0.hx*DIR+dz*c0.hz*DIR;I.off=RO+dx*(c1.x-c0.x)+dz*(c1.z-c0.z);if(!isFinite(I.d)){I.d=VOLTE_RD;I.off=RO;}} // position connue pour la caméra
-    if(tau<=IV_CTRL-3.5)ivGo();return;} // il tourne au pas dans le dégagement en attendant le go
+    if(tau<=IV_CTRL-0.1)ivGo();return;} // il tourne au pas dans le dégagement ; il monte en même temps que les autres s'il n'a pas touché PARTIR
   // montée : on traverse la piste vers l'extérieur ; arrivé à sa hauteur, on attend face à la lice
   // montée : du dégagement vers la piste ; rêne gauche / droite = il monte plus en biais ou plus droit (on choisit sa hauteur)
   if(I.ph==='climb'){let st=input.R-input.L;if(Math.abs(st)<0.08)st=0;const pt=Math.max(0.45,Math.min(1.62,1.1+DIR*st*0.55)),atTop=I.off>=top-0.4;
@@ -5371,6 +5372,8 @@ $('#ttNext').addEventListener('click',()=>{if(DTUT[ttI].last)closeTuto(true);els
 $('#ttPrev').addEventListener('click',()=>ttShow(ttI-1));
 $('#ttSkip').addEventListener('click',()=>closeTuto(false));
 $('#ttVoice').addEventListener('click',()=>{ttVoice=!ttVoice;try{localStorage.setItem('tutoVoice',ttVoice?'1':'0');}catch(e){}if(!ttVoice){try{speechSynthesis.cancel();}catch(e){}clearTimeout(ttTimer);}ttShow(ttI);});
+// les encarts de conseils et les messages passent devant les boutons ronds de la course
+for(const id of ['coach','toast']){const e=document.getElementById(id);if(e)document.body.appendChild(e);}
 $('#rAvis').addEventListener('click',()=>openAvis());
 $('#again').addEventListener('click',()=>{if(G&&G.field&&G.field.mode==='essai'){clearRace();startEssai();return;}if(G&&G.labo){clearRace();startLabo();return;}if(G&&G.field&&G.field.mode==='legende'){cfg.mode='carriere';appTab='pantheon';goSetup();return;}if(G&&G.field&&G.field.mode==='pda'){cfg.mode='carriere';appTab='pda';goSetup();return;}if(G&&G.field&&G.field.cRace){const wasCal=!!G.field.cRace.cal;cfg.cRace=null;appTab=wasCal?'accueil':'carriere';goSetup();return;}if(G&&G.field&&G.field.pathI!=null){appTab='parcours';goSetup();return;}if(G&&G.field&&G.field.mode==='driver'&&cashLeft()<=0){appTab='cash';goSetup();toastApp('Plus de course de Carrière aujourd’hui');return;}if(G&&G.training){const id=G.training.sess.id;clearRace();mode='setup';show('setup');appTab='ecurie';renderApp();startTraining(id);return;}if(G&&G.field&&G.field.mode==='gp')cfg.mode='carriere';clearRace();mode='setup';show('setup');openPartants();});$('#edit').addEventListener('click',()=>{if(G&&G.training)appTab='ecurie';if(G&&G.field&&G.field.mode==='legende'){cfg.mode='carriere';appTab='pantheon';}if(G&&G.field&&G.field.mode==='pda'){cfg.mode='carriere';appTab='pda';}if(G&&G.field&&G.field.cRace){cfg.cRace=null;appTab='carriere';}goSetup();});
 $('#rGain').addEventListener('click',e=>{if(e.target.closest('[data-adrefund]')&&G&&!G.adUsed&&G.adRefund>0){watchAd('engagement remboursé',()=>{G.adUsed=1;prof.ecus+=G.adRefund;saveCfg();G.gainHtml=(G.gainHtml||'').replace(/<button class="gbtn y adx"[\s\S]*?<\/button>/,`<span class="up">📺 Engagement remboursé : +${G.adRefund.toLocaleString('fr-FR')} pièces</span>`);$('#rGain').innerHTML=G.gainHtml;});return;}const b=e.target.closest('[data-addouble]');if(!b||!G||G.adUsed||!(G.adPay>0))return;watchAd('gain doublé',()=>{G.adUsed=1;prof.ecus+=G.adPay;saveCfg();G.gainHtml=(G.gainHtml||'').replace(/<button class="gbtn y adx"[\s\S]*?<\/button>/,`<span class="up">📺 Gain doublé : +${G.adPay.toLocaleString('fr-FR')} pièces</span>`);$('#rGain').innerHTML=G.gainHtml;});});
