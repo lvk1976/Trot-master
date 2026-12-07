@@ -2058,12 +2058,19 @@ function pylonPs(){return VENUE&&VENUE.track?[60,220,...SEGS.slice(1).map(s=>s.p
 // ---------- giant screen (live feed of the leader) ----------
 const screenRT=new THREE.WebGLRenderTarget(512,288);screenRT.texture.encoding=THREE.sRGBEncoding;
 const tvCam=new THREE.PerspectiveCamera(40,512/288,0.5,900);
+const PANO={paris:{src:'assets/pano_vincennes.webp',rep:8,r:950,h:165,y:-10,rot:0}};
 function buildVenue(V){CROWD.u.uLight.value=V.night?0.62:1;
   if(VG){scene.remove(VG);const seen=new Set();VG.traverse(o=>{if(o.geometry)o.geometry.dispose();const ms=o.material?(Array.isArray(o.material)?o.material:[o.material]):[];
     for(const m of ms){if(!m||seen.has(m)||m===TREE_MAT)continue;seen.add(m);for(const k of ['map','emissiveMap']){const t=m[k];if(t&&!(t.userData&&t.userData.keep)&&t!==TREE_TEX&&t!==screenRT.texture){t.dispose();if(t._cv){t._cv.width=t._cv.height=1;t._cv=null;}}}m.dispose();}});}
   VENUE=V;DIR=V.right?-1:1;{const T=trackInfo(V);SEGS=T.segs;LAP=T.L;ST=T.st;TU=T.tu;R0=T.R0;FINISH_P=T.F;CHUTE=T.chute?Object.assign({},T.chute):null;PETITE=T.petite||null;CH_C=0;
    if(CHUTE){CHUTE.y0=elevAt(CHUTE.pJ);CHUTE.s0=(elevAt(CHUTE.pJ+2)-elevAt(CHUTE.pJ-2))/4;}}
   VG=new THREE.Group();scene.add(VG);
+  // panorama peint autour de l'hippodrome (horizon : bois, ville…) — créé à part pour chaque lieu
+  if(PANO[V.id]){let mx=0,mz=0,n=0;for(let q=0;q<LAP;q+=LAP/40){const t=trackPos(q,0);mx+=t.x;mz+=t.z;n++;}mx/=n;mz/=n;
+    const tex=new THREE.TextureLoader().load(PANO[V.id].src);tex.wrapS=THREE.MirroredRepeatWrapping;tex.repeat.set(PANO[V.id].rep||8,1);if(THREE.sRGBEncoding)tex.encoding=THREE.sRGBEncoding;
+    const R=PANO[V.id].r||950,Hh=PANO[V.id].h||165,geo=new THREE.CylinderGeometry(R,R,Hh,96,1,true);
+    const mat=new THREE.MeshBasicMaterial({map:tex,transparent:true,side:THREE.BackSide,depthWrite:false,fog:false,color:V.night?0x4a5070:0xe8ecf0});
+    const cy=new THREE.Mesh(geo,mat);cy.position.set(mx,Hh/2+(PANO[V.id].y||-8),mz);cy.rotation.y=PANO[V.id].rot||0;cy.renderOrder=-9;VG.add(cy);}
 // ---------- ground ----------
 TSAMP=[];for(let p=0;p<LAP;p+=8){const t=trackPos(p,TRACK_W/2);TSAMP.push([t.x,t.z,t.y]);}
 // gaps : dégagement (sortie de la lice extérieure) et petite piste (sorties de la lice intérieure)
