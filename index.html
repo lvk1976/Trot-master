@@ -1095,7 +1095,7 @@ body.essai #ehud .eh-risk,body.essai #ehud .eh-gauges{display:none!important}
  #ehud .eh-look b{display:none}
  #ehud .eh-look.l{left:8px}#ehud .eh-look.r{right:8px}
  #ehud .eh-look.on{background:rgba(242,193,78,.9);opacity:1}
- #ehud .eh-back{position:absolute;right:8px!important;top:calc(63% - 148px)!important;background:rgba(10,16,26,.3)!important;opacity:.75;font-size:18px}
+ #ehud .eh-back{display:none!important;position:absolute;right:8px!important;top:calc(63% - 148px)!important;background:rgba(10,16,26,.3)!important;opacity:.75;font-size:18px}
  #ehud .eh-back b{font:900 7.5px system-ui!important;margin:0!important;display:block!important}#ehud .eh-back small{display:none!important}
  #ehud .eh-back.on{background:rgba(242,193,78,.9)!important;color:#2a1c00}
 }
@@ -2955,7 +2955,7 @@ function buildHorseReal(o){
 function buildHorse(o){return HA?buildHorseReal(o):buildHorseProc(o);}
 
 /* ================= GAME STATE ================= */
-let lookSide=0,sideS=0,mode='setup',G=null,preview=null,camMode=0,lookBack=false,camHold=null,camView=0,sweep=0;try{camView=+(localStorage.getItem('trotview')||0);}catch(e){}
+let lookSide=0,lookStick=0,lookT0=0,sideS=0,mode='setup',G=null,preview=null,camMode=0,lookBack=false,camHold=null,camView=0,sweep=0;try{camView=+(localStorage.getItem('trotview')||0);}catch(e){}
 const CAMS=['Driver haut','Driver','Derrière','Drone'];
 const input={L:0,R:0,both:0,imp:0,rec:0,pace:0.6};
 const thr=h=>0.62+(h.equ||0.6)*0.2;const st7=s=>{const o={};for(const k of ALLK)o[k]=s[k]==null?0.6:s[k];return o;};const hasSk=(h,id)=>h.skills&&h.skills.includes(id);
@@ -3353,7 +3353,11 @@ function newRace(F){if(!F.essai&&F.mode!=='labo')F.essai=true;const _disc=F.disc
   if(dust&&dust.mesh)dust.mesh.material.uniforms.col.value.set((SURF[V.surf]||SURF.cendree).dust);
   G={disc:F.disc,tempo:0.56,horses:hs,player:hs[pnum-1],D,race,t:0,preT,count:preT,endTimer:0,msgs:{},splits:[],carD:3.6-11*preT,carV:11,carOff:TRACK_W/2,wingFold:0,volte,venue:V,field:F};
   G.dif=DIFF[difK()];
-  if(F.pathI!=null){G.dif=pathMix(DIFF,F.pathI);G.ed=pathMix(ESSD,F.pathI);}   // parcours : les adversaires montent d'un cran tous les 4 hippodromes
+  if(F.pathI!=null){G.dif=pathMix(DIFF,F.pathI);G.ed=pathMix(ESSD,F.pathI);
+    // niveau choisi : Débutant nettement plus tolérant au galop, Confirmé plus technique
+    const nv=F.pathNiv||pnK(),D=G.dif,X=G.ed;
+    if(nv==='debutant'){D.sl*=0.6;D.tr*=0.55;D.pa*=0.7;D.band=(D.band||0)+0.07;X.rk*=1.45;X.auto=Math.min(0.8,X.auto+0.25);X.gT*=1.35;X.sl*=0.7;X.mf=Math.max(X.mf,4);}
+    else if(nv==='confirme'){D.sl*=1.08;X.rk*=0.92;X.sl*=1.08;}}   // parcours : les adversaires montent d'un cran tous les 4 hippodromes
   if(F.essai){const X=G.ed||ESSD[difK()]||ESSD.medium;G.dif=Object.assign({},G.dif,{bv:X.bv,gap:X.gap,sl:X.sl});G.essai=1;G.ecam=+(localStorage.getItem('tmcam2')||0)||0;G.ess={rL:0,rR:0,jerks:0,orT:0,redT:0,blkT:0,lev:0,E600:null,F600:null,hrMax:0,tutoI:0,tips:{}};for(const h of hs){h.SR=SIM.sprCap;h.spr=false;h.sprK=0;h.jerk=0;h.irr=0;}}
   document.body.classList.toggle('essai',!!F.essai);{const pc=document.getElementById('ePosC');if(pc)pc.classList.toggle('open',!!F.essai);}if(F.mode==='essai'){const lb=document.getElementById('bLab');if(lb)lb.classList.remove('hidden');}
   {if(!window._mk){const m=new THREE.Mesh(new THREE.ConeGeometry(0.62,1.25,4),new THREE.MeshBasicMaterial({color:0xffc83a,depthTest:false,transparent:true}));m.rotation.x=Math.PI;m.renderOrder=999;window._mk=m;}scene.add(window._mk);window._mk.visible=true;window._mk.material.opacity=1;}
@@ -4021,8 +4025,8 @@ function updateCamera(dt){
   else if(cm===1){const b=hm.body.position.y;if(hm.monte){R.localToWorld(tmpV.set(-0.12,2.42+b,0));R.localToWorld(tmpL.set(16,1.2,0));}else{R.localToWorld(tmpV.set(-2.88+SEATDX,1.78+SEATDY+b*0.5,0));R.localToWorld(tmpL.set(16,0.9,0));}}
   else if(cm===2){R.localToWorld(tmpV.set(-10.5,4.6,0));R.localToWorld(tmpL.set(10,0.8,0));}
   else{R.localToWorld(tmpV.set(-14,9.5,0));R.localToWorld(tmpL.set(10,0.6,0));}
-  sideS+=((mode==='run'?lookSide:0)-sideS)*Math.min(1,dt*6);
-  if(Math.abs(sideS)>0.002&&mode==='run'){const d=tmpL.clone().sub(tmpV);d.applyAxisAngle(_oy,sideS*2.25);tmpL.copy(tmpV).add(d);} // regard à gauche / à droite (maintenir)
+  {const full=lookSide&&performance.now()-lookT0>320,tg=mode!=='run'?0:lookSide?lookSide*(full?2.95:1.57):lookStick*1.57;sideS+=(tg-sideS)*Math.min(1,dt*5);}
+  if(Math.abs(sideS)>0.002&&mode==='run'){const d=tmpL.clone().sub(tmpV);d.applyAxisAngle(_oy,sideS);tmpL.copy(tmpV).add(d);} // regard à gauche / à droite (maintenir)
   if(mode==='count'){
     const c=new THREE.Vector3();for(const o of G.horses)c.add(o.mesh.root.position);c.multiplyScalar(1/G.horses.length);
     const dd=G.volte?-20:G.horses.reduce((s,o)=>s+o.d,0)/G.horses.length,f0=posD(dd,0),f={x:f0.x,z:f0.z,hx:f0.hx*DIR,hz:f0.hz*DIR},ox=-f.hz,oz=f.hx;
@@ -5211,7 +5215,7 @@ function bindZone(zid,side){const z=$(zid),T=touch[side];
   ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>z.addEventListener(ev,e=>{if(e.pointerId===T.id){T.id=null;T.v=0;T.dy=0;}}));
   z.addEventListener('contextmenu',e=>e.preventDefault());}
 bindZone('#zL','L');bindZone('#zR','R');
-function releaseAll(){input.eImp=input.eSpr=0;touch.L.id=touch.R.id=null;touch.L.v=touch.R.v=0;input.L=input.R=0;input.imp=input.rec=0;lookBack=false;lookSide=0;}
+function releaseAll(){input.eImp=input.eSpr=0;touch.L.id=touch.R.id=null;touch.L.v=touch.R.v=0;input.L=input.R=0;input.imp=input.rec=0;lookBack=false;lookSide=0;lookStick=0;}
 // speed cursor (drag up/down), whips, blinkers
 $('#wL').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();playerWhip('L');});
 $('#wR').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();playerWhip('R');});
@@ -5232,8 +5236,12 @@ for(const [id,k] of [['#eImp','eImp'],['#eSpr','eSpr']]){const b=$(id);
   b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(k==='eSpr'&&mode==='count'&&G&&G.iv){ivVolter();buzz(20);return;}if(k==='eSpr'){cravache();return;}if(k==='eImp'){oeilleres();return;}input[k]=1;try{b.setPointerCapture(e.pointerId);}catch(_){}buzz(8);});
   ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,()=>{input[k]=0;}));b.addEventListener('contextmenu',e=>e.preventDefault());}
 
-for(const [id,v] of [['#eLookL',1],['#eLookR',-1]]){const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();lookSide=v;b.classList.add('on');try{b.setPointerCapture(e.pointerId);}catch(_){}buzz(8);});
- ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,()=>{if(lookSide===v)lookSide=0;b.classList.remove('on');}));b.addEventListener('contextmenu',e=>e.preventDefault());}
+// regards latéraux : une touche = vue de côté à 90° (reste jusqu'à la touche suivante) · doigt maintenu = vue complète vers l'arrière de ce côté
+for(const [id,v] of [['#eLookL',1],['#eLookR',-1]]){const b=$(id);let t0=0;
+ const paint=()=>{$('#eLookL').classList.toggle('on',lookSide===1||lookStick===1);$('#eLookR').classList.toggle('on',lookSide===-1||lookStick===-1);};
+ b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();t0=performance.now();lookSide=v;lookT0=t0;try{b.setPointerCapture(e.pointerId);}catch(_){}buzz(8);paint();});
+ const up=()=>{if(lookSide!==v)return;const held=performance.now()-t0;lookSide=0;if(held<320)lookStick=lookStick===v?0:v;else lookStick=0;paint();};
+ ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,up));b.addEventListener('contextmenu',e=>e.preventDefault());}
 {const bb=$('#eBack');bb.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();lookBack=true;bb.classList.add('on');try{bb.setPointerCapture(e.pointerId);}catch(_){}buzz(8);});
  ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>bb.addEventListener(ev,()=>{lookBack=false;bb.classList.remove('on');}));bb.addEventListener('contextmenu',e=>e.preventDefault());}
 $('#eCam').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(!G)return;G.ecam=((G.ecam|0)+1)%4;try{localStorage.setItem('tmcam2',G.ecam);}catch(_){}buzz(8);try{toast(['🎥 Vue pilote','🎥 Dos du driver','🎥 Vue haute','🎥 Vue d’ensemble'][G.ecam],'',900);}catch(_){}});
