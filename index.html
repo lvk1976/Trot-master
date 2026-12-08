@@ -14,7 +14,7 @@
 <script src="assets/legends.js?v=2"></script>
 <script src="assets/pda_history.js?v=9"></script>
 <script src="assets/pdc_history.js?v=1"></script>
-<script src="assets/i18n.js?v=6"></script>
+<script src="assets/i18n.js?v=7"></script>
 <script src="assets/gp_history.js?v=2"></script>
 <style>
 :root{--acc:#f2c14e;--green:#3fbf74;--red:#e5533d;--glass:rgba(12,18,15,.72);--line:rgba(255,255,255,.14)}
@@ -1669,6 +1669,17 @@ const LETW={A:['Azur','Avril','Atlas','Alizé','Ambre','Arpège'],B:['Bolide','B
 const GEN_SUF=['d’Argent','du Bocage','des Prés','du Val','de Mai','du Lac','des Bois','de Vire','du Moulin','des Sables','d’Azur','du Perche','de la Lande','des Vignes','du Gué','des Landes'];
 function genName(L,R){R=R||Math.random;const w=LETW[L]||LETW.O;return w[Math.floor(R()*w.length)]+' '+GEN_SUF[Math.floor(R()*GEN_SUF.length)];}
 function genNames(L,n,not){const out=new Set();let k=0;while(out.size<n&&k<800){const x=genName(L);if(x!==not)out.add(x);k++;}return [...out];}
+// ---- Ferrure : 0 Ferré · 3 Plaqué · 1 Déferré des antérieurs · 4 Déferré des postérieurs · 2 Déferré des 4 ----
+// Règles : 2 ans (lettre de l'année -2) ferrés obligatoirement ; 3 ans ferrés ou plaqués ; à partir de 4 ans libre, mais 15 courses déferrées maximum par année d'âge.
+const FER_ORDER=[0,3,1,4,2],FER_N=['Ferré','Déferré des antérieurs','Déferré des 4','Plaqué','Déferré des postérieurs'],FER_D=['le plus sûr','plus vite, un peu plus nerveux','le plus vite, galope plus facilement','un peu plus léger que ferré','un peu plus vite, reste assez sûr'],FER_SH=['F','DA','D4','P','DP'],DEF_MAX=15;
+const isDef=f=>f===1||f===2||f===4,ferAllowed=ageM=>ageM<36?[0]:ageM<48?[0,3]:[0,3,1,4,2];
+function defUsed(H){const y=Math.floor(((H&&H.ageM)||60)/12);return H&&H.defC&&H.defC.y===y?H.defC.n:0;}
+function ferFor(H,f){f=f||0;if(!H)return f;const A=ferAllowed(H.ageM==null?60:H.ageM);if(A.indexOf(f)<0)f=A.indexOf(3)>=0&&f!==0?3:0;if(isDef(f)&&defUsed(H)>=DEF_MAX)f=0;return f;}
+function defInc(H){const y=Math.floor(((H&&H.ageM)||60)/12);if(!H.defC||H.defC.y!==y)H.defC={y,n:0};H.defC.n++;}
+const ferForAge=(age,R)=>{R=R||Math.random;return age<=2?0:age===3?(R()<.45?3:0):(R()<.25?2:R()<.35?1:R()<.2?4:R()<.25?3:0);};
+// noms des chevaux du jeu : première lettre = lettre de leur année de naissance
+(function(){const R=seeded(424242),used=new Set();for(const h of HORSE_DB){h.by=curYear()-h.age;const L=yearLetter(h.by);if(firstL(h.n)!==L){let x,k=0;do{x=genName(L,R);k++;}while(used.has(x)&&k<60);h.n=x;}used.add(h.n);h.fer=ferForAge(h.age,R);}})();
+function namesForAges(ages,not){const used=new Set(not?[not]:[]);return ages.map(a=>{const L=yearLetter(curYear()-a);let x,k=0;do{x=genName(L);k++;}while(used.has(x)&&k<60);used.add(x);return x;});}
 function mkHorse(o){return Object.assign({id:'h'+Date.now().toString(36)+Math.floor(Math.random()*1e6).toString(36),name:'Sans nom',sex:'H',ageM:24,robe:0,temp:'calme',st:{},cap:{},trained:0,forme:70,fat:0,cat:'debutant',pts:0,races:0,wins:0,gains:0,care:{day:''},ses:{day:'',n:0,x:0,ad:0},raced:{}},o);}
 function newHorse(id){const S=STARTERS.find(x=>x.id===id)||STARTERS[2],s=S.st,cap={};for(const k in s)cap[k]=Math.min(95,s[k]+24+Math.round(Math.random()*6-3));return mkHorse({starter:id,st:Object.assign({},s),cap,apt:Object.assign({},S.apt),temp:S.temp,name:cfg.name||'Mon Crack',robe:cfg.robe||0});}
 function normProf(){if(!Number.isFinite(prof.ecus))prof.ecus=Number.isFinite(prof._ge)?prof._ge:2500;const mg=o=>({vit:o.vit,end:o.end,acc:o.porte,men:o.coeur,pte:Math.round((o.vit+o.coeur)/2),res:Math.round((o.end+o.coeur)/2),equ:Math.round((o.vit+o.end+o.porte+o.coeur)/4)});
@@ -3483,7 +3494,7 @@ function genField0(){
   else if(mode==='legende'){V=venueById('paris');disc=cfg.legDisc||'attele';const o=venueDistances(V,disc);pk=o.find(x=>x.D===2700)||o.find(x=>x.start==='volte')||o[0];title='Défi des légendes · '+(legById(cfg.legId)||{n:''}).n;}
   else if(cfg.cRace){const R=cfg.cRace;V=venueById(R.v);disc=R.disc;pk={D:R.D,start:R.start};title=R.n+' · '+V.n;}
   else{V=venueById(cfg.venue);const o=venueDistances(V,disc);pk=o.find(x=>x.D===cfg.dist)||o[1]||o[0];title='Prix de '+V.n;}
-  const n=Math.min(cfg.nRun||8,maxRunners(V,pk.start)),pnum=1+Math.floor(Math.random()*n),YG=mode!=='driver'&&cfg.cRace&&prof.horse&&prof.horse.ageM<60&&!prof.horse.ph?prof.horse:null,names=YG?genNames(horseLetter(YG),24,prof.horse.name):shuffle(AINAMES.slice()).concat(shuffle(HORSE_DB.map(x=>x.n))),drv=shuffle(DRIVERS.slice()).concat(shuffle(PILOTS.map(x=>x.n)));
+  const n=Math.min(cfg.nRun||8,maxRunners(V,pk.start)),pnum=1+Math.floor(Math.random()*n),YG=mode!=='driver'&&cfg.cRace&&prof.horse&&prof.horse.ageM<60&&!prof.horse.ph?prof.horse:null,AG=YG?null:(cfg.cRace&&cfg.cRace.age?cfg.cRace.age:cfg.cRace&&prof.horse&&!prof.horse.ph?ageGroup(prof.horse.ageM):['',48,119]),aiAges=Array.from({length:24},()=>YG?Math.floor(YG.ageM/12):Math.floor(rnd(AG[1],AG[2]+1)/12)),names=YG?genNames(horseLetter(YG),24,prof.horse.name):namesForAges(aiAges,prof.horse&&prof.horse.name),drv=shuffle(DRIVERS.slice()).concat(shuffle(PILOTS.map(x=>x.n)));
   const styles=shuffle(Array.from({length:n},(_,i)=>['meneur','regulier','regulier','finisseur'][i%4]));
   const my=myStats(),lvl=STATK.reduce((a,k)=>a+my[k],0)/(100*STATK.length),cl=x=>Math.max(.3,Math.min(.95,x));
   const rs=()=>{const b=mode==='gp'?lvl+0.06:cfg.cRace&&mode==='carriere'?0.6*STARB[cfg.cRace.star]+0.4*lvl-0.02:lvl-0.02,f=()=>cl(b+rnd(-.11,.11)),o={};for(const k of STATK)o[k]=f();const ap=genApt(Math.random);for(const k of APTK)o[k]=ap[k]/100;return o;};
@@ -3497,7 +3508,7 @@ function genField0(){
     let own=null;const OH=cfg.cashOwn!=null?prof.stable[cfg.cashOwn]:null;
     if(OH){const e=entries[cp-1],o={},rf=raceF(OH);for(const q of ALLK)o[q]=APTK.includes(q)?(OH.apt[q]||60)/100:(OH.st[q]||40)/100*rf;
       const fo=x=>x.vit*.3+x.end*.25+x.acc*.15+x.res*.15+x.equ*.15,mine=fo(o),fav=1+entries.filter((x,i)=>i!==cp-1&&fo(x.st)>mine).length;
-      Object.assign(e,{name:OH.name,st:o,temp:OH.temp,robe:OH.robe,eq:0.62,fer:cfg.ferrure||0,E0:100-0.45*OH.fat,fav,cote:null,db:null,own:cfg.cashOwn});own=cfg.cashOwn;}
+      Object.assign(e,{name:OH.name,st:o,temp:OH.temp,robe:OH.robe,eq:0.62,fer:ferFor(OH,cfg.ferrure),ferH:OH,E0:100-0.45*OH.fat,fav,cote:null,db:null,own:cfg.cashOwn});own=cfg.cashOwn;}
     return {mode,V,D:pk.D,start:pk.start,disc,title,pnum:cp,entries,n:cn,rowN:pk.start==='volte'&&cn>16?9:8,nSel:true,lv:cfg.cashLv||0,di:cr.di,own,pathI:PI!=null?PI:null,pathNiv:PI!=null?pnK():null};}
   if(mode==='pda'){gpSet(cfg.gpK||'pda');const E=pdaByY(cfg.pdaY)||PDA[0],N=E.r.length,rk=pdaRanks(E),pl=shuffle(PILOTS.slice()),pn=cfg.pdaNum||E.r[0][0],srt=rk.slice().sort((a,b)=>a-b);
     const entries=E.r.map((x,i)=>{const isMe=x[0]===pn,c=shuffle(PALETTE.slice()),ds=DESIGNS.filter(d=>!d.pass),g=97-(rk[i]-1)*(26/Math.max(1,N-1)),st={};
@@ -3521,9 +3532,9 @@ function genField0(){
   for(let i=1;i<=n;i++){
     if(i===pnum){
       if(mode==='driver')entries.push({player:true,name:names[7]||'Inconnu',driver:cfg.pseudo||'Moi',rating:prof.rating,st:rs(),eq:rnd(.5,.75),robe:Math.floor(Math.random()*4),cas:[cfg.c1,cfg.c2],design:cfg.design,sk:SULKYS.find(x=>x.id===cfg.sulky)||SULKYS[0],fer:0,skills:[]});
-      else{const o={},rf=raceF(prof.horse);for(const k in my)o[k]=my[k]/100*rf;for(const k of APTK)o[k]=(prof.horse.apt[k]||60)/100;entries.push({E0:100-0.45*prof.horse.fat,player:true,name:prof.horse.name||'Mon Crack',driver:cfg.pseudo||'Moi',rating:prof.rating,st:o,temp:prof.horse.temp,strat:cfg.strat||'peloton',eq:0.62,robe:cfg.robe,cas:[cfg.c1,cfg.c2],design:cfg.design,sk:SULKYS.find(x=>x.id===cfg.sulky)||SULKYS[0],fer:cfg.ferrure||0,skills:prof.equip.slice()});}
+      else{const o={},rf=raceF(prof.horse);for(const k in my)o[k]=my[k]/100*rf;for(const k of APTK)o[k]=(prof.horse.apt[k]||60)/100;entries.push({E0:100-0.45*prof.horse.fat,player:true,name:prof.horse.name||'Mon Crack',driver:cfg.pseudo||'Moi',rating:prof.rating,st:o,temp:prof.horse.temp,strat:cfg.strat||'peloton',eq:0.62,robe:cfg.robe,cas:[cfg.c1,cfg.c2],design:cfg.design,sk:SULKYS.find(x=>x.id===cfg.sulky)||SULKYS[0],fer:ferFor(prof.horse,cfg.ferrure),ferH:prof.horse,skills:prof.equip.slice()});}
     }else{const c=shuffle(PALETTE.slice()),ds=DESIGNS.filter(d=>!d.pass);
-      entries.push({player:false,name:names[ai],driver:drv[ai],rating:Math.round(prof.rating+(mode==='gp'?60:0)+rnd(-170,170)),st:rs(),temp:TEMPK[Math.floor(Math.random()*TEMPK.length)],strat:stratOf(styles[ai]),eq:rnd(.45,.8),robe:Math.floor(Math.random()*4),cas:[c[0],c[1]],design:ds[Math.floor(Math.random()*ds.length)].id,sk:SULKYS.filter(x=>!x.pass)[Math.floor(Math.random()*6)],fer:Math.random()<.3?Math.floor(rnd(1,3)):0,style:styles[ai],hasPlugs:Math.random()<.5,skills:mode==='driver'?[]:(Math.random()<.4?[SKILLS[Math.floor(Math.random()*SKILLS.length)].id]:[])});ai++;}
+      entries.push({player:false,name:names[ai],driver:drv[ai],rating:Math.round(prof.rating+(mode==='gp'?60:0)+rnd(-170,170)),st:rs(),temp:TEMPK[Math.floor(Math.random()*TEMPK.length)],strat:stratOf(styles[ai]),eq:rnd(.45,.8),robe:Math.floor(Math.random()*4),cas:[c[0],c[1]],design:ds[Math.floor(Math.random()*ds.length)].id,sk:SULKYS.filter(x=>!x.pass)[Math.floor(Math.random()*6)],fer:ferForAge(aiAges[ai]),age:aiAges[ai],style:styles[ai],hasPlugs:Math.random()<.5,skills:mode==='driver'?[]:(Math.random()<.4?[SKILLS[Math.floor(Math.random()*SKILLS.length)].id]:[])});ai++;}
   }
   return {mode,V,D:pk.D,start:pk.start,disc,title,pnum,entries,rowN:pk.start==='volte'&&n>16?9:8,nSel:true,gp:mode==='gp'?cfg.gp:null,cRace:mode==='carriere'?cfg.cRace||null:null,young:YG?(YG.ageM<36?2:YG.ageM<48?3:4):0};
 }
@@ -3544,7 +3555,7 @@ function simSession(sess,st,fer,temp){ // best chrono reachable with a clean, we
   G=saveG;raceOff=saveOff;return best;
 }
 function sessionTargets(sess){
-  const my=myStats(),base={},fer=cfg.ferrure||0;for(const k of STATK)base[k]=my[k]/100;for(const k of APTK)base[k]=(prof.horse.apt[k]||60)/100;
+  const my=myStats(),base={},fer=ferFor(prof.horse,cfg.ferrure);for(const k of STATK)base[k]=my[k]/100;for(const k of APTK)base[k]=(prof.horse.apt[k]||60)/100;
   const key=sess.id+cfg.venue+JSON.stringify(base)+fer+prof.horse.temp+JSON.stringify(SIM);if(TGT[key])return TGT[key];
   const t=lv=>simSession(sess,Object.assign({},base,{[sess.k]:lv}),fer,prof.horse.temp);
   const crack=t(0.86),moy=Math.max(crack*1.012,t(0.70)),min=Math.max(moy*1.02,t(0.52)*1.02);
@@ -3556,7 +3567,7 @@ function newTraining(sess){
   const D=sess.segs.reduce((a,x)=>a+x[1],0),monte=cfg.disc==='monte',my=myStats(),lance=sess.start!=='arrete',preT=lance?6:4;
   setRaceOff(D);
   const h=makeHorse({num:1,name:cfg.name||'Mon Crack',player:true,robe:cfg.robe,cas:[cfg.c1,cfg.c2],design:cfg.design,sk:SULKYS.find(x=>x.id===cfg.sulky)||SULKYS[0],
-    ...st7(Object.assign(Object.fromEntries(STATK.map(k=>[k,my[k]/100])),Object.fromEntries(APTK.map(k=>[k,(prof.horse.apt[k]||60)/100])))),temp:prof.horse.temp,eq:0.62,fer:cfg.ferrure||0,skills:prof.equip.slice(),driver:cfg.pseudo,rating:prof.rating});
+    ...st7(Object.assign(Object.fromEntries(STATK.map(k=>[k,my[k]/100])),Object.fromEntries(APTK.map(k=>[k,(prof.horse.apt[k]||60)/100])))),temp:prof.horse.temp,eq:0.62,fer:ferFor(prof.horse,cfg.ferrure),ferH:prof.horse,skills:prof.equip.slice(),driver:cfg.pseudo,rating:prof.rating});
   h.base=0;h.d=lance?-11*preT:0;h.lane=0;h.laneY=0;h.phase0=0;h.home=0;h.speed=lance?11:0;
   h.mesh=buildHorse({robe:h.robe,cas:h.cas,design:h.design,num:1,sk:h.sk,monte});scene.add(h.mesh.root);
   buildPoles(D,'auto');
@@ -3622,7 +3633,7 @@ function showTrainingResults(){
   $('#again').textContent=sessionsLeft()>0?`RECOMMENCER (${sessionsLeft()})`:'PLUS DE SÉANCE';$('#edit').textContent='Entraînement';
   show('results');
 }
-function newRace(F){try{tmTrack(F.mode==='net'?'net':'race',F.mode);}catch(e){}if(!F.essai&&F.mode!=='labo')F.essai=true;const _disc=F.disc;
+function newRace(F){try{for(const e of F.entries||[])if(e.player&&e.ferH&&isDef(e.fer)){defInc(e.ferH);saveCfg();}}catch(e){}try{tmTrack(F.mode==='net'?'net':'race',F.mode);}catch(e){}if(!F.essai&&F.mode!=='labo')F.essai=true;const _disc=F.disc;
   clearRace();
   if(preview){disposeHorse(preview);preview=null;}
   const V=F.V;if(VENUE!==V)buildVenue(V);
@@ -3706,7 +3717,7 @@ function planDem(st,d,D){const r=D-d,f=Math.max(0,Math.min(1,d/D));
     case 'attente':return r<520?1:r<800?0.66:0.5;
     default:return r<420?1:r<750?0.68:0.56;}}
 const planSprint=(st,h)=>({tete:330,eco:300,prog:420,attente:520,peloton:400}[st]||400)*(0.7+0.6*(h.pte||0.5));
-const vTopOf=h=>(SIM.vBase+(G&&G.essai?SIM.vSpanE:SIM.vSpan)*h.vit+[0,0.15,0.3][h.fer||0]+0.7*((h.apt==null?0.5:h.apt)-0.5))*(h.vMul||1);
+const vTopOf=h=>(SIM.vBase+(G&&G.essai?SIM.vSpanE:SIM.vSpan)*h.vit+[0,0.15,0.3,0.06,0.11][h.fer||0]+0.7*((h.apt==null?0.5:h.apt)-0.5))*(h.vMul||1);
 // 3 niveaux : force des adversaires, nombre d'attaques, et exigence du pilotage pour le joueur
 const DIFF={debutant:{n:'Débutant',d:'Pour apprendre : adversaires plus tendres, cheval plus facile à tenir',bv:0.985,ai:0.75,att:0.5,attMax:1,attFrom:800,slow:0.5,gap:0.06,spread:1,pa:0.55,band:0.1,sl:0.72,tr:0.6,dr:0.93,lane:0.8},
  medium:{n:'Médium',d:'Courses serrées : il faut bien placer son cheval',bv:1,ai:1,att:1,attMax:2,attFrom:1000,slow:0.48,gap:0.022,spread:0.75,pa:1,band:0,sl:1,tr:1,dr:1,lane:1},
@@ -3800,7 +3811,7 @@ function step(h,dt){
       B.v*=Math.exp(-1.6*dt);B.x=Math.max(-1,Math.min(1,B.x+B.v*dt));if(Math.abs(B.x)>=1)B.v*=-0.3;
       const band=Math.min(0.85,0.55+0.2*h.equ+GD().band);h.balBand=band;balL=Math.max(0,Math.abs(B.x)-band)/(1-band);balL=balL*balL*18;}
     const turnRisk=inTurn(h.d)&&rel>0.9?(rel-0.9)*20*(1+0.35*h.laneY)*S.turn*(h.player?GD().tr:1):0;
-    const loss=(h.player?GD().sl:1)*sens*S.stabLoss*T.nerv*(1.3-0.6*h.equ)*[1,1.12,1.25][h.fer||0]*(hasSk(h,'metronome')?0.7:1)*(
+    const loss=(h.player?GD().sl:1)*sens*S.stabLoss*T.nerv*(1.3-0.6*h.equ)*[1,1.12,1.25,1.04,1.09][h.fer||0]*(hasSk(h,'metronome')?0.7:1)*(
       9*h.strain+12*h.dEff+6*Math.pow(h.F/100,1.3)+Math.max(0,h.hr-(remS<300?205:215))*0.2+turnRisk+balL+(h.steer||0)*(h.player?1.5:5)+h.pull*(G.essai?13:16)
       +(h.plugs?(G.essai?1.2:2.5)*(1.25-0.55*h.men):0)-(h.player&&G.ess&&G.ess.steady?3:0)-(h.player&&h.shel?1.5:0)+6*Math.pow(h.wS,1.7)*(hasSk(h,'courageux')?1.2:1)*(remS<300?1.3:1)+(h.wobble||0)+(G.essai?(h.sprint?S.sprRisk*0.5*(3.5+7*h.F/100+(h.hr>200?3:0))*(1.3-0.6*(h.res||0.5)):0)+S.jerkLoss*30*(h.jerk||0)+S.overRisk*0.9*Math.max(0,h.eff-(0.78+0.1*((h.res||0.5)+(h.end||0.5))/2))/0.2*(2+6*h.F/100+4*Math.min(1.5,(h.hiT||0)/25))*(1.3-0.6*h.equ)*(1.3-0.6*(h.res||0.5))*(0.6+0.5*T.nerv)+Math.max(0,h.hr-200)*0.35+(h.E<20?(20-h.E)/20*8:0):0));
     const regen=S.stabRegen*(4.5+9*h.equ+2*(h.rec==null?0.5:h.rec))*(G.disc==='monte'?0.95:1)*(1+1.1*h.recIn)*(h.hr<210?1:0.7)*(h.E<10?0.6:1)*(h.wS>0.6?0.6:1)*(1-0.2*Math.max(0,h.eff-0.75)/0.25)*(G.essai?(1-0.55*Math.max(0,h.eff-0.8)/0.2)*(1-0.45*h.F/100)*(h.E<20?0.6:1):1);
@@ -5115,7 +5126,7 @@ function renderApp(){
       <div class="tg"><div><em>Minimum</em><b>${fmt(tg.min)}</b><i>+1</i></div><div><em>Moyen</em><b>${fmt(tg.moy)}</b><i>+3</i></div><div><em>Crack</em><b>${fmt(tg.crack)}</b><i>+5</i></div></div>
       <div class="ft"><em>${full?'Potentiel atteint sur cette qualité':rec?`Record : ${fmt(rec)}`:'Pas encore de record'}</em><button data-sess="${se.id}">S’ENTRAÎNER</button></div></div>`;}).join('')}
     ${sl<=0?`<div class="row2b"><button class="sec-btn" data-adses="1">📺 +1 séance (pub)</button><button class="sec-btn" data-extra="1">+1 séance · <span class="fer"></span> 15</button></div>`:''}
-    <h4>Ferrure</h4><div class="chips">${['Ferré|sûr','Déferré des antérieurs|plus vite, un peu plus nerveux','Déferré des 4|le plus vite, galope plus facilement'].map((t,i)=>{const [a,b]=t.split('|');return `<button class="chip${i===(cfg.ferrure||0)?' on':''}" data-fer="${i}"><div>${a}<small>${b}</small></div></button>`;}).join('')}</div>
+    ${(()=>{const H=prof.horse,A=ferAllowed(H.ageM),du=defUsed(H),cur=ferFor(H,cfg.ferrure),ay=Math.floor(H.ageM/12);return `<h4>Ferrure</h4><div class="note" style="margin:-2px 0 6px">${H.ageM<36?'2 ans : ferré obligatoire.':H.ageM<48?'3 ans : ferré ou plaqué uniquement.':`${ay} ans : déferrages utilisés ${du}/${DEF_MAX} cette année.`}</div><div class="chips">${FER_ORDER.map(i=>{const ok=A.includes(i)&&!(isDef(i)&&du>=DEF_MAX);return `<button class="chip${i===cur?' on':''}" data-fer="${i}"${ok?'':' disabled style="opacity:.35"'}><div>${FER_N[i]}<small>${ok?FER_D[i]:A.includes(i)?'quota de 15 atteint':i===3?'dès 3 ans':'dès 4 ans'}</small></div></button>`;}).join('')}</div>`;})()}
     <h4>Compétences équipées · ${prof.equip.length}/2</h4>
     ${prof.skills.length?prof.skills.map(id=>{const k=SKILLS.find(x=>x.id===id);return `<button class="skill${prof.equip.includes(id)?' on':''}" data-equip="${id}"><div><b>${k.n}</b><small>${k.d}</small><i>${k.c}</i></div><em>${prof.equip.includes(id)?'Équipée':'Équiper'}</em></button>`;}).join(''):'<p class="note">Aucune compétence. Elles s’achètent dans la Boutique.</p>'}
     <h4>Mon écurie · ${prof.stable.length}/${MAXSTABLE}</h4><div class="stable-chips">${prof.stable.map((x,i)=>`<button class="sch${i===prof.active?' on':''}" data-act="${i}"><i style="background:${ROBES[x.robe].c}"></i><b>${esc(x.name)}</b><small>${ageTxt(x.ageM)}</small></button>`).join('')}</div>
@@ -5346,7 +5357,7 @@ else if(d.go){appTab=d.go;}
   else if(d.adses){sessionsLeft();if(prof.horse.ses.ad){toastApp('Déjà utilisé aujourd’hui');return;}watchAd('Séance offerte',()=>{prof.horse.ses.ad=1;prof.horse.ses.x++;saveCfg();toastApp('+1 séance d’entraînement');renderApp();});return;}
   else if(d.equip){const i=prof.equip.indexOf(d.equip);if(i>=0)prof.equip.splice(i,1);else if(prof.equip.length<2)prof.equip.push(d.equip);else{toastApp('Deux compétences maximum');return;}}
   else if(d.robe){cfg.robe=+d.robe;prev=true;}
-  else if(d.fer){cfg.ferrure=+d.fer;}
+  else if(d.fer!=null){const f=+d.fer;if(prof.horse&&ferFor(prof.horse,f)!==f){toastApp(prof.horse.ageM<36?'À 2 ans, le cheval doit être ferré':prof.horse.ageM<48?'À 3 ans : ferré ou plaqué seulement':'Quota de 15 courses déferrées atteint cette année');}else cfg.ferrure=f;}
   else if((d.c1||d.c2||d.design||d.buyd)&&prof.ident){toastApp('🔒 Ta casaque est définitive');return;}
   else if(d.design){cfg.design=d.design;prev=true;}
   else if(d.c1){cfg.c1=d.c1;prev=true;}
@@ -5381,7 +5392,7 @@ function musiqueOf(e,F){if(F.mode==='pda'||F.mode==='legende')return '';if(e.pla
 function ficheProg(e,i,F){const nn=e.num||i+1,c=NUMC[nn]||NUMC[3],st=e.st,nt=noteOf(st),col=nt>=75?'#2fd17a':nt>=55?'#ffd257':nt>=35?'#ff9f43':'#ff5f6d',C=2*Math.PI*21;
   const q=[['Pointe',st.vit*.6+st.acc*.4,'⚡'],['Tenue',st.end*.6+st.res*.4,'⛰'],['Sagesse',st.equ*.5+st.men*.3+st.man*.2,'🧠']];
   const mus=musiqueOf(e,F),real=F.mode==='pda'?(e.real==='DAI'?'Disqualifié en '+F.pdaY:e.real==null?'':`${e.real}${e.real===1?'er':'e'} en ${F.pdaY}`):'';
-  const tags=[e.recul?`⚑ Recul ${e.recul} m`:'',e.db?PROFILS[e.db.prof].n:'',e.db?e.db.age+' ans':'',(TEMPS[e.temp]||TEMPS.calme).n,e.db&&e.db.fer?['','Déferré antérieurs','Déferré des 4'][e.db.fer]:'',!e.player&&e.strat?STRATS[e.strat||'peloton'].n:''].filter(Boolean);
+  const tags=[e.recul?`⚑ Recul ${e.recul} m`:'',e.db?PROFILS[e.db.prof].n:'',e.db?e.db.age+' ans':'',(TEMPS[e.temp]||TEMPS.calme).n,e.fer?FER_N[e.fer]:'',!e.player&&e.strat?STRATS[e.strat||'peloton'].n:''].filter(Boolean);
   return `<div class="fp${e.player?' me':''}"><div class="fpn" style="background:${c[0]};color:${c[1]}">${nn}</div>
    <div class="fpm"><div class="fph"><b>${esc(e.name)}</b>${e.cote?`<span class="cote">${String(e.cote).replace('.',',')}<small>/1</small></span>`:e.fav?`<span class="cote">${e.fav}<small>e ch.</small></span>`:''}</div>
     <div class="fpd">${e.player?'🎮 '+esc(e.driver):esc(e.driver)}${mus?` · <span class="mus">${mus}</span>`:''}${real?` · <span class="mus">${real}</span>`:''}</div>
