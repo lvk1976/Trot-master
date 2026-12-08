@@ -14,7 +14,7 @@
 <script src="assets/legends.js?v=2"></script>
 <script src="assets/pda_history.js?v=9"></script>
 <script src="assets/pdc_history.js?v=1"></script>
-<script src="assets/i18n.js?v=7"></script>
+<script src="assets/i18n.js?v=9"></script>
 <script src="assets/gp_history.js?v=2"></script>
 <style>
 :root{--acc:#f2c14e;--green:#3fbf74;--red:#e5533d;--glass:rgba(12,18,15,.72);--line:rgba(255,255,255,.14)}
@@ -1374,14 +1374,23 @@ body.essai #count{top:46%!important}
 // ---------- Langues : français (source), anglais, espagnol ----------
 // Le jeu est écrit en français ; chaque texte affiché est traduit à la volée à partir du dictionnaire assets/i18n.js
 // (les nombres sont remplacés par # pour la recherche, puis remis à leur place).
-var LANG=(function(){try{const l=localStorage.getItem('tmlang');if(l)return l;}catch(e){}const n=(navigator.language||'fr').slice(0,2).toLowerCase();return n==='es'?'es':n==='fr'?'fr':'en';})();
+var LANG=(function(){try{const l=localStorage.getItem('tmlang');if(l)return l;}catch(e){}const n=(navigator.language||'fr').slice(0,2).toLowerCase();return n==='es'?'es':n==='fr'?'fr':n==='de'?'de':'en';})();
 document.documentElement.lang=LANG;
 var TRNUM=/\d(?:[\d\u00a0\u202f .,]*\d)?/g;
 function tr(t){if(LANG==='fr'||t==null)return t;const D=window.I18N&&window.I18N[LANG];if(!D)return t;const str=String(t),core=str.replace(/\s+/g,' ').trim();if(!core||!/[A-Za-zÀ-ÿ]/.test(core))return t;
-  const nums=[],k=core.replace(TRNUM,m=>{nums.push(m);return '#';}),v=D[k];if(v==null)return t;let i=0;const lead=str.match(/^\s*/)[0],trail=str.match(/\s*$/)[0];return lead+v.replace(/#/g,()=>nums[i]!==undefined?nums[i++]:'#')+trail;}
+  const nums=[],k=core.replace(TRNUM,m=>{nums.push(m);return '#';}),v=D[k];if(v==null){if(core.indexOf(' · ')>0){const sg=core.split(' · ').map(x=>tr(x));const r=sg.join(' · ');return r===core?t:r;}return t;}let i=0;const lead=str.match(/^\s*/)[0],trail=str.match(/\s*$/)[0];return lead+v.replace(/#/g,()=>nums[i]!==undefined?nums[i++]:'#')+trail;}
+function trSpkDe(t){let m;
+  if(m=t.match(/^(?:Départ du|Et c'est parti pour le) (.+?)(?:, ce [^,]+)?, sur l'hippodrome de (.*?), pour (\d+) mètres !$/))return `Start zum ${m[1]} auf der Rennbahn von ${m[2]}, über ${m[3]} Meter!`;
+  if(m=t.match(/^À (\d+) mètres de l'arrivée, en tête (?:votre cheval, )?(.+?)\.(?: (.+?) est (premier|(\d+)e)\.)?$/)){let r=`Noch ${m[1]} Meter, ${m[2]} führt.`;if(m[3])r+=` ${m[3]} ist ${m[5]?m[5]+'.':'Erster'}.`;return r;}
+  if(m=t.match(/^(.+) se met à la faute !$/))return `${m[1]} galoppiert an!`;
+  if(m=t.match(/^(.+) est disqualifié\.$/))return `${m[1]} ist disqualifiziert.`;
+  if(m=t.match(/^(.+) est distancé\.$/))return `${m[1]} ist distanziert.`;
+  if(m=t.match(/^Victoire de votre cheval, (.+) !$/))return `Sieg für dein Pferd, ${m[1]}!`;
+  if(m=t.match(/^(.+) l'emporte !$/))return `${m[1]} gewinnt!`;
+  return tr(t);}
 function ordEn(n){n=+n;const s=['th','st','nd','rd'],v=n%100;return n+(s[(v-20)%10]||s[v]||s[0]);}
 // commentaires du speaker (phrases avec des noms de chevaux)
-function trSpk(t){if(LANG==='fr')return t;const E=LANG==='en';let m;
+function trSpk(t){if(LANG==='fr')return t;if(LANG==='de')return trSpkDe(t);const E=LANG==='en';let m;
   if(m=t.match(/^(?:Départ du|Et c'est parti pour le) (.+?)(?:, ce [^,]+)?, sur l'hippodrome de (.*?), pour (\d+) mètres !$/))return E?`And they're off in the ${m[1]} at ${m[2]}, over ${m[3]} metres!`:`¡Salida del ${m[1]} en el hipódromo de ${m[2]}, sobre ${m[3]} metros!`;
   if(m=t.match(/^À (\d+) mètres de l'arrivée, en tête (?:votre cheval, )?(.+?)\.(?: (.+?) est (premier|(\d+)e)\.)?$/)){let r=E?`${m[1]} metres to go, ${m[2]} leads.`:`A ${m[1]} metros de la meta, en cabeza ${m[2]}.`;if(m[3])r+=E?` ${m[3]} is ${m[5]?ordEn(m[5]):'first'}.`:` ${m[3]} va ${m[5]?m[5]+'º':'primero'}.`;return r;}
   if(m=t.match(/^(.+) se met à la faute !$/))return E?`${m[1]} breaks stride!`:`¡${m[1]} rompe el trote!`;
@@ -1390,8 +1399,8 @@ function trSpk(t){if(LANG==='fr')return t;const E=LANG==='en';let m;
   if(m=t.match(/^Victoire de votre cheval, (.+) !$/))return E?`Victory for your horse, ${m[1]}!`:`¡Victoria de tu caballo, ${m[1]}!`;
   if(m=t.match(/^(.+) l'emporte !$/))return E?`${m[1]} wins!`:`¡Gana ${m[1]}!`;
   return tr(t);}
-function voiceFor(){try{const vs=speechSynthesis.getVoices(),L=LANG==='en'?/^en(-|_)(GB|US)/i:LANG==='es'?/^es(-|_)ES/i:/^fr(-|_)FR/i,L2=new RegExp('^'+LANG,'i');return vs.find(v=>L.test(v.lang))||vs.find(v=>L2.test(v.lang))||null;}catch(e){return null;}}
-function voiceLang(){return LANG==='en'?'en-GB':LANG==='es'?'es-ES':'fr-FR';}
+function voiceFor(){try{const vs=speechSynthesis.getVoices(),L=LANG==='en'?/^en(-|_)(GB|US)/i:LANG==='es'?/^es(-|_)ES/i:LANG==='de'?/^de(-|_)DE/i:/^fr(-|_)FR/i,L2=new RegExp('^'+LANG,'i');return vs.find(v=>L.test(v.lang))||vs.find(v=>L2.test(v.lang))||null;}catch(e){return null;}}
+function voiceLang(){return LANG==='en'?'en-GB':LANG==='es'?'es-ES':LANG==='de'?'de-DE':'fr-FR';}
 (function(){if(LANG==='fr')return;const skip=n=>{const p=n.parentElement;return !p||/^(SCRIPT|STYLE|TEXTAREA)$/.test(p.tagName)||p.closest('.notr');};
   const doText=n=>{if(skip(n))return;const v=n.nodeValue,t=tr(v);if(t!==v)n.nodeValue=t;};
   const doEl=el=>{if(el.nodeType!==1)return;for(const a of ['placeholder','title','aria-label']){const v=el.getAttribute&&el.getAttribute(a);if(v){const t=tr(v);if(t!==v)el.setAttribute(a,t);}}};
@@ -5021,7 +5030,7 @@ function renderApp(){
   let h='';
   if(appTab==='titre'){
     const dailyN=(wheelFree()?1:0)+(missionsReady()?1:0)+(chestDay()?1:0);
-    h=`<div class="ttl"><div class="ttl-stars"></div><div class="ttl-bg"></div><button class="ttl-gear" data-t="profil" title="Réglages">⚙️</button><div class="ttl-lang notr">${[['fr','🇫🇷'],['en','🇬🇧'],['es','🇪🇸']].map(([k,f])=>`<button class="${LANG===k?'on':''}" data-lang="${k}">${f}</button>`).join('')}</div>
+    h=`<div class="ttl"><div class="ttl-stars"></div><div class="ttl-bg"></div><button class="ttl-gear" data-t="profil" title="Réglages">⚙️</button><div class="ttl-lang notr">${[['fr','🇫🇷'],['en','🇬🇧'],['es','🇪🇸'],['de','🇩🇪']].map(([k,f])=>`<button class="${LANG===k?'on':''}" data-lang="${k}">${f}</button>`).join('')}</div>
      <div class="ttl-logo"><svg viewBox="0 0 300 60"><defs><linearGradient id="tg1" x1="0" x2="1"><stop offset="0" stop-color="#ffd257" stop-opacity="0"/><stop offset=".55" stop-color="#ffd257"/><stop offset="1" stop-color="#fff3b8"/></linearGradient></defs><path d="M6 52 C90 30 190 22 296 8 C200 34 110 44 6 52Z" fill="url(#tg1)"/><path d="M40 58 C120 44 210 38 290 26 C210 46 130 54 40 58Z" fill="url(#tg1)" opacity=".6"/></svg>
       <b>TROT</b><span>MASTER</span><small>COURSE • STRATÉGIE • PASSION</small></div>
      <div class="ttl-sp"></div>
@@ -5217,7 +5226,7 @@ function renderApp(){
     <h4>Réglages</h4>
     <button class="sec-btn" style="width:100%;padding:12px;margin-bottom:8px" data-replay="1">▶ Revoir l’intro</button>
     <button class="sec-btn" style="width:100%;padding:12px;margin-bottom:8px" data-newplayer="1">🔄 Recommencer en nouveau joueur</button>`+(TESTM?'':`<button class="sec-btn" style="width:100%;padding:12px;margin-bottom:8px" data-testgo="1">👀 Tester le parcours nouveau joueur (ta partie est conservée)</button>`)+`
-    <button class="sec-btn" style="width:100%;padding:12px" data-mute="1">${muted?'🔇 Son coupé':'🔊 Son activé'}</button><button class="big-btn" style="width:100%;padding:12px;margin-top:8px" data-avis="1">💬 Donner mon avis</button><button class="sec-btn" style="width:100%;padding:12px;margin-top:8px" data-tuto="1">❓ Revoir le tutoriel</button><div class="pdiff notr" style="margin-top:10px"><span>${tr('Langue')}</span>${[['fr','🇫🇷 Français'],['en','🇬🇧 English'],['es','🇪🇸 Español']].map(([k,n])=>`<button data-lang="${k}" class="${LANG===k?'on':''}">${n}</button>`).join('')}</div>${DEVB?`<button class="sec-btn" style="width:100%;padding:12px;margin-top:8px${prof.film?';background:#f2c14e;color:#1a1a1a':''}" data-film="1">🎬 Mode tournage : ${prof.film?'activé':'désactivé'}</button><div class="note" style="font-size:11.5px;margin:4px 2px 0">Tous les hippodromes ouverts, sans engagement ni conseils à l’écran : pour filmer le jeu.</div>`:''}<button class="sec-btn" style="width:100%;padding:12px;margin-top:8px" data-resetask="1">↺ Recommencer ma partie</button><div class="note" style="font-size:11px;margin:6px 2px 0;opacity:.7">Trot Master · ${TEST_VER}</div><div class="pdiff" style="margin-top:10px"><span>Difficulté</span>${Object.keys(DIFF).map(x=>`<button data-setdiff="${x}" class="${x===difK()?'on':''}">${DIFF[x].n}</button>`).join('')}<small>${DIFF[difK()].d}</small></div>
+    <button class="sec-btn" style="width:100%;padding:12px" data-mute="1">${muted?'🔇 Son coupé':'🔊 Son activé'}</button><button class="big-btn" style="width:100%;padding:12px;margin-top:8px" data-avis="1">💬 Donner mon avis</button><button class="sec-btn" style="width:100%;padding:12px;margin-top:8px" data-tuto="1">❓ Revoir le tutoriel</button><div class="pdiff notr" style="margin-top:10px"><span>${tr('Langue')}</span>${[['fr','🇫🇷 Français'],['en','🇬🇧 English'],['es','🇪🇸 Español'],['de','🇩🇪 Deutsch']].map(([k,n])=>`<button data-lang="${k}" class="${LANG===k?'on':''}">${n}</button>`).join('')}</div>${DEVB?`<button class="sec-btn" style="width:100%;padding:12px;margin-top:8px${prof.film?';background:#f2c14e;color:#1a1a1a':''}" data-film="1">🎬 Mode tournage : ${prof.film?'activé':'désactivé'}</button><div class="note" style="font-size:11.5px;margin:4px 2px 0">Tous les hippodromes ouverts, sans engagement ni conseils à l’écran : pour filmer le jeu.</div>`:''}<button class="sec-btn" style="width:100%;padding:12px;margin-top:8px" data-resetask="1">↺ Recommencer ma partie</button><div class="note" style="font-size:11px;margin:6px 2px 0;opacity:.7">Trot Master · ${TEST_VER}</div><div class="pdiff" style="margin-top:10px"><span>Difficulté</span>${Object.keys(DIFF).map(x=>`<button data-setdiff="${x}" class="${x===difK()?'on':''}">${DIFF[x].n}</button>`).join('')}<small>${DIFF[difK()].d}</small></div>
     <p class="note">Tes données sont enregistrées sur ce téléphone. Le compte en ligne arrivera avec le multijoueur.</p>`;
 
   }else if(appTab==='carriere'){
