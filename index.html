@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Trot Master"><meta property="og:type" content="website"><meta property="og:title" content="Trot Master — version de test"><meta property="og:description" content="Course • Stratégie • Passion. Pilote ton trotteur, de Montmirail au Prix d’Amérique. Clique et joue, sans téléchargement."><meta property="og:image" content="https://lvk1976.github.io/Trot-master/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:url" content="https://lvk1976.github.io/Trot-master/"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://lvk1976.github.io/Trot-master/og.jpg"><meta name="description" content="Course • Stratégie • Passion. Le jeu de trot attelé et monté."><title>Trot Master</title>
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Trot Master"><meta property="og:type" content="website"><meta property="og:title" content="Trot Master — version de test"><meta property="og:description" content="Course • Stratégie • Passion. Pilote ton trotteur, de Montmirail au Prix d’Amérique. Clique et joue, sans téléchargement."><meta property="og:image" content="https://lvk1976.github.io/Trot-master/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:url" content="https://lvk1976.github.io/Trot-master/"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://lvk1976.github.io/Trot-master/og.jpg"><meta name="description" content="Course • Stratégie • Passion. Le jeu de trot attelé et monté."><title>Trot Master</title><meta http-equiv="Cache-Control" content="no-cache"><script>window.TM_BUILD='20261208212343';(function(){function nv(cb){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(j){if(j&&j.v&&j.v!==window.TM_BUILD)cb(j.v);}).catch(function(){});}catch(e){}}function go(v){var u=new URL(location.href);if(u.searchParams.get('v')===v)return;u.searchParams.set('v',v);location.replace(u.toString());}nv(go);document.addEventListener('visibilitychange',function(){if(document.hidden)return;nv(function(v){if(document.getElementById('tmUpd'))return;var b=document.createElement('button');b.id='tmUpd';b.textContent='🔄 Nouvelle version du jeu : touche pour mettre à jour';b.style.cssText='position:fixed;left:50%;top:calc(8px + env(safe-area-inset-top));transform:translateX(-50%);z-index:9999;background:#f2be3c;color:#1a1205;border:0;border-radius:20px;padding:9px 16px;font:800 13px system-ui;box-shadow:0 4px 14px rgba(0,0,0,.4)';b.onclick=function(){go(v);};document.body.appendChild(b);});});})();</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" crossorigin="anonymous"></script>
 <script src="assets/human_data.js?v=1"></script>
 <script src="assets/jockey_data.js?v=1"></script>
@@ -5590,30 +5590,33 @@ const NET={url:'wss://qnuqnuhitjivjofqjawb.supabase.co/realtime/v1/websocket',ke
   topic:'realtime:tm-vincennes-auto-1',id:Math.random().toString(36).slice(2,10),ts:0,peers:{},on:false,ok:false,ws:null,bc:null,ref:1,hb:0,hiT:0,inRace:false,rid:null,sendT:0,MAXH:10,N:10,D:2100};
 function netLocal(){return /[?&]net=local/.test(location.search);}
 function netSend(ev,pl){const m={ev,pl,from:NET.id};if(NET.bc){NET.bc.postMessage(m);return;}const w=NET.ws;if(!w||w.readyState!==1||!NET.ok)return;
-  w.send(JSON.stringify({topic:NET.topic,event:'broadcast',payload:{type:'broadcast',event:'m',payload:m},ref:String(NET.ref++)}));}
+  const tp=(ev==='s'&&NET.rtopic)?NET.rtopic:NET.topic; // positions de course : canal propre à la course (le salon ne les reçoit plus)
+  w.send(JSON.stringify({topic:tp,event:'broadcast',payload:{type:'broadcast',event:'m',payload:m},ref:String(NET.ref++)}));}
+function netJoin(w,tp){w.send(JSON.stringify({topic:tp,event:'phx_join',payload:{config:{broadcast:{self:false,ack:false},presence:{key:''},private:false},access_token:NET.key},ref:String(NET.ref++)}));}
+function netRaceTopic(rid){const w=NET.ws;if(NET.rtopic&&w&&w.readyState===1)try{w.send(JSON.stringify({topic:NET.rtopic,event:'phx_leave',payload:{},ref:String(NET.ref++)}));}catch(e){}NET.rtopic=rid?'realtime:tm-race-'+String(rid).replace(/[^a-z0-9-]/gi,'').slice(-24):null;if(NET.rtopic&&w&&w.readyState===1)netJoin(w,NET.rtopic);}
 function netConnect(){if(NET.ws||NET.bc)return;
   if(netLocal()){NET.bc=new BroadcastChannel('tm-net');NET.bc.onmessage=e=>netRecv(e.data);NET.ok=true;netStatus();return;}
-  let w;try{w=new WebSocket(NET.url+'?apikey='+NET.key+'&vsn=1.0.0');}catch(e){netStatus('Connexion impossible');return;}NET.ws=w;NET.ok=false;netStatus('Connexion au salon…');
-  w.onopen=()=>{w.send(JSON.stringify({topic:NET.topic,event:'phx_join',payload:{config:{broadcast:{self:false,ack:false},presence:{key:''},private:false},access_token:NET.key},ref:String(NET.ref++)}));
+  let w;try{w=new WebSocket(NET.url+'?apikey='+NET.key+'&vsn=1.0.0');}catch(e){netStatus(/github\.io$/.test(location.hostname)?'Connexion impossible, nouvel essai…':'Le multijoueur se joue depuis le lien du jeu : lvk1976.github.io/Trot-master');if(/github\.io$/.test(location.hostname))setTimeout(()=>{if(NET.on)netConnect();},4000);return;}NET.ws=w;NET.ok=false;netStatus('Connexion au salon…');
+  w.onopen=()=>{netJoin(w,NET.topic);if(NET.rtopic)netJoin(w,NET.rtopic);
     clearInterval(NET.hb);NET.hb=setInterval(()=>{if(w.readyState===1)w.send(JSON.stringify({topic:'phoenix',event:'heartbeat',payload:{},ref:String(NET.ref++)}));},25000);};
   w.onmessage=e=>{let m;try{m=JSON.parse(e.data);}catch(_){return;}
-    if(m.event==='phx_reply'&&m.topic===NET.topic){if(m.payload&&m.payload.status==='ok'){if(!NET.ok){NET.ok=true;netHi();netStatus();}}else netStatus('Salon indisponible ('+((m.payload&&m.payload.response&&m.payload.response.reason)||'refus')+')');}
+    if(m.event==='phx_reply'&&m.topic===NET.topic){if(m.payload&&m.payload.status==='ok'){if(!NET.ok){NET.ok=true;netHi();netStatus();}}else{netStatus('Salon très demandé, nouvel essai…');try{w.close();}catch(_){}}}
     else if(m.event==='broadcast'&&m.payload&&m.payload.payload)netRecv(m.payload.payload);
-    else if(m.event==='phx_error'||m.event==='phx_close'){NET.ok=false;}};
-  w.onclose=()=>{NET.ws=null;NET.ok=false;clearInterval(NET.hb);if(NET.on){netStatus('Connexion perdue, reconnexion…');setTimeout(()=>{if(NET.on)netConnect();},2500);}};
+    else if((m.event==='phx_error'||m.event==='phx_close')&&m.topic===NET.topic){NET.ok=false;}};
+  w.onclose=()=>{NET.ws=null;NET.ok=false;clearInterval(NET.hb);if(NET.on){netStatus('Connexion perdue, reconnexion…');setTimeout(()=>{if(NET.on)netConnect();},2500+Math.random()*3500);}};
   w.onerror=()=>{};}
 function netMe(){return {id:NET.id,n:(cfg.pseudo||'Joueur').slice(0,18),c1:cfg.c1||'#d62b2b',c2:cfg.c2||'#ffffff',de:cfg.design||'unie',ts:NET.ts,busy:NET.inRace};}
 function netHi(){if(NET.on)netSend('hi',netMe());}
-function netPeers(){const now=Date.now(),L=[netMe()];for(const k in NET.peers){const p=NET.peers[k];if(now-p.seen<8000)L.push(p);else delete NET.peers[k];}return L;}
+function netPeers(){const now=Date.now(),L=[netMe()];for(const k in NET.peers){const p=NET.peers[k];if(now-p.seen<13000)L.push(p);else delete NET.peers[k];}return L;}
 function netHost(){const L=netPeers().filter(p=>!p.busy).sort((a,b)=>a.ts-b.ts||(a.id<b.id?-1:1));return L[0]&&L[0].id;}
 function netRecv(m){if(!m||m.from===NET.id)return;const pl=m.pl||{};
-  if(m.ev==='hi'||m.ev==='bye'){if(m.ev==='bye'){delete NET.peers[m.from];}else{NET.peers[m.from]=Object.assign(pl,{seen:Date.now()});if(m.ev==='hi'&&!pl.re&&NET.on)setTimeout(()=>netSend('hi',Object.assign(netMe(),{re:1})),150+Math.random()*300);}netLobbyRender();return;}
+  if(m.ev==='hi'||m.ev==='bye'){if(m.ev==='bye'){delete NET.peers[m.from];}else{const nouv=!NET.peers[m.from];NET.peers[m.from]=Object.assign(pl,{seen:Date.now()});if(m.ev==='hi'&&!pl.re&&nouv&&NET.on)setTimeout(()=>netSend('hi',Object.assign(netMe(),{re:1})),150+Math.random()*300);}netLobbyRender();return;}
   if(m.ev==='field'){if(NET.inRace||!NET.on||!pl.hum||pl.hum.indexOf(NET.id)<0)return;netStartRace(pl,false);return;}
   if(m.ev==='s'){if(!G||!G.field||G.field.rid!==pl.r)return;const now=performance.now();
     for(const a of pl.a){const h=G.horses[a[0]-1];if(!h||!h.net)continue;h.ns={d:a[1],y:a[2],v:a[3],f:a[4],ft:a[5],rt:now};}}}
 // ---- salon ----
-function netOpen(){NET.on=true;if(!NET.ts)NET.ts=Date.now();netConnect();netLobbyEnsure();$('#netL').classList.remove('hidden');netHi();clearInterval(NET.hiT);NET.hiT=setInterval(()=>{netHi();netLobbyRender();},3000);netLobbyRender();}
-function netClose(){netSend('bye',{});NET.on=false;NET.inRace=false;clearInterval(NET.hiT);clearInterval(NET.hb);const w=NET.ws;NET.ws=null;NET.ok=false;try{w&&w.close();}catch(e){}try{NET.bc&&NET.bc.close();}catch(e){}NET.bc=null;NET.peers={};NET.ts=0;const l=$('#netL');if(l)l.classList.add('hidden');}
+function netOpen(){NET.on=true;if(!NET.ts)NET.ts=Date.now();netConnect();netLobbyEnsure();$('#netL').classList.remove('hidden');netHi();clearInterval(NET.hiT);NET.hiT=setInterval(()=>{netHi();netLobbyRender();},5000);netLobbyRender();}
+function netClose(){netSend('bye',{});netRaceTopic(null);NET.on=false;NET.inRace=false;clearInterval(NET.hiT);clearInterval(NET.hb);const w=NET.ws;NET.ws=null;NET.ok=false;try{w&&w.close();}catch(e){}try{NET.bc&&NET.bc.close();}catch(e){}NET.bc=null;NET.peers={};NET.ts=0;const l=$('#netL');if(l)l.classList.add('hidden');}
 function netStatus(t){NET.st=t||'';netLobbyRender();}
 function netLobbyEnsure(){if($('#netL'))return;const st=document.createElement('style');st.textContent=`#netL{position:fixed;inset:0;z-index:90;background:radial-gradient(120% 80% at 50% 0%,#1f3fb0 0%,#0d1748 60%,#070b22 100%);color:#fff;display:flex;flex-direction:column;align-items:center;overflow:auto;padding:calc(env(safe-area-inset-top) + 18px) 16px 24px;font-family:system-ui}
 #netL.hidden{display:none}#netL .nk{font:900 11px system-ui;letter-spacing:.1em;text-transform:uppercase;color:#ffd257}#netL h2{margin:4px 0 2px;font:italic 900 30px system-ui;text-align:center}#netL .ni{opacity:.85;font-size:14px;text-align:center}
@@ -5644,7 +5647,7 @@ function netBuildField(hum){const keep={};for(const k of ['mode','pathI','pathV'
     return o;});}
 function netHostStart(){if(netHost()!==NET.id)return;const hum=netPeers().filter(p=>!p.busy).sort((a,b)=>a.ts-b.ts).slice(0,NET.MAXH).map(p=>p.id);if(hum.length<2)return;
   const pl={rid:NET.id+'-'+Date.now(),host:NET.id,hum,e:netBuildField(hum)};netSend('field',pl);netStartRace(pl,true);}
-function netStartRace(pl,isHost){const t0=performance.now(),me=pl.e.findIndex(e=>e.uid===NET.id);if(me<0)return;NET.inRace=true;NET.rid=pl.rid;netHi();
+function netStartRace(pl,isHost){const t0=performance.now(),me=pl.e.findIndex(e=>e.uid===NET.id);if(me<0)return;NET.inRace=true;NET.rid=pl.rid;if(!NET.bc)netRaceTopic(pl.rid);netHi();
   const entries=pl.e.map(e=>Object.assign({},e,{player:e.uid===NET.id,sk:SULKYS.find(s=>s.id===e.sk)||SULKYS[0],skills:[],
     cas:e.uid===NET.id?[cfg.c1,cfg.c2]:e.cas,design:e.uid===NET.id?cfg.design:e.design}));
   const F={mode:'net',V:venueById('paris'),D:NET.D,start:'auto',disc:'attele',title:'Course en ligne · Vincennes',pnum:me+1,entries,n:entries.length,rowN:8,nSel:true,rid:pl.rid,netHost:isHost,netHum:pl.hum};
@@ -5662,7 +5665,7 @@ function netTick(dt){if(!G||!G.field||G.field.mode!=='net')return;const F=G.fiel
     h.speed=Math.max(0,s.v+err*0.3);
     const ny=h.laneY+(s.y-h.laneY)*Math.min(1,dt*4);h.latV=(ny-h.laneY)/Math.max(dt,1e-3);h.laneY=ny;h.lane=Math.round(ny);
     h.galop=!!(s.f&1);if((s.f&2)&&!h.dq){h.dq=true;h.galop=false;}if((s.f&4)&&!h.finished){h.finished=true;h.finishTime=s.ft;}}
-  F.sendT=(F.sendT||0)-dt;if(F.sendT<=0){F.sendT=0.25;const a=[];
+  F.sendT=(F.sendT||0)-dt;if(F.sendT<=0){F.sendT=0.34;const a=[];
     for(const h of G.horses){if(h.net)continue;if(!h.player&&!F.netHost)continue;a.push([h.num,+h.d.toFixed(1),+h.laneY.toFixed(2),+h.speed.toFixed(1),(h.galop?1:0)|(h.dq?2:0)|(h.finished?4:0),h.finished?+h.finishTime.toFixed(2):0]);}
     netSend('s',{r:F.rid,a});}}
 // ---- statistiques de test (anonymes) : un identifiant d'appareil aléatoire, aucun nom ni donnée personnelle ----
