@@ -2889,11 +2889,11 @@ function animTrot2(hm,h,dt,ts,gal,f,v){
     hm.legs.forEach((L,i)=>{const c=L.chain,u=(h.cyc+off[i])%1,F=L.front;
       const reach=(F?0.52:0.48)*A,back=(F?0.48:0.56)*A;let th,j=[0,0,0,0,0];
       if(u<duty){const k=u/duty,ld=bump(k);th=reach-(reach+back)*k;                       // appui : le membre passe de l'avant à l'arrière, le boulet s'enfonce
-        if(F){j=[0,0,0.42*ld*A,-0.42*ld*A,0];}else{j=[-0.08*ld*A,0.10*ld*A,0.40*ld*A,-0.40*ld*A,0];}}
-      else{const k=(u-duty)/(1-duty),ov=(F?0.15:0.08)*A;th=-back+(reach+back+ov)*sm(k/0.82)-ov*sm((k-0.82)/0.18); // soutien : le membre se replie puis se projette loin devant
+        if(F){j=[0,0,0.32*ld*A,-0.28*ld*A,0];}else{j=[-0.08*ld*A,0.10*ld*A,0.32*ld*A,-0.28*ld*A,0];}}
+      else{const k=(u-duty)/(1-duty),ov=(F?0.11:0.08)*A;th=-back+(reach+back+ov)*sm(k/0.82)-ov*sm((k-0.82)/0.18); // soutien : le membre se replie puis se projette loin devant
         const fl=bump(Math.pow(Math.min(1,k/0.78),0.85));
-        if(F){j=[1.25*A*bump(Math.min(1,k/0.9)),-1.95*A*fl,-1.15*A*bump(Math.min(1,k/0.7))+0.35*A*bump(Math.max(0,(k-0.62)/0.38)),-0.3*A*fl+0.2*A*bump(Math.max(0,(k-0.62)/0.38)),0];}  // coude, genou, boulet, sabot
-        else{j=[-0.32*A*fl,1.5*A*bump(Math.pow(Math.min(1,k/0.72),0.7)),-1.45*A*bump(Math.min(1,k/0.55)),-0.35*A*fl,0];}}            // grasset, jarret, boulet, sabot
+        if(F){j=[1.25*A*bump(Math.min(1,k/0.9)),-1.95*A*fl,-0.8*A*bump(Math.min(1,k/0.7))+0.14*A*bump(Math.max(0,(k-0.62)/0.38)),-0.14*A*fl+0.05*A*bump(Math.max(0,(k-0.62)/0.38)),0];}  // coude, genou, boulet, sabot
+        else{j=[-0.32*A*fl,1.5*A*bump(Math.pow(Math.min(1,k/0.72),0.7)),-1.1*A*bump(Math.min(1,k/0.55)),-0.2*A*fl,0];}}            // grasset, jarret, boulet, sabot
       if(F){set(c[0],0.35*th);set(c[1],0.65*th);set(c[2],j[0]);set(c[3],j[1]);set(c[4],j[2]);set(c[5],j[3]);}
       else{set(c[0],th);set(c[1],j[0]);set(c[2],j[1]);set(c[3],j[2]);set(c[4],j[3]);}});
     const w=h.cyc%0.5,sus=0.5-duty,by=w<duty?-0.05*A*bump(w/duty):(sus>0.01?0.04*A*bump((w-duty)/sus):0);
