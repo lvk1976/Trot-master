@@ -4243,8 +4243,8 @@ function update(dt){
   G.wasTurn=inTurn(p.d);
   if((p.load||0)<1.2)G.redT=0;
   if(!G.essai&&!p.galop&&!p.finished&&p.stab<SIM.warn){G.hb=(G.hb||0)-dt;if(G.hb<=0){G.hb=p.stab<SIM.warn*0.5?0.45:0.85;buzz(p.stab<SIM.warn*0.5?40:18);sfx('warn');}}
-  if((p.finished||p.dq)&&!G.endTimer&&G.field&&G.field.mode==='net'){if(G.netEnd==null){G.netEnd=G.t;if(p.finished)toast('Ligne franchie ! On attend les autres…','gold',1800);}if(netAllDone()||G.t-G.netEnd>25){G.endTimer=1.2;}}
-  if((p.finished||p.dq)&&!G.endTimer){G.endTimer=p.finished?2.4:2.6;if(p.finished)toast('Ligne franchie !','gold',1500);}
+  if((p.finished||p.dq)&&!G.endTimer&&G.field&&G.field.mode==='net'){if(G.netEnd==null){G.netEnd=G.t;if(p.finished)toast('Ligne franchie ! On attend les autres…','gold',1800);}if(netAllDone()||G.t-G.netEnd>90){G.endTimer=1.2;}}
+  if((p.finished||p.dq)&&!G.endTimer&&!(G.field&&G.field.mode==='net')){G.endTimer=p.finished?2.4:2.6;if(p.finished)toast('Ligne franchie !','gold',1500);}
   recSnap();
   if(G.endTimer){G.endTimer-=dt;if(G.endTimer<=0)finishRace();}
 }
@@ -5548,8 +5548,8 @@ function netStartRace(pl,isHost){const t0=performance.now(),me=pl.e.findIndex(e=
 // ---- pendant la course ----
 function netTick(dt){if(!G||!G.field||G.field.mode!=='net')return;const F=G.field,now=performance.now();
   for(const h of G.horses){if(!h.net)continue;const s=h.ns;if(!s){h.speed=Math.max(h.speed,11);h.d+=h.speed*dt;continue;}
-    const age=Math.min(1,(now-s.rt)/1000),td=s.d+s.v*age,err=td-h.d;
-    if(Math.abs(err)>30)h.d=td;else h.d+=(age<1?s.v*dt:0)+err*Math.min(1,dt*3);
+    const age=Math.min(6,(now-s.rt)/1000),td=s.d+s.v*age,err=td-h.d; // si les nouvelles tardent, il continue à son dernier rythme au lieu de se figer
+    if(Math.abs(err)>30)h.d=td;else h.d+=(age<6?s.v*dt:0)+err*Math.min(1,dt*3);
     h.speed=Math.max(0,s.v+err*0.3);
     const ny=h.laneY+(s.y-h.laneY)*Math.min(1,dt*4);h.latV=(ny-h.laneY)/Math.max(dt,1e-3);h.laneY=ny;h.lane=Math.round(ny);
     h.galop=!!(s.f&1);if((s.f&2)&&!h.dq){h.dq=true;h.galop=false;}if((s.f&4)&&!h.finished){h.finished=true;h.finishTime=s.ft;}}
@@ -5562,7 +5562,7 @@ function tmTrack(kind,mode){try{if(!/github\.io$/.test(location.hostname))return
     body:JSON.stringify({device:d,kind,mode:mode?String(mode).slice(0,20):null,lang:(typeof LANG==='string'?LANG:'fr').slice(0,8),mobile:matchMedia('(pointer:coarse)').matches})}).catch(()=>{});}catch(e){}}
 try{if(!sessionStorage.getItem('tmv')){sessionStorage.setItem('tmv','1');setTimeout(()=>tmTrack('visit'),1500);}}catch(e){}
 try{netLobbyEnsure();}catch(e){}window.__netOpen=()=>netOpen();
-function netAllDone(){return G.horses.every(h=>h.finished||h.dq);}
+function netAllDone(){const now=performance.now();return G.horses.every(h=>h.finished||h.dq||(h.net&&(h.ns?now-h.ns.rt>8000:G.t>20)));} // un joueur qui ne donne plus de nouvelles depuis 8 s ne bloque pas la fin
 function netFinalize(){for(const h of G.horses)if(!h.finished&&!h.dq){h.finished=true;h.finishTime=G.t+Math.max(0,G.D-h.d)/Math.max(8,h.speed||8);}}
 
 function startRace(){
