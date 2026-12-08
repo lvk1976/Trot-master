@@ -4169,8 +4169,9 @@ function update(dt){
   if(mode==='end'){for(const h of G.horses)step(h,dt);return;}
   G.t+=dt;const p=G.player;
   if(G.essai)essaiControl(dt);else playerControl(dt);
-  for(const h of G.horses)if(!h.player)aiThink(h,dt);
-  const order=G.horses.slice().sort((a,b)=>b.d-a.d);for(const h of order)step(h,dt);
+  for(const h of G.horses)if(!h.player&&!h.net)aiThink(h,dt);
+  const order=G.horses.slice().sort((a,b)=>b.d-a.d);for(const h of order)if(!h.net)step(h,dt);
+  if(G.field&&G.field.mode==='net')netTick(dt);
   if(G.training)trainingTick(dt);
   if(G.essai)essaiTick(dt,false);
   // splits
@@ -4193,6 +4194,7 @@ function update(dt){
   G.wasTurn=inTurn(p.d);
   if((p.load||0)<1.2)G.redT=0;
   if(!G.essai&&!p.galop&&!p.finished&&p.stab<SIM.warn){G.hb=(G.hb||0)-dt;if(G.hb<=0){G.hb=p.stab<SIM.warn*0.5?0.45:0.85;buzz(p.stab<SIM.warn*0.5?40:18);sfx('warn');}}
+  if((p.finished||p.dq)&&!G.endTimer&&G.field&&G.field.mode==='net'){if(G.netEnd==null){G.netEnd=G.t;if(p.finished)toast('Ligne franchie ! On attend les autres…','gold',1800);}if(netAllDone()||G.t-G.netEnd>25){G.endTimer=1.2;}}
   if((p.finished||p.dq)&&!G.endTimer){G.endTimer=p.finished?2.4:2.6;if(p.finished)toast('Ligne franchie !','gold',1500);}
   recSnap();
   if(G.endTimer){G.endTimer-=dt;if(G.endTimer<=0)finishRace();}
@@ -4252,7 +4254,8 @@ function endReplay(){if(mode!=='replay')return;for(const h of G.horses)h.animTs=
   pod.innerHTML=`<div class="ptit">🏁 Arrivée</div><div class="psteps">${st.map((h,i)=>h?`<div class="pst${h.player?' me':''}"><div class="pnm"><b>${h.num}</b><span>${esc(h.name)}</span><small>${esc(h.driver||'')}</small></div><div class="pblk" style="height:${hgt[i]}px"><em>${lab[i]}</em></div></div>`:'<div class="pst"></div>').join('')}</div><small class="ptap">Touche pour continuer</small>`;
   pod.classList.remove('hidden');clearTimeout(G.podT);const go=()=>{pod.classList.add('hidden');show('results');};G.podT=setTimeout(go,3800);pod.onclick=()=>{clearTimeout(G.podT);go();};}
 function finishRace(){
-  for(let i=0;i<8000&&G.horses.some(h=>!h.finished&&!h.dq);i++){G.t+=0.05;for(const h of G.horses)if(!h.player)aiThink(h,0.05);const o=G.horses.slice().sort((a,b)=>b.d-a.d);for(const h of o)step(h,0.05);recSnap();}
+  if(G&&G.field&&G.field.mode==='net'){netFinalize();NET.inRace=false;netHi();}
+  else for(let i=0;i<8000&&G.horses.some(h=>!h.finished&&!h.dq);i++){G.t+=0.05;for(const h of G.horses)if(!h.player)aiThink(h,0.05);const o=G.horses.slice().sort((a,b)=>b.d-a.d);for(const h of o)step(h,0.05);recSnap();}
   if(G.splits[3]==null&&G.player.finished)G.splits[3]=G.player.finishTime;
   mode='end';G.orbit=0;if(G.training)showTrainingResults();else{showResults();const fin=G.horses.filter(h=>h.finished&&!h.dq).sort((a,b)=>a.finishTime-b.finishTime);
     $('#rReplay').classList.toggle('hidden',!(G.rep&&G.rep.length>10));if(fin[0]===G.player&&!G.labo)startReplay(true);}
@@ -5006,6 +5009,7 @@ function renderApp(){
       <div class="ln"><i>🐎</i>${R.D.toLocaleString('fr-FR')} m | ${R.disc==='monte'?'Monté':'Attelé'} | ${'★'.repeat(R.star)}</div><div class="ln"><i>🕒</i>${calDate(R)} · ${calWhen(R)}</div>
       ${won?'<button class="go lock" data-t="courses">🏆 Gagnée · voir le calendrier</button>':raced?'<button class="go lock" data-t="courses">Déjà courue · calendrier</button>':`<button class="go${bl?' lock':''}" data-calgo="${R.cal}">${bl?bl:'PARTICIPER ›'}</button>`}</div>`}
     ${(()=>{const W=weekLeg();if(!W||!can('wleg'))return '';const ok=prof.wlegW===W.wk;return `<div class="wleg"><div class="wi">🏛️</div><div class="wt"><small>Légende de la semaine</small><b>${esc(W.l.n)}</b><span>${ok?'✅ Défi remporté · nouvelle légende dans ':'⏳ Plus que '}<u id="wlegT">${cdTxt(W.end-Date.now())}</u></span></div><button class="${ok?'done':''}" data-wleg="${W.l.id}">${ok?'REJOUER':'DÉFI ›'}</button></div>`;})()}
+    <button class="netcard" data-netgo="1"><i>🏁</i><div><b>MULTIJOUEUR</b><small>Vincennes · 2 100 m autostart · affronte les autres joueurs en direct</small></div><em>JOUER</em></button>
     <div class="hsec">Modes de jeu</div>
     <div class="hcards">
       <button class="hcard2${can('carr')?'':' lk'}" ${can('carr')?'data-go="cash"':`data-lock="${FEAT.carr[0]}"`} style="--c:#ff9f3c;--g:rgba(255,140,40,.35);--bg:#4a2410"><div class="im" style="background-image:url(assets/card_carriere.jpg)"></div><div class="tx"><b>CARRIÈRE</b><small>Progressez et remportez des courses</small><s>📍 ${prof.unl.length}/10 hippodromes</s></div><em>›</em></button>
@@ -5265,6 +5269,7 @@ function appClick(e){
   else if(d.courir){quickRace();return;}
   else if(d.qdisc){cfg.qDisc=d.qdisc;saveCfg();}
   else if(d.wheelgo){openModal('wheel');return;}
+  else if(d.netgo){netOpen();return;}
   else if(d.frmap){frScene(false);frTween([0,0,FR_W,FR_H],1100);const fb=document.querySelector('[data-frall]');if(fb)fb.textContent='🔍 Mon étape';return;}
   else if(d.frall){const z=frVB&&frVB[2]<FR_W*0.9,n=Math.min(pathN(),PATHV.length-1);if(z)frTween([0,0,FR_W,FR_H],900);else frTween(frFocus(n),1100,()=>frDive(n));b.textContent=z?'🔍 Mon étape':'🗺️ Vue d’ensemble';return;}
   else if(d.pathb!=null){const i=+d.pathb;if(i>pathN()){toastApp('🔒 Termine d’abord l’étape '+(pathN()+1));return;}openModal('pathb',i);return;}
@@ -5418,6 +5423,92 @@ $('#labo').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
 $('#bLab').addEventListener('click',()=>{$('#labo').classList.toggle('hidden');renderLabo();});
 function renderSetup(){renderApp();if(!preview)rebuildPreview();}
 function goSetup(){cfg.cRace=null;clearRace();mode='setup';show('setup');renderApp();rebuildPreview();}
+/* ================= MULTIJOUEUR (test) : une seule course, Vincennes 2 100 m autostart, 10 partants =================
+   Transport : Supabase Realtime (diffusion), ou BroadcastChannel avec ?net=local pour les tests sur une seule machine.
+   L'hôte (premier arrivé dans le salon) tire le champ, simule les chevaux du jeu et les diffuse ; chaque joueur simule son propre cheval. */
+const NET={url:'wss://qnuqnuhitjivjofqjawb.supabase.co/realtime/v1/websocket',key:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFudXFudWhpdGppdmpvZnFqYXdiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2ODM5ODQsImV4cCI6MjExMjI1OTk4NH0.zgikrxoXGT10sJP_gLKz5nxVdpYSm_9NdS8ZVYE-NsU',
+  topic:'realtime:tm-vincennes-auto-1',id:Math.random().toString(36).slice(2,10),ts:0,peers:{},on:false,ok:false,ws:null,bc:null,ref:1,hb:0,hiT:0,inRace:false,rid:null,sendT:0,MAXH:10,N:10,D:2100};
+function netLocal(){return /[?&]net=local/.test(location.search);}
+function netSend(ev,pl){const m={ev,pl,from:NET.id};if(NET.bc){NET.bc.postMessage(m);return;}const w=NET.ws;if(!w||w.readyState!==1||!NET.ok)return;
+  w.send(JSON.stringify({topic:NET.topic,event:'broadcast',payload:{type:'broadcast',event:'m',payload:m},ref:String(NET.ref++)}));}
+function netConnect(){if(NET.ws||NET.bc)return;
+  if(netLocal()){NET.bc=new BroadcastChannel('tm-net');NET.bc.onmessage=e=>netRecv(e.data);NET.ok=true;netStatus();return;}
+  let w;try{w=new WebSocket(NET.url+'?apikey='+NET.key+'&vsn=1.0.0');}catch(e){netStatus('Connexion impossible');return;}NET.ws=w;NET.ok=false;netStatus('Connexion au salon…');
+  w.onopen=()=>{w.send(JSON.stringify({topic:NET.topic,event:'phx_join',payload:{config:{broadcast:{self:false,ack:false},presence:{key:''},private:false},access_token:NET.key},ref:String(NET.ref++)}));
+    clearInterval(NET.hb);NET.hb=setInterval(()=>{if(w.readyState===1)w.send(JSON.stringify({topic:'phoenix',event:'heartbeat',payload:{},ref:String(NET.ref++)}));},25000);};
+  w.onmessage=e=>{let m;try{m=JSON.parse(e.data);}catch(_){return;}
+    if(m.event==='phx_reply'&&m.topic===NET.topic){if(m.payload&&m.payload.status==='ok'){if(!NET.ok){NET.ok=true;netHi();netStatus();}}else netStatus('Salon indisponible ('+((m.payload&&m.payload.response&&m.payload.response.reason)||'refus')+')');}
+    else if(m.event==='broadcast'&&m.payload&&m.payload.payload)netRecv(m.payload.payload);
+    else if(m.event==='phx_error'||m.event==='phx_close'){NET.ok=false;}};
+  w.onclose=()=>{NET.ws=null;NET.ok=false;clearInterval(NET.hb);if(NET.on){netStatus('Connexion perdue, reconnexion…');setTimeout(()=>{if(NET.on)netConnect();},2500);}};
+  w.onerror=()=>{};}
+function netMe(){return {id:NET.id,n:(cfg.pseudo||'Joueur').slice(0,18),c1:cfg.c1||'#d62b2b',c2:cfg.c2||'#ffffff',de:cfg.design||'unie',ts:NET.ts,busy:NET.inRace};}
+function netHi(){if(NET.on)netSend('hi',netMe());}
+function netPeers(){const now=Date.now(),L=[netMe()];for(const k in NET.peers){const p=NET.peers[k];if(now-p.seen<8000)L.push(p);else delete NET.peers[k];}return L;}
+function netHost(){const L=netPeers().filter(p=>!p.busy).sort((a,b)=>a.ts-b.ts||(a.id<b.id?-1:1));return L[0]&&L[0].id;}
+function netRecv(m){if(!m||m.from===NET.id)return;const pl=m.pl||{};
+  if(m.ev==='hi'||m.ev==='bye'){if(m.ev==='bye'){delete NET.peers[m.from];}else{NET.peers[m.from]=Object.assign(pl,{seen:Date.now()});if(m.ev==='hi'&&!pl.re&&NET.on)setTimeout(()=>netSend('hi',Object.assign(netMe(),{re:1})),150+Math.random()*300);}netLobbyRender();return;}
+  if(m.ev==='field'){if(NET.inRace||!NET.on||!pl.hum||pl.hum.indexOf(NET.id)<0)return;netStartRace(pl,false);return;}
+  if(m.ev==='s'){if(!G||!G.field||G.field.rid!==pl.r)return;const now=performance.now();
+    for(const a of pl.a){const h=G.horses[a[0]-1];if(!h||!h.net)continue;h.ns={d:a[1],y:a[2],v:a[3],f:a[4],ft:a[5],rt:now};}}}
+// ---- salon ----
+function netOpen(){NET.on=true;if(!NET.ts)NET.ts=Date.now();netConnect();netLobbyEnsure();$('#netL').classList.remove('hidden');netHi();clearInterval(NET.hiT);NET.hiT=setInterval(()=>{netHi();netLobbyRender();},3000);netLobbyRender();}
+function netClose(){netSend('bye',{});NET.on=false;NET.inRace=false;clearInterval(NET.hiT);clearInterval(NET.hb);const w=NET.ws;NET.ws=null;NET.ok=false;try{w&&w.close();}catch(e){}try{NET.bc&&NET.bc.close();}catch(e){}NET.bc=null;NET.peers={};NET.ts=0;const l=$('#netL');if(l)l.classList.add('hidden');}
+function netStatus(t){NET.st=t||'';netLobbyRender();}
+function netLobbyEnsure(){if($('#netL'))return;const st=document.createElement('style');st.textContent=`#netL{position:fixed;inset:0;z-index:90;background:radial-gradient(120% 80% at 50% 0%,#1f3fb0 0%,#0d1748 60%,#070b22 100%);color:#fff;display:flex;flex-direction:column;align-items:center;overflow:auto;padding:calc(env(safe-area-inset-top) + 18px) 16px 24px;font-family:system-ui}
+#netL.hidden{display:none}#netL .nk{font:900 11px system-ui;letter-spacing:.1em;text-transform:uppercase;color:#ffd257}#netL h2{margin:4px 0 2px;font:italic 900 30px system-ui;text-align:center}#netL .ni{opacity:.85;font-size:14px;text-align:center}
+#netL .nbox{width:100%;max-width:440px;margin-top:16px;background:rgba(255,255,255,.08);border:1.5px solid rgba(255,210,87,.45);border-radius:18px;padding:12px}
+#netL .np{display:flex;align-items:center;gap:10px;padding:8px 6px;border-bottom:1px solid rgba(255,255,255,.1);font-weight:800}#netL .np:last-child{border:0}#netL .np i{width:26px;height:26px;border-radius:50%;flex:none;border:2px solid #fff}
+#netL .np small{margin-left:auto;font-weight:700;color:#ffd257;font-size:12px}#netL .nst{margin-top:10px;font-size:13px;opacity:.9;text-align:center;min-height:18px}
+#netL .nbtn{width:100%;max-width:440px;margin-top:12px;padding:15px;border-radius:16px;border:0;font:900 17px system-ui;background:linear-gradient(#ffe08a,#e8b33c);color:#2a1a00;box-shadow:0 4px 0 #9a6d10}#netL .nbtn:disabled{filter:grayscale(1);opacity:.5}
+#netL .nsec{width:100%;max-width:440px;margin-top:10px;padding:12px;border-radius:14px;border:1.5px solid rgba(255,255,255,.35);background:transparent;color:#fff;font:800 15px system-ui}#netL .nfoot{max-width:440px;margin-top:14px;font-size:12px;opacity:.7;text-align:center;line-height:1.4}
+.netcard{display:flex;align-items:center;gap:12px;width:100%;margin:4px 0 10px;padding:14px;border-radius:20px;border:1.5px solid rgba(255,210,87,.6);background:linear-gradient(120deg,#7a1020,#2a0b3e);color:#fff;text-align:left;box-shadow:0 8px 22px rgba(0,0,0,.35)}
+.netcard i{font-size:30px;font-style:normal}.netcard b{display:block;font:italic 900 19px system-ui}.netcard small{display:block;opacity:.85;font-size:12px;margin-top:2px}.netcard em{margin-left:auto;font:900 13px system-ui;color:#2a1a00;background:#ffd257;border-radius:12px;padding:7px 10px;font-style:normal}`;document.head.appendChild(st);
+  const d=document.createElement('div');d.id='netL';d.className='hidden';d.innerHTML=`<div class="nk">Multijoueur · version de test</div><h2>🏁 Course en ligne</h2><div class="ni">Paris-Vincennes · 2 100 m · autostart · 10 partants</div>
+   <div class="nbox" id="netList"></div><div class="nst" id="netSt"></div><button class="nbtn" id="netGo">LANCER LA COURSE</button><button class="nsec" id="netQuit">Quitter le salon</button>
+   <div class="nfoot">Le premier arrivé dans le salon est l’hôte : c’est lui qui lance la course. Les places libres sont prises par des chevaux du jeu. Tous les joueurs reçoivent un cheval de même valeur : seule la conduite fait la différence.</div>`;
+  document.body.appendChild(d);$('#netGo').addEventListener('click',netHostStart);$('#netQuit').addEventListener('click',()=>{netClose();});}
+function netLobbyRender(){const L=$('#netList');if(!L||$('#netL').classList.contains('hidden'))return;const P=netPeers().sort((a,b)=>a.ts-b.ts),H=netHost(),me=H===NET.id,free=P.filter(p=>!p.busy);
+  L.innerHTML=P.map(p=>`<div class="np"><i style="background:linear-gradient(90deg,${esc(p.c1)} 50%,${esc(p.c2)} 50%)"></i>${esc(p.n)}${p.id===NET.id?' (toi)':''}<small>${p.busy?'🏇 en course':p.id===H?'⭐ hôte':'prêt'}</small></div>`).join('');
+  const g=$('#netGo');g.style.display=me?'':'none';g.disabled=free.length<2||!NET.ok;
+  $('#netSt').textContent=NET.st||(!NET.ok?'Connexion…':me?(free.length<2?'Attends au moins un autre joueur…':`${free.length} joueur${free.length>1?'s':''} prêt${free.length>1?'s':''} · à toi de lancer !`):`En attente du lancement par ${esc((P.find(p=>p.id===H)||{n:'l’hôte'}).n)}…`);}
+// ---- champ et départ ----
+function netBuildField(hum){const keep={};for(const k of ['mode','pathI','pathV','cashRace','nRun','cashOwn','cRace'])keep[k]=cfg[k];
+  Object.assign(cfg,{mode:'driver',pathI:PATHV.findIndex(p=>p.id==='paris'),pathV:'paris',cashRace:{disc:'attele',D:NET.D,start:'auto',cat:'vitesse',di:1},nRun:NET.N,cashOwn:null,cRace:null});
+  let F;try{F=genField0();}finally{Object.assign(cfg,keep);}
+  const E=F.entries.slice(0,NET.N),avg={};for(const k in E[0].st)avg[k]=E.reduce((s,e)=>s+e.st[k],0)/E.length;
+  const slots=shuffle(E.map((_,i)=>i)).slice(0,hum.length),P=netPeers();
+  return E.map((e,i)=>{const hi=slots.indexOf(i),u=hi>=0?hum[hi]:null,pp=u&&P.find(p=>p.id===u);
+    const o={name:e.name,driver:e.driver,rating:e.rating,st:e.st,temp:e.temp,strat:e.strat,eq:e.eq,robe:e.robe,cas:e.cas,design:e.design,sk:(e.sk&&e.sk.id)||'noir',fer:e.fer,style:e.style,hasPlugs:e.hasPlugs,fav:e.fav,cote:e.cote,uid:u};
+    if(u){o.st=Object.assign({},avg);o.temp='calme';o.strat='peloton';o.eq=0.65;o.fer=0;o.driver=pp?pp.n:'Joueur';o.cas=[pp?pp.c1:'#d62b2b',pp?pp.c2:'#fff'];o.design=pp?pp.de:'unie';}
+    return o;});}
+function netHostStart(){if(netHost()!==NET.id)return;const hum=netPeers().filter(p=>!p.busy).sort((a,b)=>a.ts-b.ts).slice(0,NET.MAXH).map(p=>p.id);if(hum.length<2)return;
+  const pl={rid:NET.id+'-'+Date.now(),host:NET.id,hum,e:netBuildField(hum)};netSend('field',pl);netStartRace(pl,true);}
+function netStartRace(pl,isHost){const t0=performance.now(),me=pl.e.findIndex(e=>e.uid===NET.id);if(me<0)return;NET.inRace=true;NET.rid=pl.rid;netHi();
+  const entries=pl.e.map(e=>Object.assign({},e,{player:e.uid===NET.id,sk:SULKYS.find(s=>s.id===e.sk)||SULKYS[0],skills:[],
+    cas:e.uid===NET.id?[cfg.c1,cfg.c2]:e.cas,design:e.uid===NET.id?cfg.design:e.design}));
+  const F={mode:'net',V:venueById('paris'),D:NET.D,start:'auto',disc:'attele',title:'Course en ligne · Vincennes',pnum:me+1,entries,n:entries.length,rowN:8,nSel:true,rid:pl.rid,netHost:isHost,netHum:pl.hum};
+  $('#netL').classList.add('hidden');
+  try{const de=document.documentElement;if(!document.fullscreenElement&&de.requestFullscreen&&matchMedia('(pointer:coarse)').matches)de.requestFullscreen().catch(()=>{});}catch(e){}
+  audioInit();annWarm();newRace(F);camInit=false;releaseAll();setReinColors(cfg.design==='manches'?cfg.c2:cfg.c1,cfg.c2);show('race');
+  for(const h of G.horses){const e=entries[h.num-1];h.uid=e.uid;h.net=!h.player&&(isHost?!!e.uid:true);if(e.uid&&!h.player)h.name=h.name+' · '+e.driver;}
+  G.netT0=t0;G.netClk=0; // horloge murale : la course avance au même rythme chez tous les joueurs, construction de l'hippodrome comprise
+  toast(`Course en ligne : ${pl.hum.length} joueurs au départ`,'gold',2200);}
+// ---- pendant la course ----
+function netTick(dt){if(!G||!G.field||G.field.mode!=='net')return;const F=G.field,now=performance.now();
+  for(const h of G.horses){if(!h.net)continue;const s=h.ns;if(!s){h.speed=Math.max(h.speed,11);h.d+=h.speed*dt;continue;}
+    const age=Math.min(1,(now-s.rt)/1000),td=s.d+s.v*age,err=td-h.d;
+    if(Math.abs(err)>30)h.d=td;else h.d+=(age<1?s.v*dt:0)+err*Math.min(1,dt*3);
+    h.speed=Math.max(0,s.v+err*0.3);
+    const ny=h.laneY+(s.y-h.laneY)*Math.min(1,dt*4);h.latV=(ny-h.laneY)/Math.max(dt,1e-3);h.laneY=ny;h.lane=Math.round(ny);
+    h.galop=!!(s.f&1);if((s.f&2)&&!h.dq){h.dq=true;h.galop=false;}if((s.f&4)&&!h.finished){h.finished=true;h.finishTime=s.ft;}}
+  F.sendT=(F.sendT||0)-dt;if(F.sendT<=0){F.sendT=0.25;const a=[];
+    for(const h of G.horses){if(h.net)continue;if(!h.player&&!F.netHost)continue;a.push([h.num,+h.d.toFixed(1),+h.laneY.toFixed(2),+h.speed.toFixed(1),(h.galop?1:0)|(h.dq?2:0)|(h.finished?4:0),h.finished?+h.finishTime.toFixed(2):0]);}
+    netSend('s',{r:F.rid,a});}}
+try{netLobbyEnsure();}catch(e){}window.__netOpen=()=>netOpen();
+function netAllDone(){return G.horses.every(h=>h.finished||h.dq);}
+function netFinalize(){for(const h of G.horses)if(!h.finished&&!h.dq){h.finished=true;h.finishTime=G.t+Math.max(0,G.D-h.d)/Math.max(8,h.speed||8);}}
+
 function startRace(){
   saveCfg();if(!FIELD){openPartants();return;}const F=FIELD;FIELD=null;$('#partants').classList.add('hidden');
   if(F.mode==='driver'&&!F.tuto&&F.pathI!=null&&!prof.film){const fee=pathFee(F.pathI);F.fee=0;F.free=false;
@@ -5436,6 +5527,7 @@ function showResults(){
   $('#rRace').textContent=G.race.n+' · '+G.race.lab;const r=fin.indexOf(p)+1;
   $('#rVerdict').textContent=p.dq?'Disqualifié':r===1?'🏆 Victoire !':r<=3?`${r}e · sur le podium !`:`${r}e sur ${G.horses.length}`;
   {const F=G.field,rank=p.dq?9:r,gain=[];
+   if(F&&F.mode==='net'){const nh=(F.netHum||[]).length,hr=fin.filter(h=>h.uid).indexOf(p)+1;gain.push(`<span class="up">🏁 Course en ligne · ${nh} joueurs</span>`,p.dq?'<span class="dn">Disqualifié</span>':`<span>${hr===1?'🥇 Meilleur des joueurs !':hr+'e sur '+nh+' joueurs'}</span>`,'<span>Version de test : pas de gain ni de classement pour l’instant</span>');G.paid=1;G.gainHtml=gain.join('');}
    if(F&&F.mode==='essai'){gain.push(...essaiReport(p,rank));G.paid=1;}else if(F&&F.mode==='labo'){gain.push('<span>Labo : course d’essai, sans gain</span>');G.paid=1;}
    if(F&&!G.paid){G.paid=1;
     const xp=40+[0,60,40,30,20,10,5,0,0,0][rank]||40;prof.xp+=xp;prof.races++;if(rank===1)prof.wins++;
@@ -5520,7 +5612,7 @@ $('#bSpr').addEventListener('pointerdown',e=>{e.preventDefault();playerSprint();
  bv.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();camView=camView?0:1;try{localStorage.setItem('trotview',camView);}catch(_){}lab();buzz(8);});
  const bl=$('#bLook');bl.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();lookBack=true;bl.classList.add('act');try{bl.setPointerCapture(e.pointerId);}catch(_){}});
  ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>bl.addEventListener(ev,()=>{lookBack=false;bl.classList.remove('act');}));}
-$('#bQuit').addEventListener('click',goSetup);
+$('#bQuit').addEventListener('click',()=>{if(G&&G.field&&G.field.mode==='net'&&G.player&&!G.player.finished){G.player.dq=true;netTick(0.3);NET.inRace=false;netHi();}goSetup();});
 // ---------- piste d'essai : boutons Impulsion / Sprint / caméra / classement ----------
 for(const [id,k] of [['#eImp','eImp'],['#eSpr','eSpr']]){const b=$(id);
   b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(k==='eSpr'&&mode==='count'&&G&&G.iv){ivVolter();buzz(20);return;}if(k==='eSpr'){cravache();return;}if(k==='eImp'){oeilleres();return;}input[k]=1;try{b.setPointerCapture(e.pointerId);}catch(_){}buzz(8);});
@@ -5572,7 +5664,7 @@ $('#ttVoice').addEventListener('click',()=>{ttVoice=!ttVoice;try{localStorage.se
 // les encarts de conseils et les messages passent devant les boutons ronds de la course
 for(const id of ['coach','toast']){const e=document.getElementById(id);if(e)document.body.appendChild(e);}
 $('#rAvis').addEventListener('click',()=>openAvis());
-$('#again').addEventListener('click',()=>{if(G&&G.field&&G.field.mode==='essai'){clearRace();startEssai();return;}if(G&&G.labo){clearRace();startLabo();return;}if(G&&G.field&&G.field.mode==='legende'){cfg.mode='carriere';appTab='pantheon';goSetup();return;}if(G&&G.field&&G.field.mode==='pda'){cfg.mode='carriere';appTab='pda';goSetup();return;}if(G&&G.field&&G.field.cRace){const wasCal=!!G.field.cRace.cal;cfg.cRace=null;appTab=wasCal?'accueil':'carriere';goSetup();return;}if(G&&G.field&&G.field.pathI!=null){appTab='parcours';goSetup();return;}if(G&&G.field&&G.field.mode==='driver'&&cashLeft()<=0){appTab='cash';goSetup();toastApp('Plus de course de Carrière aujourd’hui');return;}if(G&&G.training){const id=G.training.sess.id;clearRace();mode='setup';show('setup');appTab='ecurie';renderApp();startTraining(id);return;}if(G&&G.field&&G.field.mode==='gp')cfg.mode='carriere';clearRace();mode='setup';show('setup');openPartants();});$('#edit').addEventListener('click',()=>{if(G&&G.training)appTab='ecurie';if(G&&G.field&&G.field.mode==='legende'){cfg.mode='carriere';appTab='pantheon';}if(G&&G.field&&G.field.mode==='pda'){cfg.mode='carriere';appTab='pda';}if(G&&G.field&&G.field.cRace){cfg.cRace=null;appTab='carriere';}goSetup();});
+$('#again').addEventListener('click',()=>{if(G&&G.field&&G.field.mode==='net'){clearRace();goSetup();netOpen();return;}if(G&&G.field&&G.field.mode==='essai'){clearRace();startEssai();return;}if(G&&G.labo){clearRace();startLabo();return;}if(G&&G.field&&G.field.mode==='legende'){cfg.mode='carriere';appTab='pantheon';goSetup();return;}if(G&&G.field&&G.field.mode==='pda'){cfg.mode='carriere';appTab='pda';goSetup();return;}if(G&&G.field&&G.field.cRace){const wasCal=!!G.field.cRace.cal;cfg.cRace=null;appTab=wasCal?'accueil':'carriere';goSetup();return;}if(G&&G.field&&G.field.pathI!=null){appTab='parcours';goSetup();return;}if(G&&G.field&&G.field.mode==='driver'&&cashLeft()<=0){appTab='cash';goSetup();toastApp('Plus de course de Carrière aujourd’hui');return;}if(G&&G.training){const id=G.training.sess.id;clearRace();mode='setup';show('setup');appTab='ecurie';renderApp();startTraining(id);return;}if(G&&G.field&&G.field.mode==='gp')cfg.mode='carriere';clearRace();mode='setup';show('setup');openPartants();});$('#edit').addEventListener('click',()=>{if(G&&G.training)appTab='ecurie';if(G&&G.field&&G.field.mode==='legende'){cfg.mode='carriere';appTab='pantheon';}if(G&&G.field&&G.field.mode==='pda'){cfg.mode='carriere';appTab='pda';}if(G&&G.field&&G.field.cRace){cfg.cRace=null;appTab='carriere';}goSetup();});
 $('#rGain').addEventListener('click',e=>{if(e.target.closest('[data-adrefund]')&&G&&!G.adUsed&&G.adRefund>0){watchAd('engagement remboursé',()=>{G.adUsed=1;prof.ecus+=G.adRefund;saveCfg();G.gainHtml=(G.gainHtml||'').replace(/<button class="gbtn y adx"[\s\S]*?<\/button>/,`<span class="up">📺 Engagement remboursé : +${G.adRefund.toLocaleString('fr-FR')} pièces</span>`);$('#rGain').innerHTML=G.gainHtml;});return;}const b=e.target.closest('[data-addouble]');if(!b||!G||G.adUsed||!(G.adPay>0))return;watchAd('gain doublé',()=>{G.adUsed=1;prof.ecus+=G.adPay;saveCfg();G.gainHtml=(G.gainHtml||'').replace(/<button class="gbtn y adx"[\s\S]*?<\/button>/,`<span class="up">📺 Gain doublé : +${G.adPay.toLocaleString('fr-FR')} pièces</span>`);$('#rGain').innerHTML=G.gainHtml;});});
 $('#rplSkip').addEventListener('click',e=>{e.stopPropagation();if(G&&G.rp)G.rp.t=G.rp.t1;});
 $('#rReplay').addEventListener('click',()=>{if(G)startReplay(false);});
@@ -5882,9 +5974,9 @@ function horsePortrait(h){const key=(h.id||'')+':'+(h.robe||0);if(PORTRAITS[key]
 buildRein('#svL');buildRein('#svR');
 let last=0,tvFrame=0;const tvV=new THREE.Vector3(),tvL=new THREE.Vector3();
 function loop(ts){
-  const dt=last?Math.min(0.05,(ts-last)/1000):0;last=ts;
+  const raw=last?(ts-last)/1000:0,dt=Math.min(0.05,raw);last=ts;
   if(mode!=='setup'&&dt>0)pollInput(dt);
-  if(G&&dt>0)update(dt);
+  if(G&&dt>0){if(G.field&&G.field.mode==='net'&&G.netT0!=null){let R=Math.min(3,(ts-G.netT0)/1000-G.netClk);if(R>0){G.netClk+=R;const n=Math.ceil(R/0.05);for(let i=0;i<n&&G;i++)update(R/n);}}else update(dt);}
   if(G){const adt=mode==='intro'?dt*G.ts:dt;for(const h of G.horses){placeHorse(h,adt);animHorse(h.mesh,h,adt);}placeCar(dt);
     if(window._spin)for(const o of window._spin){o.rotation[o.userData.ax]+=dt*o.userData.sp;if(o===window._spinCab)for(const c of o.children)if(c.geometry&&c.geometry.type==='BoxGeometry'&&c.geometry.parameters.width>1)c.rotation.z=-o.rotation.z;}
     const mk=window._mk;if(mk&&mk.parent){const p=G.player,pos=p.mesh.root.position,run=mode==='run',fade=run?Math.max(0,1-Math.max(0,(p.d-250))/120):1;mk.visible=mode!=='intro'&&fade>0.02&&!G.training;mk.material.opacity=fade;mk.position.set(pos.x,pos.y+(G.disc==='monte'?3.6:3.1)+0.18*Math.sin(performance.now()/220),pos.z);mk.rotation.y+=dt*2.2;}}
