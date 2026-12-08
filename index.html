@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Trot Master"><meta property="og:type" content="website"><meta property="og:title" content="Trot Master — version de test"><meta property="og:description" content="Course • Stratégie • Passion. Pilote ton trotteur, de Montmirail au Prix d’Amérique. Clique et joue, sans téléchargement."><meta property="og:image" content="https://lvk1976.github.io/Trot-master/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:url" content="https://lvk1976.github.io/Trot-master/"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://lvk1976.github.io/Trot-master/og.jpg"><meta name="description" content="Course • Stratégie • Passion. Le jeu de trot attelé et monté."><title>Trot Master</title><meta http-equiv="Cache-Control" content="no-cache"><script>window.TM_BUILD='20261208230643';(function(){function nv(cb){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(j){if(j&&j.v&&j.v!==window.TM_BUILD)cb(j.v);}).catch(function(){});}catch(e){}}function go(v){var u=new URL(location.href);if(u.searchParams.get('v')===v)return;u.searchParams.set('v',v);location.replace(u.toString());}nv(go);document.addEventListener('visibilitychange',function(){if(document.hidden)return;nv(function(v){if(document.getElementById('tmUpd'))return;var b=document.createElement('button');b.id='tmUpd';b.textContent='🔄 Nouvelle version du jeu : touche pour mettre à jour';b.style.cssText='position:fixed;left:50%;top:calc(8px + env(safe-area-inset-top));transform:translateX(-50%);z-index:9999;background:#f2be3c;color:#1a1205;border:0;border-radius:20px;padding:9px 16px;font:800 13px system-ui;box-shadow:0 4px 14px rgba(0,0,0,.4)';b.onclick=function(){go(v);};document.body.appendChild(b);});});})();</script>
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Trot Master"><meta property="og:type" content="website"><meta property="og:title" content="Trot Master — version de test"><meta property="og:description" content="Course • Stratégie • Passion. Pilote ton trotteur, de Montmirail au Prix d’Amérique. Clique et joue, sans téléchargement."><meta property="og:image" content="https://lvk1976.github.io/Trot-master/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:url" content="https://lvk1976.github.io/Trot-master/"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://lvk1976.github.io/Trot-master/og.jpg"><meta name="description" content="Course • Stratégie • Passion. Le jeu de trot attelé et monté."><title>Trot Master</title><meta http-equiv="Cache-Control" content="no-cache"><script>window.TM_BUILD='20261209005503';(function(){function nv(cb){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(j){if(j&&j.v&&j.v!==window.TM_BUILD)cb(j.v);}).catch(function(){});}catch(e){}}function go(v){var u=new URL(location.href);if(u.searchParams.get('v')===v)return;u.searchParams.set('v',v);location.replace(u.toString());}nv(go);document.addEventListener('visibilitychange',function(){if(document.hidden)return;nv(function(v){if(document.getElementById('tmUpd'))return;var b=document.createElement('button');b.id='tmUpd';b.textContent='🔄 Nouvelle version du jeu : touche pour mettre à jour';b.style.cssText='position:fixed;left:50%;top:calc(8px + env(safe-area-inset-top));transform:translateX(-50%);z-index:9999;background:#f2be3c;color:#1a1205;border:0;border-radius:20px;padding:9px 16px;font:800 13px system-ui;box-shadow:0 4px 14px rgba(0,0,0,.4)';b.onclick=function(){go(v);};document.body.appendChild(b);});});})();</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" crossorigin="anonymous"></script>
 <script src="assets/human_data.js?v=1"></script>
 <script src="assets/jockey_data.js?v=1"></script>
@@ -3485,6 +3485,19 @@ function placeCar(dt){
 const VOLTE_T=12,VOLTE_TI=20,IV_CTRL=13; // VOLTE_TI : départ volté joué par le joueur (prise en main à 13 s du top)
 const VOLTE_RD=-52,APR_D0=-98,APR_D1=-4,APR_W=-30; // rond de présentation : accolé à la piste côté corde, ~70 m avant le poteau
 function volteR(n){return Math.min(9,Math.max(6.5,n*0.55));}function volteOff(n){return -14;} // centre du groupe : dans le dégagement, à l'intérieur de la piste // rond de volte sur la piste elle-même, derrière le départ (plus de traversée de lice ni d'herbe)
+/* volte d'ensemble : les chevaux défilent au pas en s'éloignant du départ, déjà rangés ; puis tout le groupe fait demi-tour ENSEMBLE
+   comme un seul bloc (chacun garde sa place par rapport aux autres : personne ne se croise ni ne se touche), et revient vers le poteau en accélérant */
+function volteC(){const H=(G&&G.horses)||[];if(G&&G._vc&&G._vc.n===H.length)return G._vc;let sd=0,sl=0;for(const o of H){sd+=(o.vD!=null?o.vD:o.base);sl+=laneOff(o.laneY);}
+  const n=Math.max(1,H.length),c={n:H.length,cd:sd/n,lc:sl/n};if(G)G._vc=c;return c;}
+function volteForm(h,s,T,b,L,yawOf){const C=volteC(),V1=13.2,v0=1.6,Ta=Math.min(5,T*0.3),Tt=Math.min(7.5,T*0.42),X=(v0+V1)/2*Ta,t2=T-Ta,t1=t2-Tt,vw=1.5;
+  const cd=C.cd-X,lc=C.lc,dd=b-C.cd,ll=L-C.lc,sm=u=>u*u*(3-2*u);
+  const at=t=>{if(t>=t2){const k=Math.min(1,(t-t2)/Ta);return {d:b-X+v0*Ta*k+(V1-v0)*Ta*k*k/2,o:L};}
+    if(t>=t1){const ph=Math.PI*(1-sm((t-t1)/Tt)),c=Math.cos(ph),sn=Math.sin(ph);return {d:cd+dd*c-ll*sn,o:lc+dd*sn+ll*c};}
+    return {d:cd-dd+vw*Math.min(14,t1-t),o:lc-ll};};
+  const a=at(s),q=at(s+0.08),P=posD(a.d,a.o),Q=posD(q.d,q.o),dx=(Q.x-P.x)/0.08,dz=(Q.z-P.z)/0.08,sp=Math.hypot(dx,dz);
+  if(!h.vf)h.vf={yaw:null};const F=h.vf;
+  if(sp>0.3||F.yaw==null){let ty=sp>0.3?yawOf(dx,dz):(()=>{const B=posD(a.d-1,a.o);return yawOf(B.x-P.x,B.z-P.z);})();if(F.yaw==null)F.yaw=ty;else{let dy=ty-F.yaw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));F.yaw+=dy*Math.min(1,0.25);} }
+  return {x:P.x,z:P.z,y:P.y,yaw:F.yaw,speed:sp};}
 function voltePos(h,tau){
   // Les chevaux tournent au pas/petit trot dans le rond de présentation (intérieur de la piste), puis ressortent ensemble,
   // traversent la piste vers la lice extérieure, tournent dans le sens de la course et arrivent au poteau en accélérant.
@@ -3497,6 +3510,7 @@ function voltePos(h,tau){
   const Z=h.vz,circ=t=>{const A=Math.max(0,Math.min(1,0.55+0.75*Math.sin(Z.f3*t+Z.p3)));const u=Math.cos(Z.a)*Z.rr+A*(Z.ax*Math.sin(Z.f1*t+Z.p1)+0.6*Math.sin(Z.f2*t+Z.p2)),v=Math.sin(Z.a)*Z.rr+A*(Z.ay*Math.cos(Z.f1*t*0.8+Z.p2)+0.5*Math.sin(Z.f2*t+Z.p1));
     const q=Math.hypot(u,v),k=q>r?r/q:1;return {x:c0.x+k*(u*Fx+v*Nx),z:c0.z+k*(u*Fz+v*Nz)};};
   if(G.iv&&h!==G.player)return volteGroup(h,s,T,i,circ,c0,Fx,Fz,Nx,Nz,RO,b,L,yawOf,at);
+  if(!G.iv)return volteForm(h,s,T,b,L,yawOf);
   if(s<tE){const a=circ(s),b2=circ(s+0.06),dx=(b2.x-a.x)/0.06,dz=(b2.z-a.z)/0.06,sp=Math.hypot(dx,dz);if(sp>0.25||Z.yaw==null)Z.yaw=yawOf(dx||Fx,dz||Fz);
     return {x:a.x,z:a.z,y:c0.y,yaw:Z.yaw,speed:sp};}
   const P0=circ(tE),dP0=VOLTE_RD+((P0.x-c0.x)*Fx+(P0.z-c0.z)*Fz),Lo=TRACK_W-1.4-(i%8)*1.9; // chacun monte à sa hauteur, en échelon bien rangé
@@ -3791,7 +3805,8 @@ function newRace(F){try{for(const e of F.entries||[])if(e.player&&e.ferH&&isDef(
    if(bots.length>2){const vs=bots.map(vTopOf),mx=Math.max(...vs),k=G.dif.spread;bots.forEach((b,i)=>{b.vMul*=(mx+(vs[i]-mx)*k)/vs[i];});} // peloton plus homogène en Médium et Confirmé : arrivées serrées
    if(p&&bots.length){const vp=vTopOf(p),top=bots.slice().sort((x,y)=>vTopOf(y)-vTopOf(x)).slice(0,3),best=vTopOf(top[0]),tgt=vp*(1-G.dif.gap); // pas de course gagnée de 10 longueurs : les meilleurs adversaires restent au contact
      if(best<tgt){const k=tgt/best;top.forEach((b,i)=>{b.vMul*=1+(k-1)*(1-0.25*i);});}}}
-  if(volte){ // après la volte, les chevaux arrivent groupés au poteau, chacun à sa hauteur : pas de remise en ligne comme derrière l'autostart
+  if(volte&&F.mode==='net'){for(const h of hs){h.vD=h.base;h.d=h.vD;h.laneY=h.lane;h.home=h.lane<3?0:1;}} // en ligne : lignes bien rangées, chacun son couloir
+  else if(volte){ // après la volte, les chevaux arrivent groupés au poteau, chacun à sa hauteur : pas de remise en ligne comme derrière l'autostart
     const grp={};for(const h of hs)(grp[h.base]=grp[h.base]||[]).push(h);
     for(const k in grp){const L=grp[k].slice().sort(()=>Math.random()-0.5),pl=[],wide=Math.min(6.2,1.6+L.length*0.55),deep=Math.min(9,2.5+L.length*0.8);
       for(const h of L){let best=null;for(let tr=0;tr<200;tr++){const y=Math.random()*wide,dd=-Math.random()*deep;
