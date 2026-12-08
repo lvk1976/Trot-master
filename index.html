@@ -3622,7 +3622,7 @@ function showTrainingResults(){
   $('#again').textContent=sessionsLeft()>0?`RECOMMENCER (${sessionsLeft()})`:'PLUS DE SÉANCE';$('#edit').textContent='Entraînement';
   show('results');
 }
-function newRace(F){if(!F.essai&&F.mode!=='labo')F.essai=true;const _disc=F.disc;
+function newRace(F){try{tmTrack(F.mode==='net'?'net':'race',F.mode);}catch(e){}if(!F.essai&&F.mode!=='labo')F.essai=true;const _disc=F.disc;
   clearRace();
   if(preview){disposeHorse(preview);preview=null;}
   const V=F.V;if(VENUE!==V)buildVenue(V);
@@ -4793,7 +4793,7 @@ function careerModalClick(d){const H=prof.horse,ca=careToday(H);
     if(b){b.disabled=true;b.textContent='Vérification…';}er.textContent='';
     (async()=>{const t1=await nameTaken('dn',drv),t2=await nameTaken('en',ec);if(b){b.disabled=false;b.textContent='VALIDER MON PROFIL';}
       if(t1){er.textContent=`« ${drv} » est déjà pris par un autre joueur : choisis un autre nom de driver`;return;}if(t2){er.textContent=`L’écurie « ${ec} » existe déjà : choisis un autre nom`;return;}
-      prof.ident={drv,ec,design:I.design,c1:I.c1,c2:I.c2,at:Date.now()};cfg.pseudo=drv;cfg.design=I.design;cfg.c1=I.c1;cfg.c2=I.c2;if(!wallet.designs.includes(I.design))wallet.designs.push(I.design);saveCfg();identRegister();
+      prof.ident={drv,ec,design:I.design,c1:I.c1,c2:I.c2,at:Date.now()};tmTrack('profile');cfg.pseudo=drv;cfg.design=I.design;cfg.c1=I.c1;cfg.c2=I.c2;if(!wallet.designs.includes(I.design))wallet.designs.push(I.design);saveCfg();identRegister();
       modalKind=null;$('#modal').classList.add('hidden');toastApp(`Bienvenue, ${drv} !`);renderApp();rebuildPreview();})();return true;}
   if(d.crnew){closeModal();openCreate();return true;}
   if(d.rename){openModal('rename');return true;}
@@ -5527,6 +5527,11 @@ function netTick(dt){if(!G||!G.field||G.field.mode!=='net')return;const F=G.fiel
   F.sendT=(F.sendT||0)-dt;if(F.sendT<=0){F.sendT=0.25;const a=[];
     for(const h of G.horses){if(h.net)continue;if(!h.player&&!F.netHost)continue;a.push([h.num,+h.d.toFixed(1),+h.laneY.toFixed(2),+h.speed.toFixed(1),(h.galop?1:0)|(h.dq?2:0)|(h.finished?4:0),h.finished?+h.finishTime.toFixed(2):0]);}
     netSend('s',{r:F.rid,a});}}
+// ---- statistiques de test (anonymes) : un identifiant d'appareil aléatoire, aucun nom ni donnée personnelle ----
+function tmTrack(kind,mode){try{if(!/github\.io$/.test(location.hostname))return;let d=localStorage.getItem('tmdev');if(!d){d=Math.random().toString(36).slice(2,10)+Date.now().toString(36);localStorage.setItem('tmdev',d);}
+  fetch('https://qnuqnuhitjivjofqjawb.supabase.co/rest/v1/tm_events',{method:'POST',keepalive:true,headers:{apikey:NET.key,Authorization:'Bearer '+NET.key,'Content-Type':'application/json',Prefer:'return=minimal'},
+    body:JSON.stringify({device:d,kind,mode:mode?String(mode).slice(0,20):null,lang:(typeof LANG==='string'?LANG:'fr').slice(0,8),mobile:matchMedia('(pointer:coarse)').matches})}).catch(()=>{});}catch(e){}}
+try{if(!sessionStorage.getItem('tmv')){sessionStorage.setItem('tmv','1');setTimeout(()=>tmTrack('visit'),1500);}}catch(e){}
 try{netLobbyEnsure();}catch(e){}window.__netOpen=()=>netOpen();
 function netAllDone(){return G.horses.every(h=>h.finished||h.dq);}
 function netFinalize(){for(const h of G.horses)if(!h.finished&&!h.dq){h.finished=true;h.finishTime=G.t+Math.max(0,G.D-h.d)/Math.max(8,h.speed||8);}}
