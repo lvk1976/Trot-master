@@ -3457,9 +3457,9 @@ function ivTick(h,dt,tau){const I=h.iv,top=TRACK_W-1.2,topC=top-3.8;
   if(I.ph==='climb'){let st=input.R-input.L;if(Math.abs(st)<0.08)st=0;const pt=Math.max(0.45,Math.min(1.62,1.1+DIR*st*0.55)),atTop=I.off>=top-0.4;
     I.v+=((atTop?0.6:4.2)-I.v)*Math.min(1,dt*1.5);I.phi+=(pt-I.phi)*Math.min(1,dt*2.2);if(I.off>top)I.off=top;}
   // volte : quart de tour dans le sens de la course (à gauche corde à gauche, à droite corde à droite)
-  else if(I.ph==='turn'){I.v+=(5.5-I.v)*Math.min(1,dt);I.phi=Math.max(0,I.phi-dt*1.9);if(I.phi<=0.02){I.phi=0;I.ph='go';}}
-  else{const vt=Math.min(6+10*Math.max(0.15,Math.min(1,input.pace)),Math.max(3,0.9*(h.base-I.d)/Math.max(0.3,tau)));I.v+=Math.sign(vt-I.v)*Math.min(Math.abs(vt-I.v),(vt>I.v?3.4:4)*dt);
-    let st=input.R-input.L;if(Math.abs(st)<0.1||Math.min(input.L,input.R)>0.35)st=0;I.off=Math.max(1.0,Math.min(top,I.off+st*2.4*dt));}
+  else if(I.ph==='turn'){let st=input.R-input.L;if(Math.abs(st)<0.08)st=0;I.v+=(6.5-I.v)*Math.min(1,dt*1.5);I.phi=Math.max(0,I.phi-dt*1.9*(1-0.45*DIR*st));if(I.phi<=0.02){I.phi=0;I.ph='go';}}
+  else{const vt=Math.max(3,Math.min(15,(h.base-0.4-I.d)/Math.max(0.35,tau)));I.v+=Math.sign(vt-I.v)*Math.min(Math.abs(vt-I.v),(vt>I.v?3.6:4.5)*dt); // allure automatique : il arrive au poteau avec les autres
+    let st=input.R-input.L;if(Math.abs(st)<0.08)st=0;I.off=Math.max(1.0,Math.min(top,I.off+DIR*st*4.2*dt));}
   const sg=1; // la volte : quart de tour depuis « face à l'extérieur » vers le sens de la course
   I.d+=I.v*Math.cos(I.phi)*dt;I.off=Math.max(I.ph==='go'?1:-30,Math.min(top,I.off+sg*I.v*Math.sin(I.phi)*dt));
   const f=ivFrame(I.d,I.off),wx=Math.cos(I.phi)*f.fx+sg*Math.sin(I.phi)*f.nx,wz=Math.cos(I.phi)*f.fz+sg*Math.sin(I.phi)*f.nz;
@@ -3475,7 +3475,7 @@ function ivTape(on){if(on&&!G.tape){const a=posD(G.player.base,0),b=posD(G.playe
     const m=new THREE.Mesh(new THREE.BoxGeometry(len,0.09,0.06),new THREE.MeshBasicMaterial({map:tx}));m.position.set((a.x+b.x)/2,(a.y+b.y)/2+1.25,(a.z+b.z)/2);m.rotation.y=Math.atan2(-(b.z-a.z),b.x-a.x);scene.add(m);
     const pm=new THREE.MeshStandardMaterial({color:0xf2f2f2});for(const q of [a,b]){const po=new THREE.Mesh(new THREE.CylinderGeometry(0.06,0.06,1.5,8),pm);po.position.set(q.x,q.y+0.75,q.z);scene.add(po);m.userData[q===a?'p0':'p1']=po;}G.tape=m;}
   if(!on&&G&&G.tape){const m=G.tape;for(const k of ['p0','p1'])if(m.userData[k]){scene.remove(m.userData[k]);m.userData[k].geometry.dispose();}scene.remove(m);m.geometry.dispose();m.material.map.dispose();m.material.dispose();G.tape=null;}}
-function ivVolter(){const p=G.player;if(p&&p.iv&&p.iv.ph==='wait')return ivGo();if(!p||!p.iv||p.iv.ph!=='climb')return false;p.iv.ph='turn';G.ivTurnS=G.preT-Math.max(0,G.count);p.iv.phi0=Math.max(0.6,p.iv.phi);buzz(25);toast('Volte !','gold',900);return true;}
+function ivVolter(){const p=G.player;if(p&&p.iv&&p.iv.ph==='wait')return ivGo();if(!p||!p.iv||p.iv.ph!=='climb')return false;if(p.iv.off<1.5){toast('Monte d’abord sur la piste, puis VOLTE','gold',1200);return false;}p.iv.ph='turn';G.ivTurnS=G.preT-Math.max(0,G.count);p.iv.phi0=Math.max(0.6,p.iv.phi);buzz(25);toast('Volte !','gold',900);return true;}
 function lerpAng(a,b,k){let d=b-a;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;return a+d*k;}
 const smooth=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
 
@@ -4318,8 +4318,8 @@ function updateCamera(dt){
   if(mode==='count'&&G&&G.iv&&G.player.iv&&G.player.vw){const I=G.player.iv,por=window.innerWidth<window.innerHeight,w=G.player.vw;
     // vue haute, calée sur la piste : on voit tout le peloton monter, la ligne et l'élastique devant
     const f=ivFrame(I.d,TRACK_W*0.5),ld=Math.min(I.d+(por?30:24),G.player.base+6),g=ivFrame(ld,TRACK_W*0.45),nl=Math.hypot(f.nx,f.nz)||1;
-    tmpV.set(f.x-f.fx*(por?20:16)+f.nx/nl*(por?3:6),(w.y||0)+(por?20:15),f.z-f.fz*(por?20:16)+f.nz/nl*(por?3:6));tmpL.set((g.x+w.x)/2,(w.y||0)+0.5,(g.z+w.z)/2);
-    G.player.mesh.root.visible=true;if(!G.ivCam){camPos.copy(tmpV);camLook.copy(tmpL);G.ivCam=1;}camPos.lerp(tmpV,1-Math.exp(-dt*3));camLook.lerp(tmpL,1-Math.exp(-dt*4));camera.position.copy(camPos);camera.lookAt(camLook);setFov(por?70:55,dt,false);return;}
+    tmpV.set(f.x-f.fx*(por?30:25)+f.nx/nl*(por?2:5),(w.y||0)+(por?32:25),f.z-f.fz*(por?30:25)+f.nz/nl*(por?2:5));tmpL.set(g.x*0.6+w.x*0.4,(w.y||0)+0.5,g.z*0.6+w.z*0.4); // vue plus haute et plus large : on voit tout le peloton entrer et on choisit sa place
+    G.player.mesh.root.visible=true;if(!G.ivCam){camPos.copy(tmpV);camLook.copy(tmpL);G.ivCam=1;}camPos.lerp(tmpV,1-Math.exp(-dt*3));camLook.lerp(tmpL,1-Math.exp(-dt*4));camera.position.copy(camPos);camera.lookAt(camLook);setFov(por?78:62,dt,false);return;}
   const portrait=window.innerWidth<window.innerHeight;
   if(mode==='setup'){const hm=preview;if(!hm)return;
     G_orbit+=dt*0.22;const r=portrait?9.5:6.8;
