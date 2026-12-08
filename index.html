@@ -14,7 +14,7 @@
 <script src="assets/legends.js?v=2"></script>
 <script src="assets/pda_history.js?v=9"></script>
 <script src="assets/pdc_history.js?v=1"></script>
-<script src="assets/i18n.js?v=5"></script>
+<script src="assets/i18n.js?v=6"></script>
 <script src="assets/gp_history.js?v=2"></script>
 <style>
 :root{--acc:#f2c14e;--green:#3fbf74;--red:#e5533d;--glass:rgba(12,18,15,.72);--line:rgba(255,255,255,.14)}
@@ -1412,8 +1412,8 @@ const ROBES=[
  {n:'Alezan',c:'#a5552a',mane:'#c27a45',leg:'#9a4e26'},
  {n:'Noir',c:'#1e1a17',mane:'#0e0c0b',leg:'#1a1715'},
  {n:'Gris',c:'#a7a49d',mane:'#e2ded6',leg:'#77746e'}];
-const PALETTE=['#1f4fb0','#d62b2b','#0e8a4a','#161616','#7a2cbf','#f4f4f4','#ffd400','#ff7a00','#e0218a','#00a3b4','#8b5a2b','#6d6d6d'];
-const DESIGNS=[{id:'unie',n:'Unie',p:0},{id:'manches',n:'Manches',p:0},{id:'cerclee',n:'Cerclée',p:0},{id:'bretelles',n:'Bretelles',p:60},{id:'bande',n:'Écharpe',p:60},{id:'pois',n:'Pois',p:70},{id:'chevrons',n:'Chevrons',p:80},{id:'disque',n:'Disque',p:90},{id:'croix',n:'Croix',p:100},{id:'etoiles',n:'Étoiles',p:120},{id:'losanges',n:'Losanges',p:120},{id:'damier',n:'Damier',p:150},{id:'eclair',n:'Éclair',p:0,pass:1},{id:'quartiers',n:'Quartiers',p:0,pass:1},{id:'couronne',n:'Couronne',p:0,pass:1}];
+const PALETTE=['#1f4fb0','#d62b2b','#0e8a4a','#161616','#7a2cbf','#f4f4f4','#ffd400','#ff7a00','#e0218a','#00a3b4','#8b5a2b','#6d6d6d','#9da2a8'];
+const DESIGNS=[{id:'unie',n:'Unie',p:0},{id:'manches',n:'Manches',p:0},{id:'cerclee',n:'Cerclée',p:0},{id:'coupee',n:'Coupée',p:0},{id:'bandeau',n:'Bandeau',p:0},{id:'bretelles',n:'Bretelles',p:60},{id:'bande',n:'Écharpe',p:60},{id:'pois',n:'Pois',p:70},{id:'chevrons',n:'Chevrons',p:80},{id:'disque',n:'Disque',p:90},{id:'croix',n:'Croix',p:100},{id:'etoiles',n:'Étoiles',p:120},{id:'losanges',n:'Losanges',p:120},{id:'damier',n:'Damier',p:150},{id:'eclair',n:'Éclair',p:0,pass:1},{id:'quartiers',n:'Quartiers',p:0,pass:1},{id:'couronne',n:'Couronne',p:0,pass:1}];
 const SULKYS=[{id:'noir',n:'Noir mat',c:0x26272b,r:.45,m:.4,p:0},{id:'blanc',n:'Blanc',c:0xe9e9e6,r:.35,m:.3,p:0},{id:'rouge',n:'Rouge course',c:0xb3201b,r:.3,m:.5,p:80},{id:'bleu',n:'Bleu roi',c:0x1f4fb0,r:.3,m:.5,p:80},{id:'carbone',n:'Carbone',c:0x141414,r:.2,m:.7,p:100},{id:'or',n:'Or',c:0xc9a23a,r:.2,m:.95,p:250},{id:'nacre',n:'Nacré',c:0xe6dff0,r:.15,m:.6,p:0,pass:1}];
 const STARTERS=[
  {id:'rapide',n:'Le Rapide',d:'Vite et explosif, mais nerveux',temp:'nerveux',st:{vit:50,end:36,acc:48,pte:46,res:38,equ:36,men:40,man:46,rec:40},apt:{dC:82,dL:45,apA:80,apM:55}},
@@ -1714,7 +1714,7 @@ careerTick();
 function fixMoney(){if(!Number.isFinite(prof.ecus)){console.warn('ecus invalide',prof.ecus);prof.ecus=Number.isFinite(prof._ge)?prof._ge:2500;}else prof._ge=prof.ecus;if(!Number.isFinite(wallet.fers))wallet.fers=0;}
 function saveCfg(){fixMoney();const ts=Date.now();try{localStorage.setItem('trotcfg10',JSON.stringify(cfg));localStorage.setItem('trotwallet10',JSON.stringify(wallet));localStorage.setItem('trotprof11',JSON.stringify(prof,(k,v)=>k==='horse'?undefined:v));localStorage.setItem('trotts',String(ts));}catch(e){}cloudPush(ts);}
 /* ===== Sauvegarde en ligne : la progression suit le joueur d'un jour à l'autre et d'un appareil à l'autre (compte Claude) ===== */
-const ID_C1=['#1f4fb0','#d62b2b','#0e8a4a','#161616','#7a2cbf','#8b5a2b','#00a3b4','#e0218a'],ID_C2=['#f4f4f4','#ffd400','#ff7a00','#7a2cbf','#d62b2b','#1f4fb0','#0e8a4a','#161616'],ID_D=['unie','manches','cerclee','bande'];
+const ID_C1=['#1f4fb0','#d62b2b','#0e8a4a','#161616','#7a2cbf','#8b5a2b','#00a3b4','#e0218a','#9da2a8'],ID_C2=['#f4f4f4','#ffd400','#ff7a00','#7a2cbf','#d62b2b','#1f4fb0','#0e8a4a','#161616','#9da2a8'],ID_D=['unie','manches','cerclee','bande','coupee','bandeau'];
 const nameKey=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
 async function nameTaken(field,val){const D=CLOUD.db;if(!D||TESTM)return false;const key=nameKey(val);
   try{const snap=await Promise.race([D.collection('names').where(field,'==',key).limit(3).get(),new Promise((_,r)=>setTimeout(()=>r(new Error('timeout')),8000))]);const docs=snap.docs||snap||[];
@@ -2965,6 +2965,8 @@ function casaqueTex(design,c1,c2){
     const star=(cx,cy,r)=>{x.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=i%2?r*0.45:r;x.lineTo(cx+Math.cos(a)*rr,cy+Math.sin(a)*rr);}x.closePath();x.fill();};
     switch(design){
       case 'cerclee':for(let i=0;i<6;i++)x.fillRect(20+i*40,0,18,h);break;
+      case 'coupee':x.fillRect(128,0,128,h);break;
+      case 'bandeau':x.fillRect(118,0,64,h);break;
       case 'bretelles':for(const y of [44,84,172,212])x.fillRect(0,y-8,w,16);break;
       case 'bande':x.lineWidth=34;x.beginPath();x.moveTo(-10,20);x.lineTo(270,110);x.stroke();x.beginPath();x.moveTo(-10,150);x.lineTo(270,240);x.stroke();break;
       case 'pois':for(let i=0;i<9;i++)for(let j=0;j<9;j++){x.beginPath();x.arc(14+i*29+(j%2)*14,14+j*29,7,0,7);x.fill();}break;
