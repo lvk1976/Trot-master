@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Trot Master"><meta property="og:type" content="website"><meta property="og:title" content="Trot Master — version de test"><meta property="og:description" content="Course • Stratégie • Passion. Pilote ton trotteur, de Montmirail au Prix d’Amérique. Clique et joue, sans téléchargement."><meta property="og:image" content="https://lvk1976.github.io/Trot-master/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:url" content="https://lvk1976.github.io/Trot-master/"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://lvk1976.github.io/Trot-master/og.jpg"><meta name="description" content="Course • Stratégie • Passion. Le jeu de trot attelé et monté."><title>Trot Master</title>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" crossorigin="anonymous"></script>
 <script src="assets/human_data.js?v=1"></script>
 <script src="assets/jockey_data.js?v=1"></script>
 <script src="assets/hands_data.js?v=2"></script>
@@ -1822,8 +1822,8 @@ const turnLoss=(y,d)=>(laneOff(y)-1.0)/(Math.min(radAtD(d),2000)+1.0);
 
 /* ================= RENDERER / SCENE ================= */
 const canvas=$('#gl');
-window.addEventListener('error',e=>{try{let d=document.getElementById('errbox');if(!d){d=document.createElement('div');d.id='errbox';d.style.cssText='position:fixed;left:8px;right:8px;top:60px;z-index:99;background:rgba(160,20,20,.92);color:#fff;font:12px system-ui;padding:8px 10px;border-radius:10px';d.onclick=()=>d.remove();document.body.appendChild(d);}
-  d.textContent='Erreur : '+(e.message||e.error)+' (ligne '+(e.lineno||'?')+') — fais une capture et envoie-la, touche pour fermer';}catch(_){}});
+window.addEventListener('error',e=>{try{if(/^Script error\.?$/i.test(String(e.message||''))&&!e.lineno){console.warn('erreur externe masquée (extension, navigateur intégré…)');return;}if(e.target&&e.target!==window&&!e.message)return;let d=document.getElementById('errbox');if(!d){d=document.createElement('div');d.id='errbox';d.style.cssText='position:fixed;left:8px;right:8px;top:60px;z-index:99;background:rgba(160,20,20,.92);color:#fff;font:12px system-ui;padding:8px 10px;border-radius:10px';d.onclick=()=>d.remove();document.body.appendChild(d);}
+  const st=e.error&&e.error.stack?String(e.error.stack).split('\n').slice(0,2).join(' | ').slice(0,160):'';d.textContent='Erreur : '+(e.message||e.error)+' (ligne '+(e.lineno||'?')+(e.filename?' · '+String(e.filename).split('/').pop().slice(0,30):'')+')'+(st?' · '+st:'')+' — fais une capture et envoie-la, touche pour fermer';}catch(_){}});
 const MOBILE=matchMedia('(pointer:coarse)').matches;
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance',logarithmicDepthBuffer:true});
 canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();window.dispatchEvent(new ErrorEvent('error',{message:'affichage 3D interrompu par l’appareil (mémoire) — il va se relancer'}));},false);
