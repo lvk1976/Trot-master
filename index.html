@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Trot Master"><meta property="og:type" content="website"><meta property="og:title" content="Trot Master — version de test"><meta property="og:description" content="Course • Stratégie • Passion. Pilote ton trotteur, de Montmirail au Prix d’Amérique. Clique et joue, sans téléchargement."><meta property="og:image" content="https://lvk1976.github.io/Trot-master/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:url" content="https://lvk1976.github.io/Trot-master/"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://lvk1976.github.io/Trot-master/og.jpg"><meta name="description" content="Course • Stratégie • Passion. Le jeu de trot attelé et monté."><title>Trot Master</title><meta http-equiv="Cache-Control" content="no-cache"><script>window.TM_BUILD='20261209183937';(function(){function nv(cb){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(j){if(j&&j.v&&j.v!==window.TM_BUILD)cb(j.v);}).catch(function(){});}catch(e){}}function go(v){var u=new URL(location.href);if(u.searchParams.get('v')===v)return;u.searchParams.set('v',v);location.replace(u.toString());}nv(go);document.addEventListener('visibilitychange',function(){if(document.hidden)return;nv(function(v){if(document.getElementById('tmUpd'))return;var b=document.createElement('button');b.id='tmUpd';b.textContent='🔄 Nouvelle version du jeu : touche pour mettre à jour';b.style.cssText='position:fixed;left:50%;top:calc(8px + env(safe-area-inset-top));transform:translateX(-50%);z-index:9999;background:#f2be3c;color:#1a1205;border:0;border-radius:20px;padding:9px 16px;font:800 13px system-ui;box-shadow:0 4px 14px rgba(0,0,0,.4)';b.onclick=function(){go(v);};document.body.appendChild(b);});});})();</script>
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Trot Master"><meta property="og:type" content="website"><meta property="og:title" content="Trot Master — version de test"><meta property="og:description" content="Course • Stratégie • Passion. Pilote ton trotteur, de Montmirail au Prix d’Amérique. Clique et joue, sans téléchargement."><meta property="og:image" content="https://lvk1976.github.io/Trot-master/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:url" content="https://lvk1976.github.io/Trot-master/"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://lvk1976.github.io/Trot-master/og.jpg"><meta name="description" content="Course • Stratégie • Passion. Le jeu de trot attelé et monté."><title>Trot Master</title><meta http-equiv="Cache-Control" content="no-cache"><script>window.TM_BUILD='20261209230103';(function(){function nv(cb){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(j){if(j&&j.v&&j.v!==window.TM_BUILD)cb(j.v);}).catch(function(){});}catch(e){}}function go(v){var u=new URL(location.href);if(u.searchParams.get('v')===v)return;u.searchParams.set('v',v);location.replace(u.toString());}nv(go);document.addEventListener('visibilitychange',function(){if(document.hidden)return;nv(function(v){if(document.getElementById('tmUpd'))return;var b=document.createElement('button');b.id='tmUpd';b.textContent='🔄 Nouvelle version du jeu : touche pour mettre à jour';b.style.cssText='position:fixed;left:50%;top:calc(8px + env(safe-area-inset-top));transform:translateX(-50%);z-index:9999;background:#f2be3c;color:#1a1205;border:0;border-radius:20px;padding:9px 16px;font:800 13px system-ui;box-shadow:0 4px 14px rgba(0,0,0,.4)';b.onclick=function(){go(v);};document.body.appendChild(b);});});})();</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" crossorigin="anonymous"></script>
 <script src="assets/human_data.js?v=1"></script>
 <script src="assets/jockey_data.js?v=1"></script>
@@ -14,7 +14,7 @@
 <script src="assets/legends.js?v=2"></script>
 <script src="assets/pda_history.js?v=9"></script>
 <script src="assets/pdc_history.js?v=1"></script>
-<script src="assets/i18n.js?v=18"></script>
+<script src="assets/i18n.js?v=19"></script>
 <script src="assets/gp_history.js?v=2"></script>
 <style>
 :root{--acc:#f2c14e;--green:#3fbf74;--red:#e5533d;--glass:rgba(12,18,15,.72);--line:rgba(255,255,255,.14)}
@@ -1094,6 +1094,9 @@ body.essai #ehud .eh-risk,body.essai #ehud .eh-gauges{display:none!important}
  #ehud .eh-btn.imp{right:8px!important;left:auto!important;background:rgba(25,110,70,.42)!important}
  #ehud .eh-btn.spr.on,#ehud .eh-btn.spr.rdy.vol{background:rgba(242,193,78,.9)!important;color:#2a1c00}
  #ehud .eh-btn.imp.on{background:rgba(63,220,122,.85)!important}
+#ehud .eh-btn.crv{background:rgba(150,40,30,.5)!important;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:3}#ehud .eh-btn.crv.rdy{background:rgba(200,55,40,.85)!important;box-shadow:0 0 0 2px rgba(255,220,120,.7)}#ehud .eh-btn.crv.on{background:rgba(242,193,78,.95)!important;color:#2a1c00}#ehud .eh-btn.crv.off{opacity:.55}#ehud .eh-btn.crv span{font-size:18px;line-height:1}
+#ehud #eCrv{background:rgba(120,35,28,.6)!important;color:#fff!important;border:1.5px solid rgba(255,255,255,.4)!important}#ehud #eCrv.rdy{background:rgba(200,55,40,.9)!important}#ehud #eCrv.on{background:rgba(242,193,78,.95)!important;color:#2a1c00!important}#ehud #eCrv.off{opacity:.6}
+
  #ehud .eh-look{position:absolute;top:55%;background:rgba(10,16,26,.3);font-size:22px;opacity:.78}
  #ehud .eh-look b{display:none}
  #ehud .eh-look.l{left:8px}#ehud .eh-look.r{right:8px}
@@ -1424,6 +1427,7 @@ body.essai #count{top:46%!important}
  <button class="eh-look l" id="eLookL">👀<b>Gauche</b></button><button class="eh-look r" id="eLookR">👀<b>Droite</b></button>
  <button class="eh-back" id="eBack">👀<b>Vue arrière</b><small>maintenir</small></button>
  <button class="eh-btn imp" id="eImp"><span><svg class="ico" viewBox="0 0 40 28"><path d="M3 6h34" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity=".75"/><path d="M6 7c-3 4-3 11 2 15l6 2c1-6 1-12-1-17z" fill="currentColor"/><path d="M34 7c3 4 3 11-2 15l-6 2c-1-6-1-12 1-17z" fill="currentColor"/><path d="M8.5 10c-1.3 3-1 7 1.5 9.5M31.5 10c1.3 3 1 7-1.5 9.5" stroke="rgba(0,0,0,.35)" stroke-width="1.3" fill="none"/></svg></span><b>Œillères</b><small id="eImpS">à baisser</small></button>
+ <button class="eh-btn crv off" id="eCrv"><span>🏇</span><b>Cravache</b><small id="eCrvS">400 m</small></button>
  <button class="eh-btn spr rdy" id="eSpr"><span id="eSprI"><svg class="ico" viewBox="0 0 40 28"><path d="M9 21c6 3 16 3 22 0" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity=".8"/><circle cx="20" cy="23.5" r="2.4" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M4 9c0-4 3-6 6-6s5 2.5 4.5 6.5L12 19c-.3 1.6-3.3 1.6-3.8 0L4.6 11.5C4.2 10.6 4 9.8 4 9z" fill="currentColor"/><path d="M36 9c0-4-3-6-6-6s-5 2.5-4.5 6.5L28 19c.3 1.6 3.3 1.6 3.8 0l3.6-7.5c.4-.9.6-1.7.6-2.5z" fill="currentColor"/><path d="M6.5 7.5c1-2 3.5-2.6 5-1.2M33.5 7.5c-1-2-3.5-2.6-5-1.2" stroke="rgba(0,0,0,.35)" stroke-width="1.2" fill="none"/></svg></span><b>Bouchons</b><small id="eSprS">dès 600 m</small></button>
  <div class="eh-p eh-rn" id="eRn"><div class="eh-rdl"><svg viewBox="0 0 160 96" aria-hidden="true"><defs><linearGradient id="dlG" x1="0" x2="1"><stop offset="0" stop-color="#2fd36f"/><stop offset=".5" stop-color="#efe6b0"/><stop offset="1" stop-color="#ff7a2e"/></linearGradient></defs><path d="M14 84 A66 66 0 0 1 146 84" fill="rgba(8,14,22,.62)" stroke="rgba(255,255,255,.28)" stroke-width="1.5"/><path d="M26 84 A54 54 0 0 1 134 84" fill="none" stroke="url(#dlG)" stroke-width="11" stroke-linecap="round"/><g stroke="rgba(255,255,255,.55)" stroke-width="1.5"><line x1="80" y1="36" x2="80" y2="44"/><line x1="46" y1="50" x2="51" y2="55"/><line x1="114" y1="50" x2="109" y2="55"/></g><path d="M80 9 l-6 6 h12z" fill="rgba(255,255,255,.75)"/><g id="eDlN" style="transform-origin:80px 84px;transition:transform .08s"><line x1="80" y1="84" x2="80" y2="38" stroke="#fff" stroke-width="4" stroke-linecap="round"/></g><circle cx="80" cy="84" r="7.5" fill="#d8b25a" stroke="#fff" stroke-width="1.5"/><text x="20" y="95" fill="#7ff0a8" font-size="9" font-weight="800" font-family="system-ui">RENDRE</text><text x="140" y="95" fill="#ffb27a" font-size="9" font-weight="800" font-family="system-ui" text-anchor="end">TIRER</text></svg></div><div class="eh-rv"><u></u><i id="eRvK"></i></div><div class="ern-h"><small>Rendre</small><b id="eRnT">Rênes tenues</b><small>Tirer</small></div><div class="ern-bar"><u></u><i id="eRnK"></i></div></div>
  <ol class="eh-tvl" id="eTvL"></ol><div class="eh-spd2" id="eSpd2"><svg viewBox="0 0 120 120" aria-hidden="true"><defs><radialGradient id="spBg" cx="50%" cy="40%" r="60%"><stop offset="0" stop-color="#22324a"/><stop offset="1" stop-color="#070c14"/></radialGradient><linearGradient id="spG" x1="0" x2="1"><stop offset="0" stop-color="#2fd36f"/><stop offset=".6" stop-color="#c8f05a"/><stop offset=".85" stop-color="#ffb02e"/><stop offset="1" stop-color="#ff4b3e"/></linearGradient></defs><circle cx="60" cy="60" r="58" fill="url(#spBg)" stroke="rgba(255,255,255,.55)" stroke-width="1.6"/><circle cx="60" cy="60" r="54.5" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="1"/><path d="M20.2 81.0 A46 46 0 1 1 99.8 81.0" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="6" stroke-linecap="round"/><path id="eSpdA" d="M20.2 81.0 A46 46 0 1 1 99.8 81.0" fill="none" stroke="url(#spG)" stroke-width="6" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/><g><line x1="26.2" y1="77.5" x2="30.6" y2="75.0" stroke="#fff" stroke-width="1.6"/><line x1="19.6" y1="65.1" x2="22.6" y2="64.6" stroke="rgba(255,255,255,.55)" stroke-width="1"/><line x1="21.6" y1="51.2" x2="26.5" y2="52.1" stroke="#fff" stroke-width="1.6"/><line x1="24.5" y1="37.5" x2="27.1" y2="39.0" stroke="rgba(255,255,255,.55)" stroke-width="1"/><line x1="34.9" y1="28.1" x2="38.1" y2="32.0" stroke="#fff" stroke-width="1.6"/><line x1="46.0" y1="19.5" x2="47.0" y2="22.3" stroke="rgba(255,255,255,.55)" stroke-width="1"/><line x1="60.0" y1="19.0" x2="60.0" y2="24.0" stroke="#fff" stroke-width="1.6"/><line x1="74.0" y1="19.5" x2="73.0" y2="22.3" stroke="rgba(255,255,255,.55)" stroke-width="1"/><line x1="85.1" y1="28.1" x2="81.9" y2="32.0" stroke="#fff" stroke-width="1.6"/><line x1="95.5" y1="37.5" x2="92.9" y2="39.0" stroke="rgba(255,255,255,.55)" stroke-width="1"/><line x1="98.4" y1="51.2" x2="93.5" y2="52.1" stroke="#fff" stroke-width="1.6"/><line x1="100.4" y1="65.1" x2="97.4" y2="64.6" stroke="rgba(255,255,255,.55)" stroke-width="1"/><line x1="93.8" y1="77.5" x2="89.4" y2="75.0" stroke="#fff" stroke-width="1.6"/></g><g fill="rgba(255,255,255,.85)" font-size="8" font-weight="800" font-family="system-ui" style="display:none"><text x="36.6" y="74.1" text-anchor="middle">0</text><text x="33.4" y="55.9" text-anchor="middle">10</text><text x="42.6" y="39.9" text-anchor="middle">20</text><text x="60.0" y="33.6" text-anchor="middle">30</text><text x="77.4" y="39.9" text-anchor="middle">40</text><text x="86.6" y="55.9" text-anchor="middle">50</text><text x="83.4" y="74.1" text-anchor="middle">60</text></g><g id="eSpdN" style="transform-origin:60px 58px;transform:rotate(-120deg);transition:transform .12s"><path d="M60 22 L62.2 58 L57.8 58 Z" fill="#ff4b3e"/></g><circle cx="60" cy="58" r="4.5" fill="#d8b25a" stroke="#fff" stroke-width="1.2"/><text id="eSpdV" x="60" y="90" text-anchor="middle" fill="#fff" font-size="25" font-weight="900" font-family="system-ui">0.0</text><text x="60" y="100.5" text-anchor="middle" fill="rgba(255,255,255,.75)" font-size="8.5" font-weight="800" font-family="system-ui" letter-spacing=".6">KM/H</text><text id="eSpdR" x="60" y="113" text-anchor="middle" fill="#7dff9e" font-size="11" font-weight="800" font-family="system-ui">—</text></svg></div>
@@ -3099,6 +3103,11 @@ function animHorse(hm,h,dt){
     hm.body.position.y=0.07*Math.sin(f)+0.03;hm.body.rotation.z=0.09*Math.sin(f+0.6);hm.body.rotation.x=0;
     hm.head.rotation.z=0.16*Math.sin(f+1.4);
   }
+  {const pl=h.player&&G&&G.essai&&G.ess&&G.ess.held,tg=Math.max(-1,Math.min(1,pl?(G.ess.ten||0):(0.45-(h.eff==null?0.45:h.eff))*1.5));h.anT=(h.anT||0)+(tg-(h.anT||0))*Math.min(1,dt*5);
+    const pull=Math.max(0,h.anT),give=Math.max(0,-h.anT),gv=v>3?give:0;
+    if(hm.neck){hm.neck.rotation.z+=0.12*pull-0.22*gv;hm.head.rotation.z+=0.10*gv-0.14*pull;}else{hm.head.rotation.z+=0.12*gv-0.16*pull;} /* rendue : encolure allongée vers l'avant ; tirée : tête relevée, nez rentré */
+    if(hm.drv&&!hm.monte&&!(hm.joyK>0.01)){const D=hm.drv;if(!D.userData.p0)D.userData.p0=D.position.clone();const p0=D.userData.p0,th=0.24*pull-0.07*give,py=0.06,c=Math.cos(th),s_=Math.sin(th);
+      D.rotation.z=th;D.position.set(p0.x+py*s_,p0.y+py-py*c,p0.z);}} /* le driver bascule en arrière autour des hanches quand il tire */
   const t=performance.now()/1000;
   if(v<0.5){hm.head.rotation.z=0.05*Math.sin(t*0.7);hm.tail.rotation.x=0.22*Math.sin(t*1.3);hm.tail.rotation.z=0.05*Math.sin(t*0.9);}
   else{hm.tail.rotation.x=0.07*Math.sin(f*0.5);hm.tail.rotation.z=-(0.5*amp+0.07*Math.sin(f));}
@@ -3888,7 +3897,7 @@ function showTrainingResults(){
     if(s.id==='fract')tips.push('Pendant les récupérations, baisse bien la vitesse : plus le cœur redescend, plus le passage suivant sera rapide.');
     if(s.id==='depart')tips.push('Au départ, monte la vitesse progressivement : trop d’un coup et la stabilité s’effondre.');
     if(s.id==='dressage')tips.push('Dans les virages, garde la corde et baisse un peu la vitesse pour protéger la stabilité.');
-    if(!p.plugs&&s.id!=='depart')tips.push('Pense à retirer les bouchons d’oreille dans les 600 derniers mètres.');}
+    if(!p.plugs&&s.id!=='depart')tips.push('Pense à retirer les bouchons d’oreille pour le final (pas trop tôt).');}
   tips.push(`Chaque palier atteint fait progresser la qualité « ${lab} », jusqu’au potentiel de ton cheval.`);
   $('#rTips').innerHTML=tips.map(x=>`<li>${x}</li>`).join('');
   $('#again').textContent=sessionsLeft()>0?`RECOMMENCER (${sessionsLeft()})`:'PLUS DE SÉANCE';$('#edit').textContent='Entraînement';
@@ -4021,8 +4030,8 @@ function step(h,dt){
   if(h.wT!=null){h.wT+=dt;const t=h.wT,k=t<0.9?t/0.9:t<1.3?1:t<2.5?1-(t-1.3)/1.2:0;vt+=S.sprintV*0.5*k*(0.7+0.6*h.men)*(hasSk(h,'courageux')?1.2:1)*(hasSk(h,'metronome')?0.9:1);if(t>2.5)h.wT=null;}
   if(h.whip>0)h.whip-=dt;h.whipCd-=dt;h.wS=Math.max(0,h.wS-0.42*dt);
   // bouchons d'oreille retirés : petit boost qui monte de façon linéaire sur 7 s puis se maintient
-  if(h.oeilT!=null){const k=(G.t-h.oeilT)/6;if(k<1)vt+=0.55*Math.sin(k*Math.PI);}
-  if(h.plugs){const k=Math.min(1,(G.t-h.plugT)/7);vt+=S.sprintV*0.85*(0.45+0.55*h.pte)*k*(hasSk(h,'finisseur')?1.15:1);}
+  if(h.oeilT!=null){const k=(G.t-h.oeilT)/8;if(k<1)vt+=0.65*Math.sin(k*Math.PI);}
+  if(h.plugs){const k=Math.min(1,(G.t-h.plugT)/7);vt+=S.sprintV*0.85*(0.45+0.55*h.pte)*k*(hasSk(h,'finisseur')?1.15:1);if(G.essai&&!h.finished)h.E=Math.max(0,h.E-0.22*k*dt);}
   if(G.essai){h.sprK=Math.max(0,Math.min(1,(h.sprK||0)+(h.sprint?dt/0.9:-dt/1.2)));if(h.sprK>0)vt+=S.sprBoost*(0.55+0.6*h.pte)*h.sprK;}
   let duel=false;if(rem<600){for(const o of G.horses){if(o===h||o.dq||o.finished)continue;if(Math.abs(o.d-h.d)<3.5&&Math.abs(o.laneY-h.laneY)<1.5){duel=true;break;}}}
   h.duel=duel;if(duel)vt+=0.28*h.men*T.fight*(hasSk(h,'courageux')?1.4:1)*(h.eff>0.7?1:0.3);
@@ -4219,7 +4228,7 @@ const TUTO=[[25,'🎮 Les rênes','Pose tes deux pouces sur les rênes, en bas d
  [250,'❤️ Énergie et cœur','Le panneau en haut à gauche montre sa <b>vitesse</b>, son <b>énergie</b> et son <b>cœur</b>. S’il s’épuise trop tôt, il n’aura plus rien pour la fin.'],
  [370,'⚖️ La stabilité','La ligne <b>Stabilité</b>, c’est son équilibre. Si elle se vide, il <b>part au galop</b> : il perd du terrain, voire est disqualifié. Tire un peu les rênes pour le calmer.'],
  [480,'🛡️ L’abri et la corde','Derrière un autre cheval, il économise son énergie. Au large dans les virages, il fait plus de chemin. Reste près de la corde quand tu peux.'],
- [580,'🏁 Le final','Dans les <b>600 derniers mètres</b> : touche <b>BOUCHONS</b>, puis la <b>cravache</b> (les ronds sur les rênes), 2 ou 3 coups, pas plus. À toi de jouer, plus d’aide à partir de maintenant !']];
+ [580,'🏁 Le final','Retire les <b>BOUCHONS</b> au bon moment (trop tôt, il le paiera à la fin). Dans les <b>400 derniers mètres</b>, la <b>CRAVACHE</b> : 5 coups maximum. À toi de jouer, plus d’aide à partir de maintenant !']];
 const TUTO_V=[0,'🔄 Le départ volté','Les chevaux sortent du rond et <b>montent ensemble</b> vers l’extérieur. Laisse monter ton cheval. Quand les autres <b>commencent à tourner</b>, touche <b>VOLTER</b> : il tourne avec eux et part vers le poteau.'];
 function tutoShow(i){const c=document.getElementById('coach');if(!c||!G)return;G.paused=true;releaseAll();const T=i<0?TUTO_V:TUTO[i];
   c.innerHTML=`<div class="tk">${i<0?'Départ':(i+1)+'/'+TUTO.length}</div><b>${T[1]}</b><p>${T[2]}</p><button id="tutoOk">${i<0||i<TUTO.length-1?'Compris ▶':'C’est parti ! ▶'}</button>`;c.classList.add('on');
@@ -4235,7 +4244,7 @@ function playerWhip(side){
 function playerPlugs(){
   if(mode==='count'&&G&&G.iv){ivVolter();return;}
   if(mode!=='run')return;const p=G.player;
-  if(G.D-p.d>600){toast('Les bouchons se retirent dans les 600 derniers mètres','',1300);return;}
+  
   if(cmdPlugs(p)){toast('Bouchons retirés : il accélère progressivement','gold',1600);buzz([20,30,20]);sfx('whip');}
 }
 const playerSprint=playerPlugs;
@@ -4307,20 +4316,23 @@ function essaiControl(dt){const p=G.player,S=SIM,E=G.ess;if(p.finished||p.dq){p.
 }
 // Règle de jeu tirée du barème LeTrot d'oct. 2020 : 7 coups tolérés dans les 500 derniers mètres, 3 au plus dans les 200 derniers.
 // Depuis le 1er avril 2025, la cravache ne sert plus à frapper : seule une sollicitation du poignet est permise (nombre exact à vérifier).
-const CRAV={from:500,max:7,last:200,maxLast:3,dur:1.5};
-// bouchons d'oreilles : une seule fois, dans les 600 derniers mètres ; le cheval s'allonge progressivement (montée sur 7 s)
-const PLUG_FROM=600;
+const CRAV={from:400,max:5,cd:1.1};
+// bouchons d'oreilles : une seule fois, quand on veut ; il s'allonge (montée sur 7 s) mais puise davantage dans ses réserves jusqu'à l'arrivée : trop tôt, il le paiera à la fin
+const PLUG_FROM=1e9;
 function bouchons(){if(!G||!G.essai||mode!=='run'||G.paused)return;const p=G.player;if(!p||p.finished||p.dq)return;const rem=G.D-p.d;
   if(p.plugs){once('pl_done','Bouchons déjà retirés','',1100,3);return;}
-  if(rem>PLUG_FROM){once('pl_early','Bouchons : dans les 600 derniers mètres','',1300,4);buzz(6);return;}
   if(p.galop)return;p.plugs=true;p.plugT=G.t;p.plugD=rem;G.ess.plugD=rem;G.ess.crFx=0.35;buzz([18,30,18]);toast('Bouchons retirés : il s’allonge !','gold',1400);}
 function oeilleres(){if(!G||!G.essai||mode!=='run'||G.paused)return;const p=G.player;if(!p||p.finished||p.dq)return;
   if(p.oeilT!=null){once('oe_done','Œillères déjà baissées','',1100,3);return;}if(p.galop)return;
   p.oeilT=G.t;p.E=Math.min(p.Emax||100,p.E+8);G.ess.oeilD=G.D-p.d;buzz([14,20,14]);toast('Œillères baissées : il repart de plus belle','gold',1300);}
-function cravache(){return bouchons();if(!G||!G.essai||mode!=='run'||G.paused)return;const p=G.player,E=G.ess;if(!p||p.finished||p.dq)return;const rem=G.D-p.d;E.crN=E.crN||0;E.crL=E.crL||0;
-  if(rem>CRAV.from){once('cr_early','Cravache : seulement dans les 500 derniers mètres','',1300,4);buzz(6);return;}
-  if(E.crN>=CRAV.max||(rem<=CRAV.last&&E.crL>=CRAV.maxLast)){once('cr_max','Plus de sollicitation autorisée','red',1300,3);buzz(6);return;}
-  if(p.galop)return;E.crN++;if(rem<=CRAV.last)E.crL++;p.crT=CRAV.dur;E.crFx=0.35;buzz([18,30,18]);try{sfx&&sfx('whip');}catch(e){}}
+function crvPlace(){const c=document.getElementById('eCrv'),i=document.getElementById('eImp'),cam=document.getElementById('eCam');if(!c||!i)return;const k=innerWidth+'x'+innerHeight;if(c.dataset.k===k&&c.dataset.ok)return;const r=i.getBoundingClientRect();if(!r.width)return;c.dataset.k=k;c.dataset.ok=1;
+  const por=innerHeight>innerWidth,st=c.style,I=(k,v)=>st.setProperty(k,v,'important');I('position','fixed');I('width',r.width+'px');I('height',r.height+'px');I('border-radius',getComputedStyle(i).borderRadius);I('right','auto');I('bottom','auto');I('transform','none');I('margin','0');
+  if(por&&cam){const q=cam.getBoundingClientRect();if(!q.width){c.dataset.ok='';return;}I('left',(q.left+q.width/2-r.width/2)+'px');I('top',(q.bottom+12)+'px');}else{I('left',(r.left-r.width-10)+'px');I('top',r.top+'px');}}
+function cravache(){if(!G||!G.essai||mode!=='run'||G.paused)return;const p=G.player,E=G.ess;if(!p||p.finished||p.dq)return;const rem=G.D-p.d;E.crN=E.crN||0;
+  if(rem>CRAV.from){once('cr_early','Cravache : dans les 400 derniers mètres','',1300,4);buzz(6);return;}
+  if(E.crN>=CRAV.max){once('cr_max','Les 5 coups de cravache sont utilisés','red',1300,3);buzz(6);return;}
+  if(p.galop||(p.crCd||0)>G.t)return;E.crN++;p.crCd=G.t+CRAV.cd;p.wT=0;p.whip=1.0;p.whips=(p.whips||0)+1;p.wS=(p.wS||0)+0.55;p.E=Math.max(0,p.E-0.8);E.crFx=0.35;buzz([18,30,18]);
+  try{if(AC&&noiseBuf){const t=AC.currentTime+0.12;nz(t,0.05,2600,1.2,0.12,0.002);nz(t+0.01,0.09,900,2,0.08,0.004);}}catch(e){}} /* le claquement */
 function essaiCoach(T,cb){const c=document.getElementById('coach');if(!c||!G)return;G.paused=true;releaseAll();
   c.innerHTML=`<div class="tk">${T[0]}</div><b>${T[1]}</b><p>${T[2]}</p><button id="tutoOk">Compris ▶</button>`;c.classList.add('on');
   document.getElementById('tutoOk').onclick=e=>{e.stopPropagation();c.classList.remove('on');c.innerHTML='';releaseAll();if(G)G.paused=false;cb&&cb();};}
@@ -4328,7 +4340,7 @@ const ESSAI_TUTO=[[12,'1/5','🎮 Les rênes','Pose un pouce de chaque côté de
  [110,'2/5','🐎 Rendre la main','<b>Glisse les deux pouces vers le haut</b> : tu rends la main, il accélère <b>progressivement</b>. Quand l’allure te va, <b>reviens au point de départ</b> pour le recaler. <b>Tire vers le bas</b> pour le freiner et le calmer.'],
  [260,'3/5','🐴 Risque de galop','Vert, orange, rouge : il monte avec tes demandes trop fortes, la fatigue, le cœur et son caractère. À l’<b>orange</b>, arrête l’impulsion ou tire <b>doucement</b> les deux rênes.'],
  [420,'4/5','🫀 Endurance et cœur','S’il s’épuise trop tôt, il n’aura plus rien à la fin. Derrière un autre cheval, il est à l’abri et économise ses forces.'],
- [-620,'5/5','🎧 Bouchons et 👁️ œillères','<b>ŒILLÈRES</b> : à baisser quand tu veux, une fois. Il reprend un peu d’énergie et accélère un court instant. <b>BOUCHONS</b> : dans les <b>600 derniers mètres</b>, une fois. Il s’allonge progressivement jusqu’au poteau.']];
+ [-620,'5/5','🎧 Bouchons et 👁️ œillères','<b>ŒILLÈRES</b> : à baisser quand tu veux, une fois. Il reprend un peu d’énergie et accélère un court instant. <b>BOUCHONS</b> : quand tu veux, une fois. Il s’allonge, mais retirés trop tôt il puise dans ses réserves. <b>CRAVACHE</b> : 5 coups, dans les 400 derniers mètres.']];
 function tipsOn(){const F=G&&G.field;if(!F||prof.film)return false;if(F.mode==='essai')return true;return F.pathI===0&&((pathS().s[0]||0)<5)&&!(pathS().cur>0);}
 function essaiTick(dt,sim){const p=G.player,E=G.ess;if(!p||p.dq)return;const rem=G.D-p.d,O=ED(),TO=tipsOn();
   if(!sim&&mode==='count'&&G.iv&&!E.vShown&&p.iv&&(p.iv.ph==='climb'||p.iv.ph==='wait')){let dv=0;try{dv=+localStorage.getItem('tmessV')||0;}catch(e){}if(!dv){E.vShown=1;essaiCoach(['Départ','🔄 Le départ volté','Ton cheval tourne au pas avec les autres dans le <b>dégagement</b>, à l’intérieur de la piste. Touche <b>PARTIR</b> : il monte vers la piste. Avec les rênes, fais-le monter <b>plus haut</b> ou <b>plus bas</b> (corde ou extérieur), puis touche <b>VOLTER</b> pour tourner vers le poteau. Ne passe pas la ligne avant le top !'],()=>{try{localStorage.setItem('tmessV','1');}catch(e){}});}}
@@ -4385,7 +4397,8 @@ function essaiHud(){const p=G.player,r=rankOf(p),n=G.horses.length,O=ED(),$$=id=
   $$('eRiskK').style.left=Math.max(1,Math.min(99,rk)).toFixed(1)+'%';R.className='eh-p eh-risk rk'+lev;
   E_trend(p);$$('eRiskL').textContent=['Faible','Moyen','Élevé','GALOP'][lev]+' '+(G.ess.tr>0.6?'↑':G.ess.tr<-0.6?'↓':'');
   $$('eRiskT').textContent=lev===3?'Tire doucement les deux rênes':lev===2?'Calme-le tout de suite !':lev===1?'Il perd sa régularité':'Allure maîtrisée';
-  const sb=$$('eSpr');if(mode==='count'&&G.iv){const ph=p.iv&&p.iv.ph;sb.className='eh-btn spr '+(ph==='climb'||ph==='wait'?'on':'off');sb.querySelector('b').textContent=ph==='wait'?'Partir':'Volter';$$('eSprS').textContent=!p.iv?'attends…':ph==='wait'?'monte en piste':ph==='climb'?'appuie !':'en cours';}else{const open=rem<=PLUG_FROM&&!p.plugs&&!p.finished;sb.querySelector('b').textContent='Bouchons';sb.className='eh-btn spr'+(p.plugs&&G.t-p.plugT<8?' on':open?' rdy':' off');$$('eSprS').textContent=p.finished?'—':p.plugs?'retirés':rem>PLUG_FROM?'dès 600 m':'tire-les !';}
+  const sb=$$('eSpr');if(mode==='count'&&G.iv){const ph=p.iv&&p.iv.ph;sb.className='eh-btn spr '+(ph==='climb'||ph==='wait'?'on':'off');sb.querySelector('b').textContent=ph==='wait'?'Partir':'Volter';$$('eSprS').textContent=!p.iv?'attends…':ph==='wait'?'monte en piste':ph==='climb'?'appuie !':'en cours';}else{const open=rem<=PLUG_FROM&&!p.plugs&&!p.finished;sb.querySelector('b').textContent='Bouchons';sb.className='eh-btn spr'+(p.plugs&&G.t-p.plugT<8?' on':open?' rdy':' off');$$('eSprS').textContent=p.finished?'—':p.plugs?'retirés':'à retirer';}
+  {const cb=$$('eCrv'),E=G.ess,n=CRAV.max-(E.crN||0);if(cb){const open=rem<=CRAV.from&&!p.finished&&n>0;cb.className='eh-btn crv'+(p.whip>0.4?' on':open?' rdy':' off');cb.style.setProperty('background',p.whip>0.4?'rgba(242,193,78,.95)':open?'rgba(200,55,40,.92)':'rgba(120,35,28,.65)','important');cb.style.setProperty('color',p.whip>0.4?'#2a1c00':'#fff','important');$$('eCrvS').textContent=p.finished?'—':rem>CRAV.from?'400 m':n+' / '+CRAV.max;crvPlace();}}
   {const ib=$$('eImp');ib.className='eh-btn imp'+(p.oeilT!=null?(G.t-p.oeilT<6?' on':' off'):p.finished?' off':'');$$('eImpS').textContent=p.oeilT!=null?'baissées':'à baisser';}
   {const E=G.ess,t=E.held?(E.ten||0):0,k=$$('eRnK');k.style.left=(50+t*46).toFixed(1)+'%';k.className=t<-0.08?'go':t>0.08?'pull':'';{const v=$$('eRvK');if(v)v.style.top=(50+t*50).toFixed(1)+'%';const n=$$('eDlN');if(n)n.style.transform='rotate('+(t*82).toFixed(1)+'deg)';}$$('eRnT').textContent=!E.held?'Pose les pouces':t<-0.08?`Rendues ${Math.round(-t*100)} % ↑`:t>0.08?`Tirées ${Math.round(t*100)} % ↓`:'Tenues';$$('eRn').classList.toggle('free',!E.held);}
   $$('ehud').classList.toggle('cdr',!!(typeof VENUE!=='undefined'&&VENUE&&VENUE.right));$$('eCamL').textContent=['Derrière le driver','Un peu au-dessus','Vue haute','Vue de côté'][G.ecam|0];
@@ -4401,8 +4414,8 @@ function essaiTips(){const p=G.player,E=G.ess,t=[],rem=G.D;
   if(p.dq)t.push(`Disqualifié après ${p.galops} faute${p.galops>1?'s':''} d’allure. Surveille la jauge : dès l’orange, reprends doucement les deux rênes.`);
   if(E.E600!=null&&E.E600<25)t.push(`À 600 m, il ne lui restait que ${Math.round(E.E600)} % d’endurance : tu l’as trop sollicité avant. Garde-le plus calme en début de course, à l’abri derrière un cheval.`);
   else if(E.E600!=null&&E.E600>70&&!p.dq)t.push(`Il avait encore ${Math.round(E.E600)} % d’endurance à 600 m : tu pouvais lui en demander plus avant le final.`);
-  if(E.plugD==null)t.push('Tu n’as pas retiré les bouchons : dans les 600 derniers mètres, ils lui donnent un vrai coup de rein.');
-  else t.push(`Bouchons retirés à ${Math.round(E.plugD)} m de l’arrivée${E.plugD>450?' : un peu tôt, vers 350–450 m il tient jusqu’au poteau':' : bon moment'}.`);
+  if(E.plugD==null)t.push('Tu n’as pas retiré les bouchons : au bon moment, ils lui donnent un vrai coup de rein.');
+  else t.push(`Bouchons retirés à ${Math.round(E.plugD)} m de l’arrivée${E.plugD>900?' : bien trop tôt, il a puisé dans ses réserves':E.plugD>500?' : un peu tôt, vers 350–500 m il tient jusqu’au poteau':' : bon moment'}.`);
   if(E.jerks>=4)t.push(`${E.jerks} gestes secs aux rênes : tire plus doucement, il garde mieux son équilibre.`);
   if(E.redT>4)t.push(`${Math.round(E.redT)} s en zone rouge de risque de galop : tu as frôlé la faute.`);
   if(E.blkT>12)t.push(`Enfermé pendant ${Math.round(E.blkT)} s : déboîte plus tôt avec une seule rêne quand tu prépares ton final.`);
@@ -5995,7 +6008,7 @@ function showResults(){
   if(!p.dq&&p.stabMin>60&&r>3)t.push('Ton cheval est resté très stable : tu pouvais lui en demander davantage.');
   if(!p.dq&&p.E<4&&r>3)t.push('Il a fini à bout de souffle : retiens-le davantage quand le curseur de vitesse passe au rouge.');
   if(!p.dq&&p.E>40)t.push('Il lui restait beaucoup de forces : tu l’as trop retenu, rends-lui la main plus tôt.');
-  if(!p.plugs&&!p.dq)t.push('Tu n’as pas retiré les bouchons d’oreille : dans les 600 derniers mètres, ils donnent un petit boost progressif.');
+  if(!p.plugs&&!p.dq)t.push('Tu n’as pas retiré les bouchons d’oreille : au bon moment, ils donnent un boost progressif.');
   if(!p.whips&&!p.dq)t.push('Pas de cravache dans la ligne droite : un ou deux petits coups suffisent pour l’encourager.');
   if(p.whips>=4)t.push(`${p.whips} coups de cravache : c’est trop, il se désunit. Deux coups bien espacés suffisent.`);
   if(p.draftTime<12)t.push('Place-toi à l’abri derrière un concurrent pour économiser ton cheval.');
@@ -6031,8 +6044,8 @@ $('#bSpr').addEventListener('pointerdown',e=>{e.preventDefault();playerSprint();
  ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>bl.addEventListener(ev,()=>{lookBack=false;bl.classList.remove('act');}));}
 $('#bQuit').addEventListener('click',()=>{if(G&&G.field&&G.field.mode==='net'&&G.player&&!G.player.finished){G.player.dq=true;netTick(0.3);NET.inRace=false;NET.ts=Date.now();netHi();}goSetup();});
 // ---------- piste d'essai : boutons Impulsion / Sprint / caméra / classement ----------
-for(const [id,k] of [['#eImp','eImp'],['#eSpr','eSpr']]){const b=$(id);
-  b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(k==='eSpr'&&mode==='count'&&G&&G.iv){ivVolter();buzz(20);return;}if(k==='eSpr'){cravache();return;}if(k==='eImp'){oeilleres();return;}input[k]=1;try{b.setPointerCapture(e.pointerId);}catch(_){}buzz(8);});
+for(const [id,k] of [['#eImp','eImp'],['#eSpr','eSpr'],['#eCrv','eCrv']]){const b=$(id);
+  b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(k==='eSpr'&&mode==='count'&&G&&G.iv){ivVolter();buzz(20);return;}if(k==='eSpr'){cravache();return;}if(k==='eImp'){oeilleres();return;}if(k==='eCrv'){cravache();return;}input[k]=1;try{b.setPointerCapture(e.pointerId);}catch(_){}buzz(8);});
   ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,()=>{input[k]=0;}));b.addEventListener('contextmenu',e=>e.preventDefault());}
 
 // regards latéraux : une touche = vue de côté à 90° (reste jusqu'à la touche suivante) · doigt maintenu = vue complète vers l'arrière de ce côté
