@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Trot Master"><meta property="og:type" content="website"><meta property="og:title" content="Trot Master — version de test"><meta property="og:description" content="Course • Stratégie • Passion. Pilote ton trotteur, de Montmirail au Prix d’Amérique. Clique et joue, sans téléchargement."><meta property="og:image" content="https://lvk1976.github.io/Trot-master/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:url" content="https://lvk1976.github.io/Trot-master/"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://lvk1976.github.io/Trot-master/og.jpg"><meta name="description" content="Course • Stratégie • Passion. Le jeu de trot attelé et monté."><title>Trot Master</title><meta http-equiv="Cache-Control" content="no-cache"><script>window.TM_BUILD='20261209151748';(function(){function nv(cb){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(j){if(j&&j.v&&j.v!==window.TM_BUILD)cb(j.v);}).catch(function(){});}catch(e){}}function go(v){var u=new URL(location.href);if(u.searchParams.get('v')===v)return;u.searchParams.set('v',v);location.replace(u.toString());}nv(go);document.addEventListener('visibilitychange',function(){if(document.hidden)return;nv(function(v){if(document.getElementById('tmUpd'))return;var b=document.createElement('button');b.id='tmUpd';b.textContent='🔄 Nouvelle version du jeu : touche pour mettre à jour';b.style.cssText='position:fixed;left:50%;top:calc(8px + env(safe-area-inset-top));transform:translateX(-50%);z-index:9999;background:#f2be3c;color:#1a1205;border:0;border-radius:20px;padding:9px 16px;font:800 13px system-ui;box-shadow:0 4px 14px rgba(0,0,0,.4)';b.onclick=function(){go(v);};document.body.appendChild(b);});});})();</script>
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Trot Master"><meta property="og:type" content="website"><meta property="og:title" content="Trot Master — version de test"><meta property="og:description" content="Course • Stratégie • Passion. Pilote ton trotteur, de Montmirail au Prix d’Amérique. Clique et joue, sans téléchargement."><meta property="og:image" content="https://lvk1976.github.io/Trot-master/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:url" content="https://lvk1976.github.io/Trot-master/"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://lvk1976.github.io/Trot-master/og.jpg"><meta name="description" content="Course • Stratégie • Passion. Le jeu de trot attelé et monté."><title>Trot Master</title><meta http-equiv="Cache-Control" content="no-cache"><script>window.TM_BUILD='20261209153231';(function(){function nv(cb){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(j){if(j&&j.v&&j.v!==window.TM_BUILD)cb(j.v);}).catch(function(){});}catch(e){}}function go(v){var u=new URL(location.href);if(u.searchParams.get('v')===v)return;u.searchParams.set('v',v);location.replace(u.toString());}nv(go);document.addEventListener('visibilitychange',function(){if(document.hidden)return;nv(function(v){if(document.getElementById('tmUpd'))return;var b=document.createElement('button');b.id='tmUpd';b.textContent='🔄 Nouvelle version du jeu : touche pour mettre à jour';b.style.cssText='position:fixed;left:50%;top:calc(8px + env(safe-area-inset-top));transform:translateX(-50%);z-index:9999;background:#f2be3c;color:#1a1205;border:0;border-radius:20px;padding:9px 16px;font:800 13px system-ui;box-shadow:0 4px 14px rgba(0,0,0,.4)';b.onclick=function(){go(v);};document.body.appendChild(b);});});})();</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" crossorigin="anonymous"></script>
 <script src="assets/human_data.js?v=1"></script>
 <script src="assets/jockey_data.js?v=1"></script>
@@ -3664,8 +3664,8 @@ function ivTick(h,dt,tau){const I=h.iv,top=TRACK_W-1.2,topC=top-3.8;
   if(I.ph==='go'&&tau>0.05&&I.d>h.base-0.15)I.d=h.base-0.15; // il arrive lancé au poteau au top, sans casser l'élastique
   if(I.d>h.base+0.3&&tau>0.05)ivFalse(h);}
 function ivFalse(h){h.fs=(h.fs||0)+1;G.ivTurnS=null;for(const o of G.horses)if(o.vz){o.vz.sT=null;o.vz.p0=null;}buzz([120,60,120]);
-  if(h.fs>=2){h.iv=null;G.iv=false;disq(h,'Disqualifié : deux faux départs');voxPlay(['faux'],true);return;}
-  toast('FAUX DÉPART ! On recommence','red',2600);voxPlay(['faux'],true);
+  if(h.fs>=2){h.iv=null;G.iv=false;disq(h,'Disqualifié : deux faux départs');return;}
+  toast('FAUX DÉPART ! On recommence','red',2600);G.ann=null;
   h.iv=null;G.count=IV_CTRL+3;for(const o of G.horses){o.vz=null;}G.ivMsg=null;}
 function ivTape(on){if(on&&!G.tape){const a=posD(G.player.base,0),b=posD(G.player.base,TRACK_W),len=Math.hypot(b.x-a.x,b.z-a.z);
     const tx=canvasTex(256,8,(x,w,h)=>{for(let i=0;i<16;i++){x.fillStyle=i%2?'#ffffff':'#e0201a';x.fillRect(i*16,0,16,h);}},[6,1]);
@@ -6061,26 +6061,31 @@ function commentTick(dt){
   const cord=rk.find(h=>(h.lane||0)<0.5&&rk.indexOf(h)>0&&rk.indexOf(h)<4);if(cord)lines.push(`${nm(cord)} est économisé le long de la corde.`);
   const fresh=lines.filter(l=>!(C.said||[]).includes(l));if(!fresh.length){C.next=G.t+4;return;}const ln=pick(fresh);C.nm=nmS;for(const h of G.horses)if(ln.includes(h.name))C.nm[h.num]=1;C.said=[ln,...(C.said||[])].slice(0,3);comSay(ln,0);rk.forEach((h,i)=>pos[h.num]=i);C.last=G.t;}
 const PRIXA=['des Coquelicots','des Éleveurs','du Conseil Départemental','des Haras','de l’Amitié','des Pommiers','du Printemps','des Courtiers','de la Société des Courses','des Bleuets','du Bocage','des Moissons'];
-/* ===== Annonces : vraie voix enregistrée (assets/voix), uniquement les faits marquants : départ, galop, disqualifié, dernière ligne droite, faux départ, victoire ===== */
+/* ===== Annonces : vraie voix enregistrée (assets/voix) : sous les ordres du starter, 3-2-1, départ, « le N… au galop / disqualifié », dernière ligne droite, victoire du joueur ===== */
 const VOX_N=['un','deux','trois','quatre','cinq','six','sept','huit','neuf','dix','onze','douze','treize','quatorze','quinze','seize'];
 const VOX={buf:{},q:[],busy:0,load:0};
-function voxLoad(){if(VOX.load||!AC)return;VOX.load=1;const names=[...VOX_N.map((x,i)=>'n'+(i+1)),'galop','dq','partis','ligne','victoire','faux','arrivee'];
+function voxLoad(){if(VOX.load||!AC)return;VOX.load=1;const names=[...Array.from({length:18},(_,i)=>'n'+(i+1)),'galop','dq','partis','ligne','victoire','ordres','c3','c2','c1'];
   for(const k of names)fetch('assets/voix/'+k+'.mp3').then(r=>r.ok?r.arrayBuffer():null).then(ab=>ab&&new Promise((ok,ko)=>AC.decodeAudioData(ab,ok,ko))).then(b=>{if(b)VOX.buf[k]=b;}).catch(()=>{});}
 function voxPlay(keys,urgent){if(muted||!AC)return;voxLoad();keys=keys.filter(k=>VOX.buf[k]);if(!keys.length)return;if(urgent)VOX.q.length=0;else if(VOX.q.length>=2)return;VOX.q.push(keys);voxNext();}
 function voxNext(){if(VOX.busy>AC.currentTime+0.05||!VOX.q.length)return;const keys=VOX.q.shift();let t=Math.max(AC.currentTime+0.02,VOX.busy);
   if(!AC.voxG){AC.voxG=AC.createGain();AC.voxG.gain.value=1.15;AC.voxG.connect(master);}
   for(const k of keys){const b=VOX.buf[k],s=AC.createBufferSource();s.buffer=b;s.connect(AC.voxG);s.start(t);t+=b.duration-0.03;}VOX.busy=t+0.25;setTimeout(voxNext,(t-AC.currentTime)*1000+300);}
-const voxNum=h=>h&&h.num>=1&&h.num<=16?'n'+h.num:null;
+const voxNum=h=>h&&h.num>=1&&h.num<=18?'n'+h.num:null;
 function annonce(text,urgent){} // l'ancien commentateur (voix du téléphone) est coupé
 function annWarm(){}
 setInterval(()=>{if(!G||G.training||G.labo||mode==='intro'||mode==='setup'||G.paused)return;const A=G.ann||(G.ann={k:0,gal:{},dist:{}});
+  if(mode==='count'){const S=G.vjS;
+    if(G.vj&&S){if(S.ph==='pick'&&S.t>0.6&&!A.ordres){A.ordres=1;voxPlay(['ordres'],true);}
+      if(S.ph==='cd')for(let k=3;k>=1;k--)if(S.t>=3-k&&S.t<3-k+0.9&&!A['c'+k]){A['c'+k]=1;voxPlay(['c'+k],true);break;}return;}
+    if(!G.vj){if(!A.ordres&&G.count<=(G.iv?14:8)&&G.count>4.5){A.ordres=1;voxPlay(['ordres'],true);}
+      for(let k=3;k>=1;k--)if(G.count<=k+0.05&&G.count>k-0.9&&!A['c'+k]){A['c'+k]=1;voxPlay(['c'+k],true);break;}}return;}
   if(mode!=='run')return;
   if(!A.go){A.go=1;voxPlay(['partis'],true);return;}
   const alive=G.horses.filter(h=>!h.dq),lead=alive.reduce((a,b)=>!a||b.d>a.d?b:a,null);if(!lead)return;
   for(const h of G.horses){if(h.galop&&!A.gal[h.num]&&!h.dq){A.gal[h.num]=1;voxPlay([voxNum(h),'galop']);return;}if(h.dq&&A.gal[h.num]!==2){A.gal[h.num]=2;voxPlay([voxNum(h),'dq']);return;}if(!h.galop&&A.gal[h.num]===1&&!h.dq)A.gal[h.num]=3;}
   if(!A.last&&G.D-lead.d<420&&G.D-lead.d>300){A.last=1;voxPlay(['ligne'],true);return;}
-  const w=G.horses.find(h=>h.finished&&!h.dq&&h.finishTime!=null&&G.horses.every(o=>!o.finished||o.finishTime>=h.finishTime));if(w&&!A.win){A.win=1;voxPlay(['victoire',voxNum(w)],true);}
-},200);
+  const w=G.horses.find(h=>h.finished&&!h.dq&&h.finishTime!=null&&G.horses.every(o=>!o.finished||o.finishTime>=h.finishTime));if(w&&!A.win){A.win=1;if(w.player)voxPlay(['victoire'],true);}
+},100);
 function say(text,urgent){
   return; // voix désactivée
   if(muted||!window.speechSynthesis)return;
