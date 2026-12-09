@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Trot Master"><meta property="og:type" content="website"><meta property="og:title" content="Trot Master — version de test"><meta property="og:description" content="Course • Stratégie • Passion. Pilote ton trotteur, de Montmirail au Prix d’Amérique. Clique et joue, sans téléchargement."><meta property="og:image" content="https://lvk1976.github.io/Trot-master/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:url" content="https://lvk1976.github.io/Trot-master/"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://lvk1976.github.io/Trot-master/og.jpg"><meta name="description" content="Course • Stratégie • Passion. Le jeu de trot attelé et monté."><title>Trot Master</title><meta http-equiv="Cache-Control" content="no-cache"><script>window.TM_BUILD='20261209165353';(function(){function nv(cb){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(j){if(j&&j.v&&j.v!==window.TM_BUILD)cb(j.v);}).catch(function(){});}catch(e){}}function go(v){var u=new URL(location.href);if(u.searchParams.get('v')===v)return;u.searchParams.set('v',v);location.replace(u.toString());}nv(go);document.addEventListener('visibilitychange',function(){if(document.hidden)return;nv(function(v){if(document.getElementById('tmUpd'))return;var b=document.createElement('button');b.id='tmUpd';b.textContent='🔄 Nouvelle version du jeu : touche pour mettre à jour';b.style.cssText='position:fixed;left:50%;top:calc(8px + env(safe-area-inset-top));transform:translateX(-50%);z-index:9999;background:#f2be3c;color:#1a1205;border:0;border-radius:20px;padding:9px 16px;font:800 13px system-ui;box-shadow:0 4px 14px rgba(0,0,0,.4)';b.onclick=function(){go(v);};document.body.appendChild(b);});});})();</script>
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Trot Master"><meta property="og:type" content="website"><meta property="og:title" content="Trot Master — version de test"><meta property="og:description" content="Course • Stratégie • Passion. Pilote ton trotteur, de Montmirail au Prix d’Amérique. Clique et joue, sans téléchargement."><meta property="og:image" content="https://lvk1976.github.io/Trot-master/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:url" content="https://lvk1976.github.io/Trot-master/"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://lvk1976.github.io/Trot-master/og.jpg"><meta name="description" content="Course • Stratégie • Passion. Le jeu de trot attelé et monté."><title>Trot Master</title><meta http-equiv="Cache-Control" content="no-cache"><script>window.TM_BUILD='20261209172152';(function(){function nv(cb){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(j){if(j&&j.v&&j.v!==window.TM_BUILD)cb(j.v);}).catch(function(){});}catch(e){}}function go(v){var u=new URL(location.href);if(u.searchParams.get('v')===v)return;u.searchParams.set('v',v);location.replace(u.toString());}nv(go);document.addEventListener('visibilitychange',function(){if(document.hidden)return;nv(function(v){if(document.getElementById('tmUpd'))return;var b=document.createElement('button');b.id='tmUpd';b.textContent='🔄 Nouvelle version du jeu : touche pour mettre à jour';b.style.cssText='position:fixed;left:50%;top:calc(8px + env(safe-area-inset-top));transform:translateX(-50%);z-index:9999;background:#f2be3c;color:#1a1205;border:0;border-radius:20px;padding:9px 16px;font:800 13px system-ui;box-shadow:0 4px 14px rgba(0,0,0,.4)';b.onclick=function(){go(v);};document.body.appendChild(b);});});})();</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" crossorigin="anonymous"></script>
 <script src="assets/human_data.js?v=1"></script>
 <script src="assets/jockey_data.js?v=1"></script>
@@ -1995,66 +1995,63 @@ function personGeo(hh){ // silhouette lisse (jambes, buste, épaules), centrée,
 // ---------- foule : vrais gens dessinés (vêtements, chapeaux, écharpes), en panneaux tournés vers la caméra, animés ----------
 const CROWD={u:{uT:{value:0},uEx:{value:0.1},uLight:{value:1},uCam:{value:new THREE.Vector3()},uMap:{value:null}},tex:null,geo:null};
 function crowdRng(s){return ()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
-function crowdAtlas(){ // 64 personnes × 2 poses (bras le long du corps / bras levés), cellules 64×128
+function crowdAtlas(){ /* public d'été décontracté (d'après la maquette Figma « Spectateurs ») : 64 personnes × 2 poses (calme / joie modérée), vues de face ET de dos ; cellules 64×128 */
   if(CROWD.tex)return CROWD.tex;
-  const W=1024,H=1024,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
-  const SK=['#f3d2b5','#ecc19c','#d9a77e','#c18a5e','#9a6542','#6e452c','#4f3120'],HAIR=['#1d1612','#3b2a1e','#5a3e27','#8a6239','#b88a52','#d8c08a','#8c8c8c','#d9d9d9','#6b2e1b'];
-  const CL=['#1f2a44','#2b2f36','#3d4148','#575c63','#8b8f94','#c9c2b3','#d8cbb0','#b58b5a','#7a5232','#5c1f24','#7d2a2f','#2f4a33','#4a5a3a','#355c8a','#4f7db3','#e6e2da','#a33a2c','#c9a227','#6c4f7a','#222'];
-  const DEN=['#2c3e5c','#3c5679','#4d6a8f','#1f2b3d'],SHOE=['#151515','#3a2416','#5b3a22','#e8e8e8'];
+  const W=1024,H=2048,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
+  const SK=['#f3d2b5','#ecc19c','#e2b48f','#d9a77e','#c18a5e','#9a6542','#6e452c','#4f3120'],HAIR=['#1d1612','#3b2a1e','#5a3e27','#8a6239','#b88a52','#d8c08a','#8c8c8c','#d9d9d9','#6b2e1b'];
+  const TEE=['#ffffff','#f4f1e8','#e53935','#1e88e5','#fdd835','#43a047','#fb8c00','#f06292','#00acc1','#3949ab','#8e24aa','#9ccc65','#ffb74d','#90caf9','#ef9a9a','#263238','#5d4037','#c5e1a5'];
+  const SHORT=['#2c3e5c','#3c5679','#c8b48a','#d9c9a3','#556b2f','#e8e2d0','#37474f','#8d6e63','#1f2b3d'],SHOE=['#f2f2f2','#e8e8e8','#151515','#3a2416','#c9a46b','#1e88e5'];
+  const CAP=['#1f2a44','#c62828','#ffffff','#2e7d32','#f2c14e','#263238','#1e88e5'],BOB=['#e8dcc0','#ffffff','#c8b48a','#7a8b5a','#1f2a44'];
   const rr=(px,py,w,h,r,c)=>{x.fillStyle=c;x.beginPath();x.moveTo(px+r,py);x.lineTo(px+w-r,py);x.quadraticCurveTo(px+w,py,px+w,py+r);x.lineTo(px+w,py+h-r);x.quadraticCurveTo(px+w,py+h,px+w-r,py+h);x.lineTo(px+r,py+h);x.quadraticCurveTo(px,py+h,px,py+h-r);x.lineTo(px,py+r);x.quadraticCurveTo(px,py,px+r,py);x.fill();};
   const el=(cx,cy,rx,ry,c)=>{x.fillStyle=c;x.beginPath();x.ellipse(cx,cy,rx,ry,0,0,7);x.fill();};
   const limb=(x1,y1,x2,y2,w,c)=>{x.strokeStyle=c;x.lineWidth=w;x.lineCap='round';x.beginPath();x.moveTo(x1,y1);x.lineTo(x2,y2);x.stroke();};
-  const shade=(px,py,w,h)=>{const g=x.createLinearGradient(px,0,px+w,0);g.addColorStop(0,'rgba(255,255,255,.16)');g.addColorStop(.45,'rgba(255,255,255,0)');g.addColorStop(1,'rgba(0,0,0,.28)');x.fillStyle=g;x.fillRect(px,py,w,h);};
+  const arm=(x1,y1,ex,ey,x2,y2,w,c,hand,sleeve)=>{limb(x1,y1,ex,ey,w,sleeve?c:hand);limb(ex,ey,x2,y2,w*0.9,hand);if(sleeve){limb(x1,y1,x1+(ex-x1)*0.45,y1+(ey-y1)*0.45,w+0.5,c);}el(x2,y2,3*w/6.5,3.2*w/6.5,hand);};
+  const shade=(px,py,w,h)=>{const g=x.createLinearGradient(px,0,px+w,0);g.addColorStop(0,'rgba(255,255,255,.14)');g.addColorStop(.45,'rgba(255,255,255,0)');g.addColorStop(1,'rgba(0,0,0,.26)');x.fillStyle=g;x.fillRect(px,py,w,h);};
   for(let v=0;v<64;v++){const R=crowdRng(v*7919+13),pk=a=>a[Math.floor(R()*a.length)];
-    const fem=R()<0.45,kid=R()<0.08,skin=pk(SK),hair=pk(HAIR),top=pk(CL),top2=pk(CL),leg=R()<0.45?pk(DEN):pk(CL),shoe=pk(SHOE);
-    const hat=R()<0.42?Math.floor(R()*5):-1,hatC=pk(['#2b2b2b','#4a3b2a','#7a6a52','#1f2a44','#7d2a2f','#c9c2b3','#e6e2da','#2f4a33']),scarf=R()<0.4?pk(['#c62828','#1f4f7a','#f2c14e','#2e7d32','#e6e2da','#6c4f7a','#111']):null;
-    const coat=R()<0.55,skirt=fem&&R()<0.4,flag=R()<0.28?pk([['#0055a4','#fff','#ef4135'],['#c62828','#c62828','#fff'],['#1f4f7a','#f2c14e','#1f4f7a'],['#2e7d32','#fff','#2e7d32']]):null,wave1=R()<0.5;
-    for(let fr=0;fr<2;fr++){const ox=(v%16)*64,oy=(Math.floor(v/16)+fr*4)*128;x.save();x.beginPath();x.rect(ox+1,oy+1,62,126);x.clip();
-      const s=kid?0.78:1,cx=ox+32,base=oy+125,hT=base-120*s,sw=(fem?11:13)*s,hy=hT+14*s,shY=hT+30*s,hipY=hT+(coat?78:66)*s,knee=hT+92*s;
-      // jambes + chaussures
-      if(skirt){rr(cx-sw+1,hipY-14*s,2*sw-2,22*s,4,top2);limb(cx-5*s,hipY+6*s,cx-5*s,base-5,6*s,skin);limb(cx+5*s,hipY+6*s,cx+5*s,base-5,6*s,skin);}
+    const fem=R()<0.47,kid=R()<0.1,skin=pk(SK),hair=pk(HAIR),mari=R()<0.16,top=mari?'#f7f5ef':pk(TEE),stripe=pk(['#1f2a44','#1f2a44','#c62828']),polo=!mari&&R()<0.25;
+    const shorts=R()<0.62,dress=fem&&!shorts&&R()<0.35,leg=pk(SHORT),shoe=pk(SHOE),long=fem&&R()<0.6;
+    const hat=R()<0.5?(R()<0.55?'cap':R()<0.7?'bob':'straw'):null,hatC=hat==='cap'?pk(CAP):hat==='bob'?pk(BOB):'#d8c27a',glasses=R()<0.38;
+    const joy=R(); /* joie modérée : applaudit, lève une main à hauteur d'épaule, ou filme avec son téléphone */
+    for(let back=0;back<2;back++)for(let fr=0;fr<2;fr++){const ox=(v%16)*64,oy=(Math.floor(v/16)+fr*4+back*8)*128;x.save();x.beginPath();x.rect(ox+1,oy+1,62,126);x.clip();
+      const s=kid?0.74:1,cx=ox+32,base=oy+125,hT=base-120*s,sw=(fem?10.5:12.5)*s,hy=hT+14*s,shY=hT+30*s,hipY=hT+66*s,knee=hT+92*s,aw=6*s;
+      // jambes
+      if(dress){x.fillStyle=top;x.beginPath();x.moveTo(cx-sw+1,hipY-12*s);x.lineTo(cx+sw-1,hipY-12*s);x.lineTo(cx+sw+3*s,knee-2*s);x.lineTo(cx-sw-3*s,knee-2*s);x.fill();limb(cx-4.5*s,knee-2*s,cx-5*s,base-5,5.5*s,skin);limb(cx+4.5*s,knee-2*s,cx+5*s,base-5,5.5*s,skin);}
+      else if(shorts){limb(cx-5*s,hipY-6,cx-5.5*s,knee,9.5*s,leg);limb(cx+5*s,hipY-6,cx+5.5*s,knee,9.5*s,leg);limb(cx-5.5*s,knee,cx-5.5*s,base-5,6*s,skin);limb(cx+5.5*s,knee,cx+5.5*s,base-5,6*s,skin);}
       else{limb(cx-5*s,hipY-6,cx-5.5*s,base-5,9*s,leg);limb(cx+5*s,hipY-6,cx+5.5*s,base-5,9*s,leg);}
       el(cx-6*s,base-3,6*s,3.2*s,shoe);el(cx+6*s,base-3,6*s,3.2*s,shoe);
-      // bras (derrière le buste si levés)
-      const armC=coat?top:top,hand=skin,aw=6.5*s;
-      const arms=fr===0?[[cx-sw,shY+3,cx-sw-3*s,shY+34*s],[cx+sw,shY+3,cx+sw+3*s,shY+34*s]]:
-        (wave1?[[cx-sw,shY+3,cx-sw-14*s,hT-4],[cx+sw,shY+3,cx+sw+3*s,shY+34*s]]:[[cx-sw,shY+3,cx-sw-13*s,hT-2],[cx+sw,shY+3,cx+sw+13*s,hT-2]]);
-      if(fr===1)for(const a of arms){limb(...a,aw,armC);el(a[2],a[3],3.2*s,3.4*s,hand);}
-      // buste / manteau
+      // bras : pose 0 = calme (bras le long du corps / mains sur les hanches) ; pose 1 = joie modérée
+      const L0=[cx-sw,shY+3],R0=[cx+sw,shY+3];let A;
+      if(fr===0)A=joy<0.5?[[...L0,cx-sw-3*s,shY+18*s,cx-sw-2*s,shY+34*s],[...R0,cx+sw+3*s,shY+18*s,cx+sw+2*s,shY+34*s]]:[[...L0,cx-sw-8*s,shY+14*s,cx-sw+1*s,hipY-4*s],[...R0,cx+sw+3*s,shY+18*s,cx+sw+2*s,shY+34*s]];
+      else if(joy<0.45)A=[[...L0,cx-sw-5*s,shY+16*s,cx-1.5*s,shY+12*s],[...R0,cx+sw+5*s,shY+16*s,cx+1.5*s,shY+10*s]]; // applaudit
+      else if(joy<0.8)A=[[...L0,cx-sw-3*s,shY+18*s,cx-sw-2*s,shY+34*s],[...R0,cx+sw+8*s,shY+6*s,cx+sw+9*s,hT+6*s]]; // main levée, sans excès
+      else A=[[...L0,cx-sw-3*s,shY+18*s,cx-sw-2*s,shY+34*s],[...R0,cx+sw+6*s,shY+10*s,cx+3*s,hy+2*s]]; // filme avec son téléphone
+      const sleeve=!dress||true;
+      if(back){ // de dos : les bras passent devant le buste, donc on dessine le buste après
+        for(const q of A)arm(...q,aw,top,skin,true);}
+      // buste
       rr(cx-sw,shY,2*sw,hipY-shY,6*s,top);
-      if(coat){x.fillStyle='rgba(0,0,0,.25)';x.fillRect(cx-0.6,shY+6,1.2,hipY-shY-6);x.fillStyle=top2;x.beginPath();x.moveTo(cx-5*s,shY);x.lineTo(cx+5*s,shY);x.lineTo(cx,shY+14*s);x.fill();
-        x.fillStyle='rgba(255,255,255,.12)';x.beginPath();x.moveTo(cx-sw+2,shY+2);x.lineTo(cx-4*s,shY+2);x.lineTo(cx-1,shY+18*s);x.fill();}
-      else{x.fillStyle='rgba(0,0,0,.18)';x.fillRect(cx-sw,hipY-6*s,2*sw,3*s);}
+      if(mari){x.fillStyle=stripe;for(let yy=shY+4*s;yy<hipY-2;yy+=5*s)x.fillRect(cx-sw,yy,2*sw,2*s);}
+      if(polo&&!back){x.fillStyle='rgba(0,0,0,.18)';x.fillRect(cx-1,shY+1,2,9*s);x.fillStyle=top;rr(cx-6*s,shY-1,12*s,4*s,2,top);}
+      if(!back&&R()<0.3&&!mari){x.fillStyle='rgba(255,255,255,.55)';rr(cx-5*s,shY+9*s,10*s,7*s,2,'rgba(255,255,255,.45)');} // petit motif de t-shirt
       shade(cx-sw,shY,2*sw,hipY-shY);
-      if(fr===0)for(const a of arms){limb(...a,aw,armC);el(a[2],a[3],3.2*s,3.4*s,hand);x.fillStyle='rgba(0,0,0,.2)';x.fillRect(a[0]+(a[0]<cx?-3:1)*s,a[1]+4,2*s,26*s);}
-      if(flag&&fr===1){const a=arms[0],fx=a[2],fy=a[3];limb(fx,fy+4,fx,fy-22*s,1.6,'#ddd');for(let i=0;i<3;i++){x.fillStyle=flag[i];x.fillRect(fx+1+i*5*s,fy-22*s,5*s,11*s);}}
-      // cou, écharpe, tête
+      if(!back)for(const q of A)arm(...q,aw,top,skin,true);
+      if(!back&&fr===1&&joy>=0.8){const q=A[1];rr(q[4]-3.5*s,q[5]-8*s,7*s,11*s,1.5,'#111');x.fillStyle='#4a6a8a';x.fillRect(q[4]-2.5*s,q[5]-7*s,5*s,9*s);}
+      if(back&&fr===1&&joy>=0.8){const q=A[1];rr(q[4]-3.5*s,q[5]-8*s,7*s,11*s,1.5,'#222');}
+      // cou, tête
       rr(cx-3.5*s,hT+18*s,7*s,shY-hT-16*s,2,skin);
-      if(scarf){rr(cx-sw+3,shY-3*s,2*sw-6,7*s,3,scarf);rr(cx+2*s,shY+2*s,5*s,16*s,2,scarf);}
-      if(fem&&hat<0){el(cx,hy+3*s,10.5*s,13*s,hair);}
-      el(cx,hy,8.2*s,10*s,skin);
-      x.fillStyle='rgba(0,0,0,.18)';x.beginPath();x.ellipse(cx+3*s,hy+1,5*s,9.5*s,0,-1.4,1.4);x.fill();
-      x.fillStyle='rgba(40,25,15,.55)';x.fillRect(cx-4*s,hy-1,2*s,1.4*s);x.fillRect(cx+2*s,hy-1,2*s,1.4*s);
-      if(hat<0){x.fillStyle=hair;x.beginPath();x.ellipse(cx,hy-4*s,8.8*s,7*s,0,Math.PI,0);x.fill();x.fillRect(cx-8.8*s,hy-4*s,2.5*s,6*s);x.fillRect(cx+6.3*s,hy-4*s,2.5*s,6*s);}
-      else if(hat===0){el(cx,hy-6*s,9*s,6*s,hatC);rr(cx-2*s,hy-5*s,13*s,3*s,1.5,hatC);}                   // casquette
-      else if(hat===1){el(cx,hy-6*s,9.5*s,5*s,hatC);rr(cx-10*s,hy-5*s,20*s,3*s,1.5,hatC);}               // casquette plate
-      else if(hat===2){rr(cx-14*s,hy-6*s,28*s,3.2*s,1.5,hatC);rr(cx-8*s,hy-15*s,16*s,10*s,3,hatC);x.fillStyle='rgba(0,0,0,.35)';x.fillRect(cx-8*s,hy-8*s,16*s,2*s);} // chapeau
-      else if(hat===3){el(cx+1*s,hy-7*s,10*s,5.5*s,hatC);}                                                // béret
-      else{el(cx,hy-6*s,9.5*s,7.5*s,hatC);rr(cx-9.5*s,hy-5*s,19*s,3.5*s,1.5,'rgba(255,255,255,.25)');}  // bonnet
+      if(long){el(cx,hy+6*s,10.5*s,14*s,hair);}
+      el(cx,hy,8.2*s,10*s,back?hair:skin);
+      if(!back){x.fillStyle='rgba(0,0,0,.14)';x.beginPath();x.ellipse(cx+3*s,hy+1,5*s,9.5*s,0,-1.4,1.4);x.fill();
+        if(glasses){x.fillStyle='#111';rr(cx-6.5*s,hy-2.5*s,5.5*s,3.4*s,1.2,'#111');rr(cx+1*s,hy-2.5*s,5.5*s,3.4*s,1.2,'#111');x.fillRect(cx-1*s,hy-2*s,2*s,1);}
+        else{x.fillStyle='rgba(40,25,15,.6)';x.fillRect(cx-4*s,hy-1,2*s,1.4*s);x.fillRect(cx+2*s,hy-1,2*s,1.4*s);}
+        x.strokeStyle='rgba(120,50,40,.55)';x.lineWidth=1.1;x.beginPath();x.arc(cx,hy+3.2*s,2.6*s,0.15*Math.PI,0.85*Math.PI);x.stroke(); // léger sourire
+        if(!hat){x.fillStyle=hair;x.beginPath();x.ellipse(cx,hy-4*s,8.8*s,7*s,0,Math.PI,0);x.fill();x.fillRect(cx-8.8*s,hy-4*s,2.5*s,6*s);x.fillRect(cx+6.3*s,hy-4*s,2.5*s,6*s);}}
+      else{x.fillStyle='rgba(0,0,0,.12)';x.beginPath();x.ellipse(cx+3*s,hy+1,5*s,9.5*s,0,-1.4,1.4);x.fill();if(!long)rr(cx-6*s,hy+5*s,12*s,4*s,2,skin);} // nuque
+      if(hat==='cap'){el(cx,hy-6*s,9*s,6*s,hatC);if(!back)rr(cx-2*s,hy-5*s,13*s,3*s,1.5,hatC);else rr(cx-3*s,hy-2*s,6*s,2.5*s,1,'rgba(0,0,0,.25)');}
+      else if(hat==='bob'){el(cx,hy-6.5*s,8.5*s,6*s,hatC);x.fillStyle=hatC;x.beginPath();x.moveTo(cx-12*s,hy-2*s);x.lineTo(cx+12*s,hy-2*s);x.lineTo(cx+9*s,hy-6*s);x.lineTo(cx-9*s,hy-6*s);x.fill();}
+      else if(hat==='straw'){rr(cx-14*s,hy-5*s,28*s,3.2*s,1.5,hatC);rr(cx-8*s,hy-13*s,16*s,9*s,3,hatC);x.fillStyle='#7a5a2a';x.fillRect(cx-8*s,hy-7*s,16*s,2*s);}
       x.restore();}}
   const t=new THREE.CanvasTexture(cv);t.userData={keep:1};t.anisotropy=4;CROWD.tex=t;CROWD.u.uMap.value=t;return t;}
-function seatedMesh(list){ // list : [x,y,z,ry,seatH,échelle] -> petits personnages 3D assis
-  const n=list.length,G=new THREE.Group();if(!n)return G;const bx=new THREE.BoxGeometry(1,1,1),sp=new THREE.SphereGeometry(1,8,6);
-  const parts=[['torso',bx],['head',sp],['hair',sp],['thigh',bx],['shin',bx],['arm',bx]],IM={};
-  for(const [k,geo] of parts){IM[k]=new THREE.InstancedMesh(geo,SM({color:0xffffff,roughness:.75}),k==='thigh'||k==='shin'||k==='arm'?n*2:n);IM[k].castShadow=k==='torso';G.add(IM[k]);}
-  const M=new THREE.Matrix4(),P=new THREE.Matrix4(),L=new THREE.Matrix4(),C=new THREE.Color(),cnt={};for(const k in IM)cnt[k]=0;
-  const SK=['#f1c7a3','#e0ac85','#c68863','#8d5a3b','#f5d6bd'],SH=['#e53935','#1e88e5','#fdd835','#43a047','#fb8c00','#ffffff','#8e24aa','#00acc1','#f06292','#3949ab'],PA=['#2b4a7a','#3a5f96','#d9c9a3','#333333','#6d4c41'],HA=['#3b2a1e','#1c1c1c','#c9a15b','#7a4a2a','#d8d0c0'];
-  const put=(k,lx,ly,lz,sx,sy,sz,col)=>{L.makeTranslation(lx,ly,lz);M.copy(P).multiply(L);L.makeScale(sx,sy,sz);M.multiply(L);IM[k].setMatrixAt(cnt[k],M);C.set(col);IM[k].setColorAt(cnt[k],C);cnt[k]++;};
-  for(const [x,y,z,ry,sh,sc] of list){const S=sc||1.25;P.makeRotationY(ry);P.setPosition(x,y,z);L.makeScale(S,S,S);P.multiply(L);
-    const shirt=SH[Math.floor(Math.random()*SH.length)],pant=PA[Math.floor(Math.random()*PA.length)],skin=SK[Math.floor(Math.random()*SK.length)];const h=sh||0;
-    put('torso',0,h+0.36,0,0.42,0.56,0.26,shirt);put('head',0,h+0.8,0,0.13,0.15,0.13,skin);put('hair',0,h+0.86,-0.02,0.135,0.11,0.135,HA[Math.floor(Math.random()*HA.length)]);
-    for(const sx of [-0.11,0.11]){put('thigh',sx,h+0.07,0.22,0.17,0.15,0.48,pant);if(h>0.1)put('shin',sx,h/2,0.44,0.15,h,0.15,pant);else put('shin',sx,0.06,0.5,0.15,0.13,0.15,pant);put('arm',sx*2.4,h+0.38,0.1,0.11,0.42,0.12,shirt);}}
-  for(const k in IM){IM[k].count=cnt[k];IM[k].instanceMatrix.needsUpdate=true;if(IM[k].instanceColor)IM[k].instanceColor.needsUpdate=true;}return G;}
 function crowdMesh(list){ // list : [x, y, z, hauteur, ferveur 0..1]
   crowdAtlas();
   if(!CROWD.geo){const g=new THREE.PlaneGeometry(1,1);g.translate(0,0.5,0);CROWD.geo=g;}
@@ -2063,18 +2060,19 @@ function crowdMesh(list){ // list : [x, y, z, hauteur, ferveur 0..1]
     vertexShader:`#include <common>
 #include <fog_pars_vertex>
 #include <logdepthbuf_pars_vertex>
-attribute vec4 aV;uniform float uT;uniform float uEx;uniform vec3 uCam;varying vec2 vUv;varying float vSh;
+attribute vec4 aV;attribute vec2 aF;uniform float uT;uniform float uEx;uniform vec3 uCam;varying vec2 vUv;varying float vSh;
 void main(){
  vec4 c4=modelMatrix*instanceMatrix*vec4(0.,0.,0.,1.);vec3 c=c4.xyz;
  float sx=length(instanceMatrix[0].xyz),sy=length(instanceMatrix[1].xyz);
  vec3 d=uCam-c;d.y=0.;d=normalize(d+vec3(0.0001,0.,0.0001));vec3 r=vec3(d.z,0.,-d.x);
  float ex=clamp(uEx*aV.z,0.,1.),ph=aV.y*6.2832;
- float hop=ex*max(0.,sin(uT*7.+ph))*0.10*sy;
- float sway=sin(uT*(1.2+ex*2.5)+ph)*(0.02+ex*0.05)*position.y*sy;
+ vec3 fw=normalize((modelMatrix*vec4(aF.x,0.,aF.y,0.)).xyz+vec3(0.00001));float bk=step(dot(fw.xz,d.xz),0.4)*step(0.01,length(aF)); /* la caméra est derrière eux : on les voit de dos, regardant la piste */
+ float hop=ex*max(0.,sin(uT*5.+ph))*0.035*sy;
+ float sway=sin(uT*(1.0+ex*1.2)+ph)*(0.015+ex*0.025)*position.y*sy;
  vec3 wp=c+r*(position.x*sx+sway)+vec3(0.,position.y*sy+hop,0.);
- float fr=step(0.3,ex)*step(0.0,sin(uT*(3.+aV.y*2.)+ph*3.));
- float col=mod(aV.x,16.),row=floor(aV.x/16.)+fr*4.;
- vUv=vec2((col+0.02+uv.x*0.96)/16.,1.-(row+1.-uv.y)/8.);
+ float fr=step(0.35,ex)*step(0.3-ex*0.5,sin(uT*(1.3+aV.y*0.8)+ph*3.));
+ float col=mod(aV.x,16.),row=floor(aV.x/16.)+fr*4.+bk*8.;
+ vUv=vec2((col+0.02+uv.x*0.96)/16.,1.-(row+1.-uv.y)/16.);
  vSh=0.78+0.22*position.y;
  vec4 mvPosition=viewMatrix*vec4(wp,1.);gl_Position=projectionMatrix*mvPosition;
  #include <logdepthbuf_vertex>
@@ -2093,16 +2091,22 @@ void main(){
   for(const k of ['uT','uEx','uLight','uCam','uMap'])mat.uniforms[k]=CROWD.u[k]; // partagés : une seule mise à jour par image
   const m=new THREE.InstancedMesh(g,mat,n),M=new THREE.Matrix4();
   list.forEach(([px,py,pz,h,fv],i)=>{M.makeScale(h*0.5,h,1);M.setPosition(px,py,pz);m.setMatrixAt(i,M);aV[i*4]=Math.floor(Math.random()*64);aV[i*4+1]=Math.random();aV[i*4+2]=fv==null?1:fv;aV[i*4+3]=0;});
-  g.setAttribute('aV',new THREE.InstancedBufferAttribute(aV,4));m.frustumCulled=false;m.instanceMatrix.needsUpdate=true;
-  const st=Math.max(1,Math.floor(n/120));(CROWD.ms=CROWD.ms||[]).push({m,loc:list.filter((_,i)=>i%st===0).map(q=>new THREE.Vector3(q[0],q[1],q[2])),pts:null});return m;}
+  g.setAttribute('aV',new THREE.InstancedBufferAttribute(aV,4));g.setAttribute('aF',new THREE.InstancedBufferAttribute(new Float32Array(n*2),2));m.frustumCulled=false;m.instanceMatrix.needsUpdate=true;
+  const st=Math.max(1,Math.floor(n/120));(CROWD.ms=CROWD.ms||[]).push({m,loc:list.filter((_,i)=>i%st===0).map(q=>new THREE.Vector3(q[0],q[1],q[2])),all:list.map(q=>[q[0],q[2]]),pts:null,faced:0});return m;}
 function crowdNear(){const ms=CROWD.ms;if(!ms||!ms.length)return 1e9;let dm=1e9;const cp=camera.position;
   for(let i=ms.length-1;i>=0;i--){const E=ms[i];let r=E.m,gd=0;while(r.parent&&gd++<40)r=r.parent;if(r!==scene){if(!E.m.parent&&E.seen)ms.splice(i,1);continue;}E.seen=1;
     if(!E.pts){E.m.updateWorldMatrix(true,false);E.pts=E.loc.map(v=>v.clone().applyMatrix4(E.m.matrixWorld));}
     for(const v of E.pts){const d=v.distanceToSquared(cp);if(d<dm)dm=d;}}
   return Math.sqrt(dm);}
-function crowdTick(dt){const U=CROWD.u;U.uT.value+=dt;U.uCam.value.copy(camera.position);
+function crowdFace(){const ms=CROWD.ms;if(!ms||typeof trackPos!=='function'||typeof LAP==='undefined')return;
+  for(const E of ms){if(E.faced)continue;let r=E.m,gd=0;while(r.parent&&gd++<40)r=r.parent;if(r!==scene)continue;E.faced=1;
+    if(!CROWD.tk||CROWD.tkL!==LAP){CROWD.tk=[];for(let p=0;p<LAP;p+=4){const t=trackPos(p,TRACK_W*0.5);CROWD.tk.push(t.x,t.z);}CROWD.tkL=LAP;}
+    const T=CROWD.tk,M=E.m.matrixWorld,inv=new THREE.Matrix4();E.m.updateWorldMatrix(true,false);inv.copy(M).invert();const a=E.m.geometry.getAttribute('aF'),v=new THREE.Vector3(),w=new THREE.Vector3();
+    E.all.forEach(([lx,lz],i)=>{v.set(lx,0,lz).applyMatrix4(M);let bd=1e18,bx=0,bz=0;for(let k=0;k<T.length;k+=2){const dx=T[k]-v.x,dz=T[k+1]-v.z,d=dx*dx+dz*dz;if(d<bd){bd=d;bx=T[k];bz=T[k+1];}}
+      w.set(bx-v.x,0,bz-v.z);if(bd>250*250){a.setXY(i,0,0);return;}w.normalize().transformDirection(inv);a.setXY(i,w.x,w.z);});a.needsUpdate=true;}}
+function crowdTick(dt){try{crowdFace();}catch(e){}const U=CROWD.u;U.uT.value+=dt;U.uCam.value.copy(camera.position);
   let ex=0.12;if(G&&!G.training&&(mode==='run'||mode==='end'||mode==='replay')){let lead=0;for(const o of G.horses)if(!o.dq)lead=Math.max(lead,o.d);const rem=G.D-lead;
-    ex=mode==='replay'?1:rem<=0?Math.max(0.25,U.uEx.value-dt*0.08):rem<700?0.3+0.7*(1-rem/700):0.25;}
+    ex=mode==='replay'?0.75:rem<=0?Math.max(0.25,U.uEx.value-dt*0.08):rem<700?0.3+0.45*(1-rem/700):0.25;}
   U.uEx.value+=(ex-U.uEx.value)*Math.min(1,dt*2);}
 
 // ---------- sky, sun, clouds, distant hills ----------
@@ -6163,7 +6167,7 @@ function reinFlap(t,vol){nz(t,0.06,1500,1.4,vol,0.003);creak(t+0.02,vol*0.6);} /
 /* boucle de vrai trot enregistré (assets/sfx/trot_loop.wav) : une par cheval proche, décalée et légèrement désaccordée → effet peloton */
 function trotLoad(){if(AC.trotLd)return;AC.trotLd=1;fetch('assets/sfx/trot_loop.wav').then(r=>r.ok?r.arrayBuffer():null).then(ab=>ab&&new Promise((ok,ko)=>AC.decodeAudioData(ab,ok,ko))).then(b=>{if(b)AC.trotBuf=b;}).catch(()=>{});}
 function trotOn(S,now,rate,gain,pan){if(!S.src){const src=AC.createBufferSource();src.buffer=AC.trotBuf;src.loop=true;const g=AC.createGain();g.gain.value=0;let out=g;
-    if(AC.createStereoPanner){S.pn=AC.createStereoPanner();g.connect(S.pn);S.pn.connect(AC.hoofBus);}else g.connect(AC.hoofBus);src.connect(g);src.start(now,Math.random()*AC.trotBuf.duration);S.src=src;S.lg=g;S.rv=S.rv||0.95+Math.random()*0.1;}
+    if(AC.createStereoPanner){S.pn=AC.createStereoPanner();g.connect(S.pn);S.pn.connect(AC.hoofBus);}else g.connect(AC.hoofBus);src.connect(g);src.start(now,Math.random()*AC.trotBuf.duration);S.src=src;S.lg=g;(AC.trotAll=AC.trotAll||new Set()).add(S);S.rv=S.rv||0.95+Math.random()*0.1;}
   S.src.playbackRate.setTargetAtTime(rate*S.rv,now,0.15);S.lg.gain.setTargetAtTime(gain,now,0.12);if(S.pn)S.pn.pan.setTargetAtTime(pan,now,0.1);}
 function trotOff(S,now){if(!S.src)return;const src=S.src,g=S.lg;g.gain.setTargetAtTime(0,now,0.08);try{src.stop(now+0.5);}catch(e){}S.src=null;S.lg=null;S.pn=null;}
 const _hv=new THREE.Vector3(),_hr=new THREE.Vector3();
@@ -6199,8 +6203,10 @@ function hoofTick(dt){if(!AC||!G||!noiseBuf)return;const live=(mode==='count'||m
         if(!S.g||S.g<now-0.2)S.g=now;while(S.g<now+0.12){S.g+=-Math.log(Math.random()+1e-6)/(4+x.v*1.4);tick(S.g,0.0025+Math.random()*0.004,3500+Math.random()*2500);}}}}
   // rênes : un petit claquement de cuir quand on reprend ou rend la main
   if(typeof input!=='undefined'&&G.player){const pc=input.pace||0;if(AC.rp==null)AC.rp=pc;if(Math.abs(pc-AC.rp)>0.06&&now-(AC.rt||0)>0.3){reinFlap(now+0.01,0.03);AC.rp=pc;AC.rt=now;}else if(now-(AC.rt||0)>0.6)AC.rp+=(pc-AC.rp)*0.5;}}
+function raceSndOff(){if(!AC)return;const t0=AC.currentTime;for(const S of (AC.trotAll||new Set())){try{S.lg&&S.lg.gain.setTargetAtTime(0,t0,0.05);S.src&&S.src.stop(t0+0.3);}catch(e){}S.src=null;S.lg=null;S.pn=null;}if(AC.trotAll)AC.trotAll.clear();
+  if(AC.bed){try{AC.bed.g.gain.setTargetAtTime(0,t0,0.05);for(const o of AC.bed.ss)o.q.stop(t0+0.3);}catch(e){}AC.bed=null;}if(AC.hoofBus)AC.hoofBus.gain.setTargetAtTime(0,t0,0.05);}
 function updateAudio(dt){
-  if(AC&&AC.crowdG&&(!G||mode==='setup'))AC.crowdG.gain.value*=Math.max(0,1-dt*4); // la foule s'éteint dès qu'on quitte la course
+  if(AC&&(!G||mode==='setup'||mode==='intro')){if(AC.crowdG)AC.crowdG.gain.value*=Math.max(0,1-dt*4);if(AC.bed||(AC.trotAll&&AC.trotAll.size))raceSndOff();} // la foule s'éteint dès qu'on quitte la course
   if(!AC||!G)return;
   const p=G.player,live=mode==='count'||mode==='run'||mode==='end',rem=G.D-p.d;
   const target=0; // plus de musique en course : la foule et le commentaire suffisent
