@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Trot Master"><meta property="og:type" content="website"><meta property="og:title" content="Trot Master — version de test"><meta property="og:description" content="Course • Stratégie • Passion. Pilote ton trotteur, de Montmirail au Prix d’Amérique. Clique et joue, sans téléchargement."><meta property="og:image" content="https://lvk1976.github.io/Trot-master/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:url" content="https://lvk1976.github.io/Trot-master/"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://lvk1976.github.io/Trot-master/og.jpg"><meta name="description" content="Course • Stratégie • Passion. Le jeu de trot attelé et monté."><title>Trot Master</title><meta http-equiv="Cache-Control" content="no-cache"><script>window.TM_BUILD='20261209134651';(function(){function nv(cb){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(j){if(j&&j.v&&j.v!==window.TM_BUILD)cb(j.v);}).catch(function(){});}catch(e){}}function go(v){var u=new URL(location.href);if(u.searchParams.get('v')===v)return;u.searchParams.set('v',v);location.replace(u.toString());}nv(go);document.addEventListener('visibilitychange',function(){if(document.hidden)return;nv(function(v){if(document.getElementById('tmUpd'))return;var b=document.createElement('button');b.id='tmUpd';b.textContent='🔄 Nouvelle version du jeu : touche pour mettre à jour';b.style.cssText='position:fixed;left:50%;top:calc(8px + env(safe-area-inset-top));transform:translateX(-50%);z-index:9999;background:#f2be3c;color:#1a1205;border:0;border-radius:20px;padding:9px 16px;font:800 13px system-ui;box-shadow:0 4px 14px rgba(0,0,0,.4)';b.onclick=function(){go(v);};document.body.appendChild(b);});});})();</script>
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Trot Master"><meta property="og:type" content="website"><meta property="og:title" content="Trot Master — version de test"><meta property="og:description" content="Course • Stratégie • Passion. Pilote ton trotteur, de Montmirail au Prix d’Amérique. Clique et joue, sans téléchargement."><meta property="og:image" content="https://lvk1976.github.io/Trot-master/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:url" content="https://lvk1976.github.io/Trot-master/"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://lvk1976.github.io/Trot-master/og.jpg"><meta name="description" content="Course • Stratégie • Passion. Le jeu de trot attelé et monté."><title>Trot Master</title><meta http-equiv="Cache-Control" content="no-cache"><script>window.TM_BUILD='20261209142021';(function(){function nv(cb){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(j){if(j&&j.v&&j.v!==window.TM_BUILD)cb(j.v);}).catch(function(){});}catch(e){}}function go(v){var u=new URL(location.href);if(u.searchParams.get('v')===v)return;u.searchParams.set('v',v);location.replace(u.toString());}nv(go);document.addEventListener('visibilitychange',function(){if(document.hidden)return;nv(function(v){if(document.getElementById('tmUpd'))return;var b=document.createElement('button');b.id='tmUpd';b.textContent='🔄 Nouvelle version du jeu : touche pour mettre à jour';b.style.cssText='position:fixed;left:50%;top:calc(8px + env(safe-area-inset-top));transform:translateX(-50%);z-index:9999;background:#f2be3c;color:#1a1205;border:0;border-radius:20px;padding:9px 16px;font:800 13px system-ui;box-shadow:0 4px 14px rgba(0,0,0,.4)';b.onclick=function(){go(v);};document.body.appendChild(b);});});})();</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" crossorigin="anonymous"></script>
 <script src="assets/human_data.js?v=1"></script>
 <script src="assets/jockey_data.js?v=1"></script>
@@ -3555,16 +3555,30 @@ function volteGroup(h,s,T,i,circ,c0,Fx,Fz,Nx,Nz,RO,bF,LF,yawOf,at){
    Chaque cheval a sa place dans une grille (même tirage chez tous les joueurs en ligne) : personne ne se croise ni ne se touche. ---- */
 const VJ_RU=3.8,VJ_VT=5.5,VJ_V1=13.2,VJ_PICK=6,VJ_CD=3,VJ_WIN=3,VJ_TU=(Math.PI/2*VJ_RU)/VJ_VT;
 function vjNet(){return !!(G&&G.field&&G.field.mode==='net');}
+const VJ_TC=0.12,VJ_PM=new Map(); // retard de volte par mètre en arrière ; mémo des paires sûres
+function vjPose(d,o,t,td){const k=Math.max(0,Math.min(1,(t-td)/VJ_TU)),th=Math.PI/2*k,ph=Math.PI/2*(1-k);return [d+VJ_RU-VJ_RU*Math.cos(th),o+VJ_RU*Math.sin(th),Math.cos(ph),Math.sin(ph)];}
+function vjSep(A,B){const m=0.15,hl=2.25+m,hw=0.8+m;for(const n of [[A[2],A[3]],[-A[3],A[2]],[B[2],B[3]],[-B[3],B[2]]]){const pr=X=>Math.abs(X[2]*n[0]+X[3]*n[1])*hl+Math.abs(-X[3]*n[0]+X[2]*n[1])*hw;if(Math.abs((B[0]-A[0])*n[0]+(B[1]-A[1])*n[1])>pr(A)+pr(B))return true;}return false;}
+function vjPairOk(dd,dl){ // B est à (dd,dl) de A : sûr dans le dégagement (chevaux qui bougent un peu), pendant la montée et pendant toute la volte en vague
+  if(Math.abs(dd)<2.6&&Math.abs(dl)<6.2)return false;if(Math.hypot(dd,dl)>=5.4)return true;
+  const key=Math.round(dd*20)+':'+Math.round(dl*20);let r=VJ_PM.get(key);if(r!==undefined)return r;r=true;
+  const tB=-VJ_TC*dd,t0=Math.min(0,tB),t1=Math.max(0,tB)+VJ_TU;for(let t=t0;t<=t1+0.001;t+=0.025)if(!vjSep(vjPose(0,0,t,0),vjPose(dd,dl,t,tB))){r=false;break;}
+  VJ_PM.set(key,r);return r;}
 function vjInit(){const H=G.horses,n=H.length,W=TRACK_W,lo0=1.2-VJ_RU,lo1=Math.min(W-1.5,1+(LANES-1)*LW)-VJ_RU,bw=(lo1-lo0)/3; // hauteurs limitées aux couloirs de course : chacun garde une ligne à lui après l'élastique
   let sd=0;if(vjNet())for(const ch of String(G.field.rid||''))sd=(sd*31+ch.charCodeAt(0))>>>0;const R_=vjNet()?seeded(sd^0x5bd1e995):Math.random;
   /* trois paquets : corde (1er tiers des partants), milieu (2e tiers), extérieur (3e tiers) ; dans chaque paquet, places au hasard mais serrées,
      avec juste l'espace qu'il faut pour que personne ne se touche (côte à côte : 2,3 m ; l'un derrière l'autre : 5,2 m) */
-  const sz=[0,0,0];for(let i=0;i<n;i++)sz[i%3]++;const S=[];let span=12;
-  for(let g=0;g<3;g++)for(let k=0;k<sz[g];k++){let ok=false;for(let tries=0;!ok;tries++){if(tries>0&&tries%300===0)span+=5;const d=-44-span*R_()-g*1.5,Lo=lo0+bw*g+bw*R_();
-      ok=S.every(q=>{const dd=Math.abs(q.d-d),dl=Math.abs(q.Lo-Lo);return Math.hypot(dd,dl)>=5.0&&(dd>=2.8||dl>=7.5)&&(dd>=6.5||dl>=1.9);}); /* 5 m entre deux chevaux quel que soit leur angle pendant la volte, et jamais l'un dans le dos de l'autre au départ */if(ok)S.push({d,Lo,g});}}
-  const LM=Math.max(...S.map(q=>q.Lo));for(const q of S){q.o=-4-0.75*(LM-q.Lo);q.rank=q.Lo;} // dans le dégagement, chacun attend dans le même ordre qu'il montera : personne ne double personne
+  const sz=[0,0,0];for(let i=0;i<n;i++)sz[i%3]++;const S=[];
+  /* peloton groupé sur la LARGEUR de la piste : 2 à 3 rangs seulement. Chacun prend la place libre la plus en avant possible, n'importe où sur la largeur.
+     Pour que des chevaux aussi serrés ne se touchent jamais en tournant, la volte se fait en vague : l'avant tourne d'abord, chaque mètre plus en arrière tourne 0,12 s plus tard. */
+  const okAt=(d,Lo)=>S.every(q=>vjPairOk(q.d-d,q.Lo-Lo));
+  for(let i=0;i<n;i++){let best=null;for(let k=0;k<40;k++){const Lo=lo0+(lo1-lo0)*(k+R_())/40;let d=-44;for(let dd=0;dd<60;dd+=0.25){d=-44-dd;if(okAt(d,Lo))break;}
+      if(!best||d>best.d+0.01||(Math.abs(d-best.d)<=0.01&&R_()<0.5))best={d,Lo};}S.push(best);}
+  // les trois paquets = les trois tiers de la largeur : corde (1er tiers des partants), milieu, extérieur
+  S.sort((x,y)=>x.Lo-y.Lo);S.forEach((q,i)=>{q.g=i<sz[0]?0:i<sz[0]+sz[1]?1:2;});
+  const dF=Math.max(...S.map(q=>q.d));for(const q of S)q.td=VJ_TC*(dF-q.d);
+  const LM=Math.max(...S.map(q=>q.Lo));for(const q of S){q.o=-4-0.9*(LM-q.Lo);q.rank=q.Lo;} // dans le dégagement, chacun attend dans le même ordre qu'il montera : personne ne double personne
   const order=S.slice();for(let i=order.length-1;i>0;i--){const j=Math.floor(R_()*(i+1));[order[i],order[j]]=[order[j],order[i]];}
-  H.forEach((h,i)=>{const q=order[i];h.vj={q,dj:0,oj:0,phi:Math.PI/2+(R_()-0.5)*0.12,v:0.9,ph0:R_()*6.3,wf:0.6+R_()*0.7,td:(R_()-0.5)*0.12};h.vj.d=q.d;h.vj.o=q.o;});
+  H.forEach((h,i)=>{const q=order[i];h.vj={q,dj:0,oj:0,phi:Math.PI/2+(R_()-0.5)*0.12,v:0.9,ph0:R_()*6.3,wf:0.6+R_()*0.7,td:0};h.vj.d=q.d;h.vj.o=q.o;});
   G.vjS={ph:'pick',t:0};G.vjLate=false;G.vjOk=false;G.vjPk={};G.vjT=0;G.count=99;vjPlace();}
 function vjFade(){let f=document.getElementById('vjFade');if(!f){f=document.createElement('div');f.id='vjFade';f.style.cssText='position:fixed;inset:0;background:#0b1322;opacity:0;pointer-events:none;z-index:65;transition:opacity .18s';document.body.appendChild(f);}f.style.opacity='0.85';setTimeout(()=>{f.style.opacity='0';},220);} // la place est attribuée pendant un court fondu : aucun cheval ne traverse les autres
 function vjSwap(a,b){const A=a.vj,B=b.vj;[A.q,B.q]=[B.q,A.q];A.d=A.q.d+A.dj;A.o=A.q.o+A.oj;B.d=B.q.d+B.dj;B.o=B.q.o+B.oj;if(a===G.player||b===G.player)vjFade();}
@@ -3576,15 +3590,15 @@ function vjPick(k){const S=G.vjS;if(!S||S.ph!=='pick')return;G.vPick=k;buzz(15);
   const p=G.player,tg=vjWant(k,G.horses.map(h=>h.vj.q)),o=G.horses.find(h=>h.vj.q===tg);if(o&&o!==p)vjSwap(p,o);S.ph='cd';S.t=0;vjUI();
   toast(k==='corde'?'Tu monteras près de la corde':k==='ext'?'Tu monteras au large, au fond':'Tu monteras au milieu','gold',1500);}
 // déclenchement : chacun part au bon moment pour arriver à sa hauteur en même temps que les autres, puis volte aussitôt
-function vjGo(){const S=G.vjS;S.ph='run';S.t=0;let T=0;for(const h of G.horses){const V=h.vj;V.D=Math.max(0,V.q.Lo-V.o);V.need=V.D>0.3?V.D/VJ_VT+0.35:0;T=Math.max(T,V.need);}S.Tcl=Math.max(1.2,T);
+function vjGo(){const S=G.vjS;S.ph='run';S.t=0;let T=0;for(const h of G.horses){const V=h.vj;V.D=Math.max(0,V.q.Lo-V.o);V.need=V.D>0.3?V.D/VJ_VT+0.35:0;T=Math.max(T,V.need);}S.Tcl=Math.max(1.2,T);S.tdM=Math.max(...G.horses.map(h=>h.vj.q.td||0));
   for(const h of G.horses){const V=h.vj;V.s0=S.Tcl-V.need;V.oA=V.o;V.dA=V.d;}vjUI();}
 function vjVolter(late){const S=G.vjS;if(!S||S.ph!=='arm')return;
   if(vjNet()&&!late){if(!G.vjOk){G.vjOk=true;buzz(25);toast('Volte prise à temps !','gold',1200);}vjUI();return;} // en ligne : le peloton part pour tous à la fin du chrono
   const bad=vjNet()?!G.vjOk:!!late;G.vjLate=bad;buzz(bad?[60,40,60]:25);
   if(bad)toast('Trop tard : ton cheval partira moins vite','red',2400);else toast('Belle volte !','gold',1200);say(bad?'Il a tardé à volter.':'Ils voltent !',true);vjGo();}
-function vjWob(V,t,a){return {d:a*0.45*Math.sin(V.wf*t+V.ph0),o:a*0.7*Math.sin(V.wf*0.8*t+V.ph0*1.7)};} // un cheval n'est jamais immobile
+function vjWob(V,t,a){return {d:a*0.25*Math.sin(V.wf*t+V.ph0),o:a*0.5*Math.sin(V.wf*0.8*t+V.ph0*1.7)};} // un cheval n'est jamais immobile
 function vjPlace(){const S=G.vjS,t=G.vjT||0;for(const h of G.horses){const V=h.vj,mil=S&&(S.ph==='pick'||S.ph==='cd'||S.ph==='arm'||(S.ph==='run'&&S.t<V.s0)),fa=S&&S.ph==='run'&&S.t>=V.s0?Math.max(0,1-(S.t-V.s0)/0.6):1,w=vjWob(V,t,(mil||fa>0)&&S&&S.ph!=='go'?0.9*fa:0),f=ivFrame(V.d+w.d,V.o+w.o),
-  ph=V.phi+(mil?0.08*Math.sin(V.wf*0.6*t+V.ph0):0),wx=Math.cos(ph)*f.fx+Math.sin(ph)*f.nx,wz=Math.cos(ph)*f.fz+Math.sin(ph)*f.nz;h.vw={x:f.x,y:f.y,z:f.z,yaw:Math.atan2(-wz,wx),speed:V.v};h.speed=V.v;}}
+  ph=V.phi+(mil?0.05*Math.sin(V.wf*0.6*t+V.ph0):0),wx=Math.cos(ph)*f.fx+Math.sin(ph)*f.nx,wz=Math.cos(ph)*f.fz+Math.sin(ph)*f.nz;h.vw={x:f.x,y:f.y,z:f.z,yaw:Math.atan2(-wz,wx),speed:V.v};h.speed=V.v;}}
 function vjTick(dt){const S=G.vjS;if(!S)return;S.t+=dt;G.vjT+=dt;const H=G.horses;
   if(S.ph!=='go')G.count=99; // le top ne vient qu'au retour sur la ligne
   if(S.ph==='pick'){for(const h of H)h.vj.v=0.9;if(S.t>=VJ_PICK){if(vjNet()){vjAssign();S.ph='cd';S.t=0;vjUI();}else vjPick(G.vPick||'mil');}}
@@ -3593,8 +3607,8 @@ function vjTick(dt){const S=G.vjS;if(!S)return;S.t+=dt;G.vjT+=dt;const H=G.horse
   else if(S.ph==='run'){const t=S.t;
     for(const h of H){const V=h.vj;if(t<S.Tcl){if(t<V.s0||V.need===0){V.v=0.9;continue;}const u=t-V.s0,ua=0.35,da=(0.9+VJ_VT)/2*ua,x=u<ua?(0.9*u+(VJ_VT-0.9)*u*u/(2*ua)):da+(u-ua)*VJ_VT;
         V.o=Math.min(V.q.Lo,V.oA+x);V.v=u<ua?0.9+(VJ_VT-0.9)*u/ua:VJ_VT;V.phi+=((Math.PI/2)-V.phi)*Math.min(1,dt*3);}
-      else{if(V.o0==null){V.o=V.q.Lo;V.d0=V.d;V.o0=V.o;V.p0=V.phi;}const k=Math.max(0,Math.min(1,(t-S.Tcl-V.td)/VJ_TU)),th=Math.PI/2*k;V.d=V.d0+VJ_RU-VJ_RU*Math.cos(th);V.o=V.o0+VJ_RU*Math.sin(th);V.phi=V.p0*(1-k);V.v=VJ_VT;}}
-    if(t>=S.Tcl+VJ_TU+0.1){const mx=Math.max(...H.map(h=>h.vj.q.d+h.vj.dj))+VJ_RU,X=-0.3-mx,Ta=2*X/(VJ_VT+VJ_V1);S.X=X;S.Ta=Ta;S.ph='go';S.t=0;G.count=Ta;
+      else{if(V.o0==null){V.o=V.q.Lo;V.d0=V.d;V.o0=V.o;V.p0=V.phi;}const k=Math.max(0,Math.min(1,(t-S.Tcl-(V.q.td||0))/VJ_TU)),th=Math.PI/2*k;V.d=V.d0+VJ_RU-VJ_RU*Math.cos(th);V.o=V.o0+VJ_RU*Math.sin(th);V.phi=V.p0*(1-k);V.v=VJ_VT;}}
+    if(t>=S.Tcl+(S.tdM||0)+VJ_TU+0.1){const mx=Math.max(...H.map(h=>h.vj.q.d+h.vj.dj))+VJ_RU,X=-0.3-mx,Ta=2*X/(VJ_VT+VJ_V1);S.X=X;S.Ta=Ta;S.ph='go';S.t=0;G.count=Ta;
       for(const h of H){const V=h.vj;V.d=V.d0+VJ_RU;V.o=V.o0+VJ_RU;V.d1=V.d;h.vD=V.d+X;h.laneY=Math.max(0,Math.min(LANES-1,(V.o-1)/LW));h.lane=Math.round(h.laneY);h.home=h.lane<3?0:1;}ivTape(true);vjUI();}}
   else if(S.ph==='go'){const k=Math.min(1,S.t/S.Ta),x=VJ_VT*S.Ta*k+(VJ_V1-VJ_VT)*S.Ta*k*k/2;for(const h of H){const V=h.vj;V.d=V.d1+x;V.phi=0;V.v=VJ_VT+(VJ_V1-VJ_VT)*k;}}
   vjPlace();}
