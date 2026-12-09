@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Trot Master"><meta property="og:type" content="website"><meta property="og:title" content="Trot Master — version de test"><meta property="og:description" content="Course • Stratégie • Passion. Pilote ton trotteur, de Montmirail au Prix d’Amérique. Clique et joue, sans téléchargement."><meta property="og:image" content="https://lvk1976.github.io/Trot-master/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:url" content="https://lvk1976.github.io/Trot-master/"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://lvk1976.github.io/Trot-master/og.jpg"><meta name="description" content="Course • Stratégie • Passion. Le jeu de trot attelé et monté."><title>Trot Master</title><meta http-equiv="Cache-Control" content="no-cache"><script>window.TM_BUILD='20261209164536';(function(){function nv(cb){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(j){if(j&&j.v&&j.v!==window.TM_BUILD)cb(j.v);}).catch(function(){});}catch(e){}}function go(v){var u=new URL(location.href);if(u.searchParams.get('v')===v)return;u.searchParams.set('v',v);location.replace(u.toString());}nv(go);document.addEventListener('visibilitychange',function(){if(document.hidden)return;nv(function(v){if(document.getElementById('tmUpd'))return;var b=document.createElement('button');b.id='tmUpd';b.textContent='🔄 Nouvelle version du jeu : touche pour mettre à jour';b.style.cssText='position:fixed;left:50%;top:calc(8px + env(safe-area-inset-top));transform:translateX(-50%);z-index:9999;background:#f2be3c;color:#1a1205;border:0;border-radius:20px;padding:9px 16px;font:800 13px system-ui;box-shadow:0 4px 14px rgba(0,0,0,.4)';b.onclick=function(){go(v);};document.body.appendChild(b);});});})();</script>
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Trot Master"><meta property="og:type" content="website"><meta property="og:title" content="Trot Master — version de test"><meta property="og:description" content="Course • Stratégie • Passion. Pilote ton trotteur, de Montmirail au Prix d’Amérique. Clique et joue, sans téléchargement."><meta property="og:image" content="https://lvk1976.github.io/Trot-master/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:url" content="https://lvk1976.github.io/Trot-master/"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://lvk1976.github.io/Trot-master/og.jpg"><meta name="description" content="Course • Stratégie • Passion. Le jeu de trot attelé et monté."><title>Trot Master</title><meta http-equiv="Cache-Control" content="no-cache"><script>window.TM_BUILD='20261209165353';(function(){function nv(cb){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(j){if(j&&j.v&&j.v!==window.TM_BUILD)cb(j.v);}).catch(function(){});}catch(e){}}function go(v){var u=new URL(location.href);if(u.searchParams.get('v')===v)return;u.searchParams.set('v',v);location.replace(u.toString());}nv(go);document.addEventListener('visibilitychange',function(){if(document.hidden)return;nv(function(v){if(document.getElementById('tmUpd'))return;var b=document.createElement('button');b.id='tmUpd';b.textContent='🔄 Nouvelle version du jeu : touche pour mettre à jour';b.style.cssText='position:fixed;left:50%;top:calc(8px + env(safe-area-inset-top));transform:translateX(-50%);z-index:9999;background:#f2be3c;color:#1a1205;border:0;border-radius:20px;padding:9px 16px;font:800 13px system-ui;box-shadow:0 4px 14px rgba(0,0,0,.4)';b.onclick=function(){go(v);};document.body.appendChild(b);});});})();</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" crossorigin="anonymous"></script>
 <script src="assets/human_data.js?v=1"></script>
 <script src="assets/jockey_data.js?v=1"></script>
@@ -2802,15 +2802,39 @@ function M3(geo,mat,pos,rot){const m=new THREE.Mesh(geo,mat);m.position.set(pos[
 // ---------- ligne et poteau d'arrivée ----------
 {const a=trackPos(FINISH_P,-0.8),b=trackPos(FINISH_P,TRACK_W+0.8);
  const line=new THREE.Mesh(new THREE.PlaneGeometry(0.3,TRACK_W+1.6),new THREE.MeshBasicMaterial({color:0xffffff}));line.rotation.x=-Math.PI/2;line.position.set(a.x,0.075,(a.z+b.z)/2);VG.add(line);
- /* le vrai poteau d'arrivée : côté corde, le long de la lice, face à la tribune (pas d'arche : ça n'existe sur aucun hippodrome) */
- {const t1=trackPos(FINISH_P,-1.15),t2=trackPos(FINISH_P,TRACK_W+1.8),nx=t2.x-t1.x,nz=t2.z-t1.z,ang=Math.atan2(nx,nz),pg=new THREE.Group();
-  const wh=SM({color:0xf6f6f4,roughness:.35}),rd=SM({color:0xc8202a,roughness:.45}),bk=new THREE.MeshBasicMaterial({color:0x111111});
-  const post=new THREE.Mesh(new THREE.CylinderGeometry(0.09,0.11,3.1,14),wh);post.position.y=1.55;post.castShadow=true;pg.add(post);
-  for(const y of [0.25,2.35])pg.add(M3(new THREE.CylinderGeometry(0.115,0.115,0.22,14),rd,[0,y,0]));
-  const disc=new THREE.Mesh(new THREE.CylinderGeometry(0.5,0.5,0.06,32),wh);disc.rotation.x=Math.PI/2;disc.position.y=3.35;pg.add(disc);
-  const rim=new THREE.Mesh(new THREE.TorusGeometry(0.5,0.05,8,32),rd);rim.position.y=3.35;pg.add(rim);
-  for(const sz of [-1,1]){const st=new THREE.Mesh(new THREE.PlaneGeometry(0.07,0.92),bk);st.position.set(0,3.35,sz*0.035);if(sz<0)st.rotation.y=Math.PI;pg.add(st);}
-  pg.add(M3(new THREE.BoxGeometry(0.5,0.08,0.5),SM({color:0x9a9a96,roughness:.9}),[0,0.04,0]));
+ /* poteau d'arrivée, côté corde, face à la tribune (jamais d'arche) : grand V d'acier à Paris, fer à cheval blanc au nom de l'hippodrome ailleurs */
+ {const t1=trackPos(FINISH_P,-1.6),t2=trackPos(FINISH_P,TRACK_W+1.8),ang=Math.atan2(t2.x-t1.x,t2.z-t1.z),pg=new THREE.Group();
+  const wh=SM({color:0xf6f6f4,roughness:.35}),nm=String(V.n||'').toUpperCase(),de=/^[AEIOUYÂÀÅÉÈÊÎÔÛH]/.test(nm)?"D'":'DE ';
+  if(V.id==='paris'){
+   const rv=canvasTex(256,256,(x,w,h)=>{const g=x.createLinearGradient(0,0,w,h);g.addColorStop(0,'#c9cdd1');g.addColorStop(.5,'#eef0f2');g.addColorStop(1,'#b4b9be');x.fillStyle=g;x.fillRect(0,0,w,h);
+     x.globalAlpha=.08;for(let i=0;i<220;i++){x.fillStyle=i%2?'#fff':'#555';x.fillRect(0,Math.random()*h,w,1);}x.globalAlpha=1;
+     for(let i=0;i<4;i++)for(let j=0;j<4;j++){const cx=32+i*64,cy=32+j*64;x.fillStyle='#8d9297';x.beginPath();x.arc(cx,cy,5,0,7);x.fill();x.fillStyle='#f4f5f6';x.beginPath();x.arc(cx-1.5,cy-1.5,2.5,0,7);x.fill();}},null);
+   rv.wrapS=rv.wrapT=THREE.RepeatWrapping;rv.repeat.set(0.9,0.9);
+   const sh=new THREE.Shape();[[-0.35,0],[0.35,0],[2.5,5.4],[1.25,5.4],[0,1.9],[-1.25,5.4],[-2.5,5.4]].forEach(([x,y],i)=>i?sh.lineTo(x,y):sh.moveTo(x,y));sh.closePath();
+   const vg=new THREE.ExtrudeGeometry(sh,{depth:0.22,bevelEnabled:true,bevelSize:0.03,bevelThickness:0.03,bevelSegments:1});vg.translate(0,0,-0.11);
+   const vm=new THREE.Mesh(vg,new THREE.MeshStandardMaterial({map:rv,metalness:.75,roughness:.32,color:0xffffff}));vm.castShadow=true;vm.position.set(0,0.5,-0.25);pg.add(vm);
+   pg.add(M3(new THREE.BoxGeometry(0.34,6.3,0.3),wh,[0,3.15,0.05]));
+   pg.add(M3(new THREE.BoxGeometry(0.16,2.6,0.04),new THREE.MeshStandardMaterial({color:0xdfe7ee,metalness:1,roughness:.04}),[0,3.6,0.22])); // miroir du juge
+   pg.add(M3(new THREE.BoxGeometry(0.62,0.5,0.5),SM({color:0x2a2d31,roughness:.5}),[0,5.75,0.05]));
+   const lamp=new THREE.Mesh(new THREE.CylinderGeometry(0.62,0.62,0.32,36),SM({color:0xb9bec3,roughness:.3,metalness:.7}));lamp.rotation.x=Math.PI/2;lamp.position.set(0,6.75,0.05);pg.add(lamp);
+   for(const sz of [-1,1]){const f=new THREE.Mesh(new THREE.CircleGeometry(0.56,36),new THREE.MeshStandardMaterial({color:0xffffff,emissive:0xfff6e0,emissiveIntensity:.35,roughness:.4}));f.position.set(0,6.75,0.05+sz*0.17);if(sz<0)f.rotation.y=Math.PI;pg.add(f);}
+   const pl=canvasTex(256,192,(x,w,h)=>{x.fillStyle='#d4232c';x.fillRect(0,0,w,h);x.fillStyle='#fff';x.textAlign='center';x.font='800 40px system-ui';x.fillText('HIPPODROME',w/2,84);x.font='800 52px system-ui';x.fillText('DE PARIS',w/2,146);},null);
+   for(const sz of [-1,1]){const m=new THREE.Mesh(new THREE.PlaneGeometry(1.05,0.8),new THREE.MeshStandardMaterial({map:pl,roughness:.5}));m.position.set(0.62,3.1,0.05+sz*0.31);if(sz<0)m.rotation.y=Math.PI;pg.add(m);}
+  }else{
+   // fer à cheval blanc, nom de l'hippodrome en vert autour, poteau blanc au milieu avec son fanion
+   const txt='HIPPODROME '+de+nm,W_=512,H_=600,CX=256,CY=262,RO=244,RI=128;
+   const ft=canvasTex(W_,H_,(x,w,h)=>{x.clearRect(0,0,w,h);const a0=Math.PI*0.70,a1=Math.PI*2.30;
+     x.beginPath();x.arc(CX,CY,RO,a0,a1);x.lineTo(CX+Math.cos(a1)*RO+10,CY+Math.sin(a1)*RO+18);x.lineTo(CX+Math.cos(a1)*RI-4,CY+Math.sin(a1)*RI+18);x.arc(CX,CY,RI,a1,a0,true);x.lineTo(CX+Math.cos(a0)*RO-10,CY+Math.sin(a0)*RO+18);x.closePath();
+     x.fillStyle='#fbfbf8';x.fill();x.lineWidth=6;x.strokeStyle='#d6d9d4';x.stroke();
+     const n=txt.length,fs=Math.max(28,Math.min(66,880/n*1.2)),rm=(RO+RI)/2,span=Math.min(Math.PI*1.4,n*fs*0.64/rm);x.fillStyle='#1f6b3a';x.font=`700 ${fs}px Georgia,serif`;x.textAlign='center';x.textBaseline='middle';
+     for(let i=0;i<n;i++){const th=-Math.PI/2-span/2+span*(i+0.5)/n;x.save();x.translate(CX+Math.cos(th)*rm,CY+Math.sin(th)*rm);x.rotate(th+Math.PI/2);x.fillText(txt[i],0,0);x.restore();}},null);
+   const mat=new THREE.MeshStandardMaterial({map:ft,transparent:true,alphaTest:0.5,roughness:.5,side:THREE.DoubleSide});
+   const S_=3.2/H_;for(const sz of [-1,1]){const m=new THREE.Mesh(new THREE.PlaneGeometry(W_*S_,H_*S_),mat);m.position.set(0,0.35+H_*S_/2,sz*0.04);if(sz<0)m.rotation.y=Math.PI;pg.add(m);}
+   pg.add(M3(new THREE.BoxGeometry(0.16,4.1,0.14),wh,[0,2.05,0]));
+   pg.add(M3(new THREE.CylinderGeometry(0.02,0.02,0.6,6),SM({color:0x777777}),[0,4.4,0]));
+   const fl=new THREE.Mesh(new THREE.PlaneGeometry(0.45,0.28),new THREE.MeshStandardMaterial({color:0xb3262f,side:THREE.DoubleSide,roughness:.6}));fl.rotation.y=Math.PI/2;fl.position.set(0,4.55,0.23);pg.add(fl);
+   for(const sx of [-1,1])pg.add(M3(new THREE.BoxGeometry(0.08,0.75,0.08),wh,[sx*1.05,0.38,0]));
+  }
   pg.rotation.y=ang;pg.position.set(t1.x,t1.y||0,t1.z);VG.add(pg);}
 }
 {const t=trackPos(FINISH_P-90*DIR,-26),g=new THREE.Group();const steel=SM({color:0x2a2e33,roughness:.5,metalness:.5});
