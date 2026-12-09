@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Trot Master"><meta property="og:type" content="website"><meta property="og:title" content="Trot Master — version de test"><meta property="og:description" content="Course • Stratégie • Passion. Pilote ton trotteur, de Montmirail au Prix d’Amérique. Clique et joue, sans téléchargement."><meta property="og:image" content="https://lvk1976.github.io/Trot-master/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:url" content="https://lvk1976.github.io/Trot-master/"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://lvk1976.github.io/Trot-master/og.jpg"><meta name="description" content="Course • Stratégie • Passion. Le jeu de trot attelé et monté."><title>Trot Master</title><meta http-equiv="Cache-Control" content="no-cache"><script>window.TM_BUILD='20261209100137';(function(){function nv(cb){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(j){if(j&&j.v&&j.v!==window.TM_BUILD)cb(j.v);}).catch(function(){});}catch(e){}}function go(v){var u=new URL(location.href);if(u.searchParams.get('v')===v)return;u.searchParams.set('v',v);location.replace(u.toString());}nv(go);document.addEventListener('visibilitychange',function(){if(document.hidden)return;nv(function(v){if(document.getElementById('tmUpd'))return;var b=document.createElement('button');b.id='tmUpd';b.textContent='🔄 Nouvelle version du jeu : touche pour mettre à jour';b.style.cssText='position:fixed;left:50%;top:calc(8px + env(safe-area-inset-top));transform:translateX(-50%);z-index:9999;background:#f2be3c;color:#1a1205;border:0;border-radius:20px;padding:9px 16px;font:800 13px system-ui;box-shadow:0 4px 14px rgba(0,0,0,.4)';b.onclick=function(){go(v);};document.body.appendChild(b);});});})();</script>
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Trot Master"><meta property="og:type" content="website"><meta property="og:title" content="Trot Master — version de test"><meta property="og:description" content="Course • Stratégie • Passion. Pilote ton trotteur, de Montmirail au Prix d’Amérique. Clique et joue, sans téléchargement."><meta property="og:image" content="https://lvk1976.github.io/Trot-master/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:url" content="https://lvk1976.github.io/Trot-master/"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://lvk1976.github.io/Trot-master/og.jpg"><meta name="description" content="Course • Stratégie • Passion. Le jeu de trot attelé et monté."><title>Trot Master</title><meta http-equiv="Cache-Control" content="no-cache"><script>window.TM_BUILD='20261209105215';(function(){function nv(cb){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(j){if(j&&j.v&&j.v!==window.TM_BUILD)cb(j.v);}).catch(function(){});}catch(e){}}function go(v){var u=new URL(location.href);if(u.searchParams.get('v')===v)return;u.searchParams.set('v',v);location.replace(u.toString());}nv(go);document.addEventListener('visibilitychange',function(){if(document.hidden)return;nv(function(v){if(document.getElementById('tmUpd'))return;var b=document.createElement('button');b.id='tmUpd';b.textContent='🔄 Nouvelle version du jeu : touche pour mettre à jour';b.style.cssText='position:fixed;left:50%;top:calc(8px + env(safe-area-inset-top));transform:translateX(-50%);z-index:9999;background:#f2be3c;color:#1a1205;border:0;border-radius:20px;padding:9px 16px;font:800 13px system-ui;box-shadow:0 4px 14px rgba(0,0,0,.4)';b.onclick=function(){go(v);};document.body.appendChild(b);});});})();</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" crossorigin="anonymous"></script>
 <script src="assets/human_data.js?v=1"></script>
 <script src="assets/jockey_data.js?v=1"></script>
@@ -14,7 +14,7 @@
 <script src="assets/legends.js?v=2"></script>
 <script src="assets/pda_history.js?v=9"></script>
 <script src="assets/pdc_history.js?v=1"></script>
-<script src="assets/i18n.js?v=14"></script>
+<script src="assets/i18n.js?v=15"></script>
 <script src="assets/gp_history.js?v=2"></script>
 <style>
 :root{--acc:#f2c14e;--green:#3fbf74;--red:#e5533d;--glass:rgba(12,18,15,.72);--line:rgba(255,255,255,.14)}
@@ -3546,8 +3546,41 @@ function volteGroup(h,s,T,i,circ,c0,Fx,Fz,Nx,Nz,RO,bF,LF,yawOf,at){
   return {x:pa.x,z:pa.z,y:c0.y+(pa.y-c0.y)*k,yaw:Z.yaw,speed:sp};}
 
 /* ---- départ volté joué : on prend son cheval à la sortie du rond, on monte sur la piste, on volte, et il ne faut pas casser l'élastique avant le top ---- */
+/* ---- volte jouée (solo) : 1) choix corde / milieu / extérieur, 2) les chevaux quittent le dégagement et montent chacun à sa hauteur,
+   3) le joueur touche VOLTER : tout le peloton fait son quart de tour ensemble, 4) retour lancé vers l'élastique, TOP à l'arrivée sur la ligne.
+   Chaque cheval a sa place dans une grille et tous font les mêmes mouvements au même moment : personne ne se croise ni ne se touche. ---- */
+const VJ_RU=3.8,VJ_TU=1.6,VJ_V0=4,VJ_V1=13.2;
+function vjInit(){const H=G.horses,n=H.length,W=TRACK_W,R=n<=6?2:3,C=Math.ceil(n/R),N=C*R,lo0=1.2-VJ_RU,lo1=W-1.5-VJ_RU,st=(lo1-lo0)/Math.max(1,N-1),S=[];
+  for(let r=0;r<R;r++)for(let c=0;c<C;c++){const rank=(R-1-r)*C+c;S.push({c,r,d:-66+c*6.5,o:-4-r*6,Lo:lo0+rank*st,rank});}
+  const order=shuffle(S.slice()).slice(0,n);H.forEach((h,i)=>{const q=order[i];h.vj={q,d:q.d,o:q.o,phi:Math.PI/2,v:0};});
+  G.vjS={ph:'pick',t:0};G.count=99;vjPlace();}
+function vjPick(k){const S=G.vjS;if(!S||S.ph!=='pick')return;const p=G.player,L=G.horses.map(h=>h.vj.q).sort((a,b)=>a.rank-b.rank),tg=k==='corde'?L[0]:k==='ext'?L[L.length-1]:L[Math.floor(L.length/2)];
+  const o=G.horses.find(h=>h.vj.q===tg);if(o&&o!==p){const a=p.vj,b=o.vj;[a.q,b.q]=[b.q,a.q];[a.d,b.d]=[b.d,a.d];[a.o,b.o]=[b.o,a.o];}
+  G.vPick=k;S.ph='apron';S.t=0;buzz(15);vjUI();toast(k==='corde'?'Tu monteras près de la corde':k==='ext'?'Tu monteras au large, au fond':'Tu monteras au milieu','gold',1500);}
+function vjVolter(){const S=G.vjS;if(!S||S.ph!=='wait')return;S.ph='turn';S.t=0;for(const h of G.horses){const V=h.vj;V.d0=V.d;V.o0=V.o;}buzz(25);vjUI();say('Ils voltent !',true);}
+function vjPlace(){for(const h of G.horses){const V=h.vj,f=ivFrame(V.d,V.o),wx=Math.cos(V.phi)*f.fx+Math.sin(V.phi)*f.nx,wz=Math.cos(V.phi)*f.fz+Math.sin(V.phi)*f.nz;h.vw={x:f.x,y:f.y,z:f.z,yaw:Math.atan2(-wz,wx),speed:V.v};h.speed=V.v;}}
+function vjTick(dt){const S=G.vjS;if(!S)return;S.t+=dt;const H=G.horses;
+  if(S.ph!=='go')G.count=99; // le top ne viendra qu'une fois la volte faite
+  if(S.ph==='pick'){for(const h of H)h.vj.v=0.4;if(S.t>8)vjPick(G.vPick||'mil');}
+  else if(S.ph==='apron'){if(S.t>1.4){S.ph='climb';S.t=0;}}
+  else if(S.ph==='climb'){let all=true;for(const h of H){const V=h.vj,tg=V.q.Lo;if(V.o<tg-0.01){V.v=Math.min(4.2,V.v+3*dt);V.o=Math.min(tg,V.o+V.v*dt);all=false;}else V.v=Math.max(0.3,V.v-4*dt);}
+    if(all){S.ph='wait';S.t=0;vjUI();toast('Tout le monde est en place : à toi de VOLTER !','gold',2200);}}
+  else if(S.ph==='wait'){for(const h of H)h.vj.v=0.3;if(S.t>6)vjVolter();}
+  else if(S.ph==='turn'){const k=Math.min(1,S.t/VJ_TU),th=Math.PI/2*k;for(const h of H){const V=h.vj;V.d=V.d0+VJ_RU-VJ_RU*Math.cos(th);V.o=V.o0+VJ_RU*Math.sin(th);V.phi=Math.PI/2-th;V.v=5;}
+    if(k>=1){const mx=Math.max(...H.map(h=>h.vj.d)),X=-0.3-mx,Ta=2*X/(VJ_V0+VJ_V1);S.X=X;S.Ta=Ta;S.ph='go';S.t=0;G.count=Ta;
+      for(const h of H){const V=h.vj;V.d1=V.d;h.vD=V.d+X;h.laneY=Math.max(0,Math.min(LANES-1,(V.o-1)/LW));h.lane=Math.round(h.laneY);h.home=h.lane<3?0:1;}ivTape(true);vjUI();}}
+  else if(S.ph==='go'){const k=Math.min(1,S.t/S.Ta),x=VJ_V0*S.Ta*k+(VJ_V1-VJ_V0)*S.Ta*k*k/2;for(const h of H){const V=h.vj;V.d=V.d1+x;V.phi=0;V.v=VJ_V0+(VJ_V1-VJ_V0)*k;}}
+  vjPlace();}
+function vjUI(){let el=document.getElementById('vjUI');const S=G&&G.vjS,ph=S&&mode==='count'?S.ph:null;
+  if(!el){el=document.createElement('div');el.id='vjUI';el.innerHTML='<div class="vjp"><button data-vj="corde"><b>⬅ Corde</b><small>tu montes le moins haut</small></button><button data-vj="mil"><b>Milieu</b></button><button data-vj="ext"><b>Extérieur ➡</b><small>au fond, au large</small></button></div><button class="vjv" data-vj="volter">VOLTER</button>';
+    const st=document.createElement('style');st.textContent=`#vjUI{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 110px);z-index:66;width:min(94vw,520px);display:flex;justify-content:center}#vjUI.hidden,#vjUI .hidden{display:none!important}
+body.vjc #svL,body.vjc #svR{visibility:hidden!important}#vjUI .vjp{display:flex;gap:8px;width:100%}#vjUI .vjp button{flex:1;padding:13px 6px;border-radius:16px;border:2px solid rgba(255,210,87,.75);background:rgba(10,16,40,.8);color:#fff;font:900 16px system-ui}#vjUI .vjp button small{display:block;font:600 10px system-ui;opacity:.8;margin-top:3px}
+#vjUI .vjv{width:132px;height:132px;border-radius:50%;border:4px solid #fff3c4;background:radial-gradient(circle at 50% 35%,#ffe48f,#e5a925 70%);color:#3a2400;font:italic 900 24px system-ui;box-shadow:0 0 0 8px rgba(255,210,87,.25),0 8px 22px rgba(0,0,0,.45);animation:vjP 1.1s ease-in-out infinite}
+@keyframes vjP{50%{box-shadow:0 0 0 16px rgba(255,210,87,.12),0 8px 22px rgba(0,0,0,.45);transform:scale(1.04)}}@media (orientation:landscape){#vjUI{bottom:calc(env(safe-area-inset-bottom) + 60px)}#vjUI .vjv{width:108px;height:108px;font-size:20px}}`;document.head.appendChild(st);
+    el.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-vj]');if(!b)return;e.preventDefault();e.stopPropagation();const k=b.dataset.vj;if(k==='volter')vjVolter();else vjPick(k);});document.body.appendChild(el);}
+  document.body.classList.toggle('vjc',!!ph&&ph!=='go');el.classList.toggle('hidden',!(ph==='pick'||ph==='wait'));el.querySelector('.vjp').classList.toggle('hidden',ph!=='pick');el.querySelector('.vjv').classList.toggle('hidden',ph!=='wait');}
 // ---- départ volté simplifié : le joueur choisit sa place (corde, milieu, extérieur), la volte se fait avec les autres ----
-function vPickOpen(){if(!G||!G.vol||(G.field&&G.field.mode==='net')||mode!=='count'||!G.player||G.player.dq)return false;const i=G.player.vIdx||0,tE=Math.max(1.5,G.preT-8.5-(i%6)*0.35);return G.count>G.preT-tE+0.4;}
+function vPickOpen(){if(!G||!G.vol||G.vj||(G.field&&G.field.mode==='net')||mode!=='count'||!G.player||G.player.dq)return false;const i=G.player.vIdx||0,tE=Math.max(1.5,G.preT-8.5-(i%6)*0.35);return G.count>G.preT-tE+0.4;}
 function vPickCur(){const p=G.player,RN=G.horses.filter(h=>h.base===0||h.base>-1).length;if(p.base<-1)return null;const n=Math.max(...G.horses.filter(h=>h.base>-1).map(h=>h.lane))+1;return p.lane<=Math.floor((n-1)/3)?'corde':p.lane>=Math.ceil(2*(n-1)/3)?'ext':'mil';}
 function vPick(k){if(!vPickOpen())return;const p=G.player,row=G.horses.filter(h=>h.base>-1),n=Math.max(...row.map(h=>h.lane))+1,tg=k==='corde'?0:k==='ext'?n-1:Math.round((n-1)/2);
   const o=row.find(h=>h!==p&&h.lane===tg);if(o){for(const f of ['lane','laneY','base','home']){const t=p[f];p[f]=o[f];o[f]=t;}}
@@ -3818,10 +3851,10 @@ function newRace(F){try{for(const e of F.entries||[])if(e.player&&e.ferH&&isDef(
   for(const h of hs){h.dem=planDem(h.strat,0,D);h.eff=Math.min(h.dem,0.5);}
   setPace(F.essai?0.55:0.62);hs[pnum-1].dem=F.essai?0.55:0.62;
   setTimeout(()=>mode!=='intro'&&say(volte?`${race.n}, ${D} mètres. Les chevaux voltent derrière la ligne.`:`${race.n}, ${D} mètres. Les chevaux sont présentés derrière l'autostart.`,true),400);
-  G.iv=volte&&preT===VOLTE_TI&&!!cfg.voltePro;G.vol=volte&&preT===VOLTE_TI&&!G.iv;G.vPick=null;G.player.iv=null;G.player.fs=0;
+  G.iv=volte&&preT===VOLTE_TI&&!!cfg.voltePro;G.vol=volte&&preT===VOLTE_TI&&!G.iv;G.vPick=null;G.player.iv=null;G.player.fs=0;G.vj=G.vol&&F.mode!=='net'&&!G.training;G.vjS=null;if(G.vj)vjInit();
   mode='count';renderSplits();
 }
-function clearRace(){try{ivTape(false);}catch(e){}document.body.classList.remove('essai');const lb=document.getElementById('bLab');if(lb)lb.classList.add('hidden');const lp=document.getElementById('labo');if(lp)lp.classList.add('hidden');
+function clearRace(){try{ivTape(false);}catch(e){}document.body.classList.remove('vjc');{const vu=document.getElementById('vjUI');if(vu)vu.classList.add('hidden');}document.body.classList.remove('essai');const lb=document.getElementById('bLab');if(lb)lb.classList.add('hidden');const lp=document.getElementById('labo');if(lp)lp.classList.add('hidden');
   if(G){G.horses.forEach(h=>disposeHorse(h.mesh));G=null;}
   if(car)scene.remove(car);
   while(poleGroup.children.length)poleGroup.remove(poleGroup.children[0]);
@@ -4154,9 +4187,7 @@ function essaiReins(dt){const T=touch,k=G.simIn;let rL=0,rR=0,held=0;
   G.ess.held=held;return [rL,rR];}
 function essaiControl(dt){const p=G.player,S=SIM,E=G.ess;if(p.finished||p.dq){p.latV=0;p.steer=0;p.spr=false;return;}
   const [rL,rR]=essaiReins(dt),idt=1/Math.max(dt,1e-3),vL=(rL-E.rL)*idt,vR=(rR-E.rR)*idt;E.rL=rL;E.rR=rR;
-  if(G.field&&G.field.mode==='net'&&G.volte&&p.d<150&&!p.galop){ // en ligne, départ volté : le jeu mène ton cheval dans sa ligne jusqu'à 150 m, tout le monde part en ordre
-    p.dem=input.pace=0.84;p.recIn=0;p.spr=false;p.latS=0;p.jerk=0;p.stab=Math.max(p.stab,70);const r=Math.round(p.laneY),ny=p.laneY+(r-p.laneY)*Math.min(1,dt*1.5);p.latV=dt>0?(ny-p.laneY)/dt:0;p.laneY=ny;p.lane=r;p.steer=0;
-    once('netauto','Départ groupé : le jeu tient tes rênes, à toi dans 150 m','gold',2400,30);return;}
+
   // geste sec : la rêne bouge de plus de 3,2 « pleines tractions » par seconde
   // seul un coup de rênes vers soi (tirer brusquement) est un geste sec ; rendre la main, poser ou lever les pouces ne l'est pas
   const hc=E.heldP!==E.held;E.heldP=E.held;const jk=hc?0:Math.max(0,vL-4.5)+Math.max(0,vR-4.5);
@@ -4171,6 +4202,7 @@ function essaiControl(dt){const p=G.player,S=SIM,E=G.ess;if(p.finished||p.dq){p.
   if(ten>0.08)input.pace=Math.max(0.15,input.pace-S.reinSlow*Math.min(1,(ten-0.08)/0.6)*(1+0.8*Math.min(1,p.jerk))*dt);
   p.recIn=Math.max(0,Math.min(1,Math.max(both,ten)*1.4))*(1-Math.min(1,p.jerk));                       // un geste doux calme mieux qu'un geste sec
   p.dem=input.pace;input.lastW=input.pace;
+  if(G.volte&&p.d<150&&!p.galop&&!G.training){if(input.pace<0.84)setPace(0.84);p.dem=Math.max(p.dem,0.84);p.recIn=0;once('lanceV','Départ lancé : dirige à gauche ou à droite, rênes libres dans 150 m','gold',2600,60);} /* pas de frein au départ : personne ne bloque ceux de derrière */
   p.spr=false;if(G.simIn&&G.simIn.spr&&!p.plugs&&!p.galop&&G.D-p.d<=PLUG_FROM){p.plugs=true;p.plugT=G.t;G.ess.plugD=G.D-p.d;}
   let steer=Math.abs(one)>0.08?Math.sign(one)*Math.min(1,(Math.abs(one)-0.08)*1.6*S.reinSens):0;steer*=(typeof DIR==='number'?DIR:1);
   p.latS=(p.latS||0)+(steer*(1.0+0.6*(p.man==null?0.5:p.man))-(p.latS||0))*Math.min(1,dt/0.45);
@@ -4321,7 +4353,8 @@ function update(dt){
   if(G.paused)return;
   if(mode==='count'){
     G.count-=dt;const tau=Math.max(0,G.count);
-    if(G.volte){
+    if(G.vj)vjTick(dt);
+    else if(G.volte){
       for(const h of G.horses){if(G.iv&&h===G.player&&!h.dq){if(!h.iv&&tau<=IV_CTRL){ivStart(h,tau);toast('Les chevaux sont prêts : à toi ! Touche PARTIR pour monter en piste','gold',2600);say('Les chevaux sont prêts.',true);}
         if(h.iv){ivTick(h,dt,tau);continue;}}
         const c=voltePos(h,tau);h.vw=c;h.speed=c.speed;}
@@ -4330,9 +4363,11 @@ function update(dt){
     const vs=G.preT-G.count,vl=!G.volte?G.race.lab:vs<3.5?'Les chevaux s’éloignent du départ':vs<7?'La volte… demi-tour !':'Ils reviennent vers la ligne, prends les rênes !';
     const PI=G.player&&G.player.iv;if(G.iv&&PI){const L=Math.max(0,G.player.base-PI.d),ph=PI.ph;
       c.innerHTML=`<div style="font-size:${G.count<=5.4?54:30}px">${G.count>0.4?Math.ceil(G.count-0.4):'TOP'}</div><small>${ph==='wait'?'Dans le dégagement… touche PARTIR pour monter en piste':ph==='climb'?'Rênes : plus haut ou plus bas · puis VOLTER':ph==='turn'?'Il volte…':`Ligne à ${Math.round(L)} m · ne casse pas l’élastique !`}</small>`;}
+    else if(G.vj){const S=G.vjS,ph=S.ph;vjUI();const big=ph==='pick'?'Où veux-tu monter ?':ph==='wait'?'À toi de volter !':ph==='turn'?'Ils voltent…':'Ils montent en piste…',sm=ph==='pick'?'Choisis ta hauteur dans la piste':ph==='wait'?'Touche VOLTER quand tu veux':ph==='turn'?'Tout le peloton tourne ensemble':'Chacun prend sa place sur la largeur';
+      c.innerHTML=ph==='go'?`<div style="font-size:${G.count<=5.4?54:30}px">${G.count>0.4?Math.ceil(G.count-0.4):'TOP'}</div><small>Ils reviennent lancés vers l’élastique…</small>`:`<div style="font-size:24px">${big}</div><small>${sm}</small>`;}
     else if(G.vol){const ok=vPickOpen();c.innerHTML=`<div style="font-size:${G.count<=5.4?54:30}px">${G.count>0.4?Math.ceil(G.count-0.4):'TOP'}</div><small>${ok?'Choisis ta place au départ':G.count>0.4?'Il volte avec les autres… prends les rênes au top !':'Partez !'}</small>`;}
     else c.innerHTML=G.count>3.4?`<div style="font-size:26px">${G.race.n}</div><small>${vl}</small>`:(G.count>0.4?Math.ceil(G.count-0.4):'GO')+`<small>${G.volte?'Départ volté':'Départ à l’autostart'}</small>`;
-    if(G.count<=0){mode='run';c.classList.add('hidden');ivTape(false);{const vp=document.getElementById('vPick');if(vp)vp.classList.add('hidden');}for(const h of G.horses){const I=h.iv;h.vw=null;
+    if(G.count<=0){mode='run';c.classList.add('hidden');ivTape(false);{const vu=document.getElementById('vjUI');if(vu)vu.classList.add('hidden');document.body.classList.remove('vjc');}{const vp=document.getElementById('vPick');if(vp)vp.classList.add('hidden');}for(const h of G.horses){const I=h.iv;h.vw=null;
         if(I){h.d=Math.max(h.base-30,I.d);h.speed=I.ph==='go'?I.v:Math.min(I.v,4);h.laneY=Math.max(0,Math.min(LANES-1,(I.off-1)/LW));h.lane=Math.round(h.laneY);h.iv=null;
           const gap=h.base-h.d;toast(gap<4?'Volte parfaite, il part lancé !':gap<15?`Bon départ, ${Math.round(gap)} m à reprendre`:`Volte trop tardive : ${Math.round(gap)} m de retard`,gap<15?'gold':'',1800);continue;}
         h.d=G.volte&&h.vD!=null?h.vD:h.base;h.speed=G.training&&!G.training.lance?0:(G.volte?13.2:12);if(G.volte&&!G.training){h.eff=Math.max(h.eff||0,0.74);h.dem=Math.max(h.dem||0,0.74);if(h.player){setPace(Math.max(input.pace,0.8));h.dem=input.pace;}}} /* volte : chevaux lancés sur la ligne, qui continuent d'accélérer */G.carD=G.training?-1e6:3.6;toast('Partez !','gold',900);say(G.training?'Top chrono !':G.field&&G.field.mode==='pda'?`Départ du ${G.race.n} !`:`Et c'est parti pour le ${G.race.n} !`,true);}
@@ -4346,6 +4381,7 @@ function update(dt){
   G.t+=dt;const p=G.player;
   if(G.essai)essaiControl(dt);else playerControl(dt);
   for(const h of G.horses)if(!h.player&&!h.net)aiThink(h,dt);
+  if(G.volte&&!G.training)for(const h of G.horses)if(!h.player&&!h.net&&!h.dq&&!h.galop&&h.d<150)h.dem=Math.max(h.dem,0.8);
   const order=G.horses.slice().sort((a,b)=>b.d-a.d);for(const h of order)if(!h.net)step(h,dt);
   if(G.field&&G.field.mode==='net')netTick(dt);
   if(G.training)trainingTick(dt);
@@ -4442,6 +4478,10 @@ const camPos=new THREE.Vector3(0,5,0),camLook=new THREE.Vector3(),tmpV=new THREE
 let camInit=false,G_orbit=0.6;
 function updateCamera(dt){
   if(mode==='intro'&&G){introCam(dt);return;}
+  if(mode==='count'&&G&&G.vj&&G.vjS&&G.player.vj){const por=window.innerWidth<window.innerHeight,S=G.vjS,H=G.horses,p=G.player.vj;let cd=0,co=0;for(const h of H){cd+=h.vj.d;co+=h.vj.o;}cd/=H.length;co/=H.length;
+    if(S.ph!=='go'){const a=ivFrame(cd-(por?30:26),co*0.4+TRACK_W*0.2),b=ivFrame(cd+(por?8:6),co);tmpV.set(a.x,a.y+(por?38:30),a.z);tmpL.set(b.x,b.y,b.z);} // vue haute sur tout le peloton : dégagement, montée, volte
+    else{const a=ivFrame(p.d-(por?16:13),p.o),b=ivFrame(p.d+(por?26:22),p.o);tmpV.set(a.x,a.y+(por?9:7),a.z);tmpL.set(b.x,b.y+1,b.z);} // retour vers la ligne : derrière ton cheval
+    if(typeof POV!=='undefined'&&POV&&POV.g)POV.g.visible=false;G.player.mesh.root.visible=true;if(!G.ivCam){camPos.copy(tmpV);camLook.copy(tmpL);G.ivCam=1;}camPos.lerp(tmpV,1-Math.exp(-dt*2.2));camLook.lerp(tmpL,1-Math.exp(-dt*3));camera.position.copy(camPos);camera.lookAt(camLook);setFov(por?74:60,dt,false);return;}
   if(mode==='count'&&G&&((G.iv&&G.player.iv)||G.vol)&&G.player.vw){const por=window.innerWidth<window.innerHeight,w=G.player.vw,I=G.player.iv||(()=>{const RO=volteOff(G_vN||8),c0=posD(VOLTE_RD,RO);return {d:Math.min(G.player.base,VOLTE_RD+(w.x-c0.x)*c0.hx*DIR+(w.z-c0.z)*c0.hz*DIR)};})();
     // vue haute, calée sur la piste : on voit tout le peloton monter, la ligne et l'élastique devant
     const f=ivFrame(I.d,TRACK_W*0.5),ld=Math.min(I.d+(por?30:24),G.player.base+6),g=ivFrame(ld,TRACK_W*0.45),nl=Math.hypot(f.nx,f.nz)||1;
@@ -4555,7 +4595,7 @@ const _bz=(a,b,c,d,t,o)=>{const m=1-t;return o.set(m*m*m*a.x+3*m*m*t*b.x+3*m*t*t
 function ovRib(me,A,B,C,D,w){const n=me.userData.n,P=me.geometry.attributes.position,pts=[];for(let i=0;i<=n;i++)pts.push(_bz(A,B,C,D,i/n,new THREE.Vector3()));
   for(let i=0;i<=n;i++){const a=pts[Math.max(0,i-1)],b=pts[Math.min(n,i+1)],tx=b.x-a.x,ty=b.y-a.y,l=Math.hypot(tx,ty)||1,sx=-ty/l*w/2,sy=tx/l*w/2,p=pts[i];P.setXYZ(i*2,p.x-sx,p.y-sy,p.z);P.setXYZ(i*2+1,p.x+sx,p.y+sy,p.z);}
   P.needsUpdate=true;me.geometry.computeBoundingSphere();return pts;}
-function ovRender(dt){if(!(G&&G.essai&&(mode==='run'||mode==='count'||mode==='end')))return;const O=ovBuild();if(!O)return;
+function ovRender(dt){if(!(G&&G.essai&&(mode==='run'||mode==='count'||mode==='end')))return;if(mode==='count'&&G.vj)return; /* pendant la volte jouée : vue haute, pas de mains au premier plan */const O=ovBuild();if(!O)return;
   const w=renderer.domElement.clientWidth||innerWidth,hgt=renderer.domElement.clientHeight||innerHeight,por=w<hgt;O.cam.aspect=w/hgt;O.cam.updateProjectionMatrix();
   const E=G.ess||{},p=G.player,ph=(p&&p.phase)||0,bob=Math.sin(ph*2)*0.012,V=(x,y,z)=>new THREE.Vector3(x,y,z);
   {const t=E.held?(E.ten||0):0,M=O.upM,pu=(Math.sin(performance.now()/260)+1)/2; // les rênes elles-mêmes servent de jauge : vertes rendues, orange tirées, dorées si les pouces ne sont pas posés
