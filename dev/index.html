@@ -3,7 +3,7 @@
 <head><base href="../"><meta name="robots" content="noindex,nofollow"><script>window.TM_DEV=1</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Trot Master"><meta property="og:type" content="website"><meta property="og:title" content="Trot Master — version de test"><meta property="og:description" content="Course • Stratégie • Passion. Pilote ton trotteur, de Montmirail au Prix d’Amérique. Clique et joue, sans téléchargement."><meta property="og:image" content="https://lvk1976.github.io/Trot-master/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:url" content="https://lvk1976.github.io/Trot-master/"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://lvk1976.github.io/Trot-master/og.jpg"><meta name="description" content="Course • Stratégie • Passion. Le jeu de trot attelé et monté."><title>Trot Master</title><meta http-equiv="Cache-Control" content="no-cache"><script>window.TM_BUILD='20261209182018';(function(){function nv(cb){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(j){if(j&&j.v&&j.v!==window.TM_BUILD)cb(j.v);}).catch(function(){});}catch(e){}}function go(v){var u=new URL(location.href);if(u.searchParams.get('v')===v)return;u.searchParams.set('v',v);location.replace(u.toString());}nv(go);document.addEventListener('visibilitychange',function(){if(document.hidden)return;nv(function(v){if(document.getElementById('tmUpd'))return;var b=document.createElement('button');b.id='tmUpd';b.textContent='🔄 Nouvelle version du jeu : touche pour mettre à jour';b.style.cssText='position:fixed;left:50%;top:calc(8px + env(safe-area-inset-top));transform:translateX(-50%);z-index:9999;background:#f2be3c;color:#1a1205;border:0;border-radius:20px;padding:9px 16px;font:800 13px system-ui;box-shadow:0 4px 14px rgba(0,0,0,.4)';b.onclick=function(){go(v);};document.body.appendChild(b);});});})();</script>
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Trot Master"><meta property="og:type" content="website"><meta property="og:title" content="Trot Master — version de test"><meta property="og:description" content="Course • Stratégie • Passion. Pilote ton trotteur, de Montmirail au Prix d’Amérique. Clique et joue, sans téléchargement."><meta property="og:image" content="https://lvk1976.github.io/Trot-master/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:url" content="https://lvk1976.github.io/Trot-master/"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://lvk1976.github.io/Trot-master/og.jpg"><meta name="description" content="Course • Stratégie • Passion. Le jeu de trot attelé et monté."><title>Trot Master</title><meta http-equiv="Cache-Control" content="no-cache"><script>window.TM_BUILD='20261209183937';(function(){function nv(cb){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(j){if(j&&j.v&&j.v!==window.TM_BUILD)cb(j.v);}).catch(function(){});}catch(e){}}function go(v){var u=new URL(location.href);if(u.searchParams.get('v')===v)return;u.searchParams.set('v',v);location.replace(u.toString());}nv(go);document.addEventListener('visibilitychange',function(){if(document.hidden)return;nv(function(v){if(document.getElementById('tmUpd'))return;var b=document.createElement('button');b.id='tmUpd';b.textContent='🔄 Nouvelle version du jeu : touche pour mettre à jour';b.style.cssText='position:fixed;left:50%;top:calc(8px + env(safe-area-inset-top));transform:translateX(-50%);z-index:9999;background:#f2be3c;color:#1a1205;border:0;border-radius:20px;padding:9px 16px;font:800 13px system-ui;box-shadow:0 4px 14px rgba(0,0,0,.4)';b.onclick=function(){go(v);};document.body.appendChild(b);});});})();</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" crossorigin="anonymous"></script>
 <script src="assets/human_data.js?v=1"></script>
 <script src="assets/jockey_data.js?v=1"></script>
@@ -1998,7 +1998,7 @@ function personGeo(hh){ // silhouette lisse (jambes, buste, épaules), centrée,
   const pr=[[0.001,0],[0.11,0],[0.13,0.42],[0.17,0.5],[0.21,0.72],[0.23,0.84],[0.19,0.92],[0.07,0.96],[0.001,0.97]].map(([r,y])=>new THREE.Vector2(r,y*hh-hh/2));
   return new THREE.LatheGeometry(pr,8);}
 // ---------- foule : vrais gens dessinés (vêtements, chapeaux, écharpes), en panneaux tournés vers la caméra, animés ----------
-const CROWD={u:{uT:{value:0},uEx:{value:0.1},uLight:{value:1},uCam:{value:new THREE.Vector3()},uMap:{value:null}},tex:null,geo:null};
+const CROWD={u:{uNear:{value:0},uT:{value:0},uEx:{value:0.1},uLight:{value:1},uCam:{value:new THREE.Vector3()},uMap:{value:null}},tex:null,geo:null};
 function crowdRng(s){return ()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
 function crowdAtlas(){ /* public d'été décontracté (d'après la maquette Figma « Spectateurs ») : 64 personnes × 2 poses (calme / joie modérée), vues de face ET de dos ; cellules 64×128 */
   if(CROWD.tex)return CROWD.tex;
@@ -2065,10 +2065,11 @@ function crowdMesh(list){ // list : [x, y, z, hauteur, ferveur 0..1]
     vertexShader:`#include <common>
 #include <fog_pars_vertex>
 #include <logdepthbuf_pars_vertex>
-attribute vec4 aV;attribute vec2 aF;uniform float uT;uniform float uEx;uniform vec3 uCam;varying vec2 vUv;varying float vSh;
+attribute vec4 aV;attribute vec2 aF;uniform float uT;uniform float uNear;uniform float uEx;uniform vec3 uCam;varying vec2 vUv;varying float vSh;
 void main(){
  vec4 c4=modelMatrix*instanceMatrix*vec4(0.,0.,0.,1.);vec3 c=c4.xyz;
  float sx=length(instanceMatrix[0].xyz),sy=length(instanceMatrix[1].xyz);
+ if(uNear>0.&&length((uCam-c).xz)<uNear){gl_Position=vec4(2.,2.,2.,1.);return;} /* vue tribune : pas de têtes collées à la caméra */
  vec3 d=uCam-c;d.y=0.;d=normalize(d+vec3(0.0001,0.,0.0001));vec3 r=vec3(d.z,0.,-d.x);
  float ex=clamp(uEx*aV.z,0.,1.),ph=aV.y*6.2832;
  vec3 fw=normalize((modelMatrix*vec4(aF.x,0.,aF.y,0.)).xyz+vec3(0.00001));float bk=step(dot(fw.xz,d.xz),0.4)*step(0.01,length(aF)); /* la caméra est derrière eux : on les voit de dos, regardant la piste */
@@ -2093,11 +2094,11 @@ void main(){
  gl_FragColor=vec4(t.rgb*vSh*uLight,1.);
  #include <fog_fragment>
 }`});
-  for(const k of ['uT','uEx','uLight','uCam','uMap'])mat.uniforms[k]=CROWD.u[k]; // partagés : une seule mise à jour par image
+  for(const k of ['uT','uEx','uLight','uCam','uMap','uNear'])mat.uniforms[k]=CROWD.u[k]; // partagés : une seule mise à jour par image
   const m=new THREE.InstancedMesh(g,mat,n),M=new THREE.Matrix4();
   list.forEach(([px,py,pz,h,fv],i)=>{M.makeScale(h*0.5,h,1);M.setPosition(px,py,pz);m.setMatrixAt(i,M);aV[i*4]=Math.floor(Math.random()*64);aV[i*4+1]=Math.random();aV[i*4+2]=fv==null?1:fv;aV[i*4+3]=0;});
   g.setAttribute('aV',new THREE.InstancedBufferAttribute(aV,4));g.setAttribute('aF',new THREE.InstancedBufferAttribute(new Float32Array(n*2),2));m.frustumCulled=false;m.instanceMatrix.needsUpdate=true;
-  const st=Math.max(1,Math.floor(n/120));(CROWD.ms=CROWD.ms||[]).push({m,loc:list.filter((_,i)=>i%st===0).map(q=>new THREE.Vector3(q[0],q[1],q[2])),all:list.map(q=>[q[0],q[2]]),pts:null,faced:0});return m;}
+  m.userData.crowd=1;const st=Math.max(1,Math.floor(n/120));(CROWD.ms=CROWD.ms||[]).push({m,loc:list.filter((_,i)=>i%st===0).map(q=>new THREE.Vector3(q[0],q[1],q[2])),all:list.map(q=>[q[0],q[2]]),pts:null,faced:0});return m;}
 function crowdNear(){const ms=CROWD.ms;if(!ms||!ms.length)return 1e9;let dm=1e9;const cp=camera.position;
   for(let i=ms.length-1;i>=0;i--){const E=ms[i];let r=E.m,gd=0;while(r.parent&&gd++<40)r=r.parent;if(r!==scene){if(!E.m.parent&&E.seen)ms.splice(i,1);continue;}E.seen=1;
     if(!E.pts){E.m.updateWorldMatrix(true,false);E.pts=E.loc.map(v=>v.clone().applyMatrix4(E.m.matrixWorld));}
@@ -2844,7 +2845,7 @@ function M3(geo,mat,pos,rot){const m=new THREE.Mesh(geo,mat);m.position.set(pos[
    const fl=new THREE.Mesh(new THREE.PlaneGeometry(0.45,0.28),new THREE.MeshStandardMaterial({color:0xb3262f,side:THREE.DoubleSide,roughness:.6}));fl.rotation.y=Math.PI/2;fl.position.set(0,4.55,0.23);pg.add(fl);
    for(const sx of [-1,1])pg.add(M3(new THREE.BoxGeometry(0.08,0.75,0.08),wh,[sx*1.05,0.38,0]));
   }
-  pg.rotation.y=ang;pg.position.set(t1.x,t1.y||0,t1.z);VG.add(pg);}
+  pg.userData.fpost=1;pg.rotation.y=ang;pg.position.set(t1.x,t1.y||0,t1.z);VG.add(pg);}
 }
 {const t=trackPos(FINISH_P-90*DIR,-26),g=new THREE.Group();const steel=SM({color:0x2a2e33,roughness:.5,metalness:.5});
  const fr=new THREE.Mesh(new THREE.BoxGeometry(17,10,0.8),steel);fr.position.y=11;g.add(fr);
@@ -4566,7 +4567,20 @@ function finishRace(){
 /* ================= CAMERA ================= */
 const camPos=new THREE.Vector3(0,5,0),camLook=new THREE.Vector3(),tmpV=new THREE.Vector3(),tmpL=new THREE.Vector3();
 let camInit=false,G_orbit=0.6;
-function updateCamera(dt){
+/* place de la caméra « tribune » à l'arrivée : la plus belle place d'où l'on voit vraiment le poteau (rien entre les deux : toit de tribune, panneau, talus…) */
+function finishCam(por){if(G.fcP&&G.fcP.por===por)return G.fcP;const P=posD(G.D,-1.15),tgt=new THREE.Vector3(P.x,(P.y||0)+1.6,P.z),rc=new THREE.Raycaster(),_c=(rc.camera=camera),ex=new Set(G.horses.map(h=>h.mesh&&h.mesh.root).filter(Boolean));
+  const ok=o=>{let r=o;while(r){if(ex.has(r)||r.userData&&(r.userData.crowd||r.userData.fpost))return false;if(r.visible===false)return false;r=r.parent;}if(o.isSprite||o.isPoints||o.isLine)return false;const m=o.material;if(m&&!Array.isArray(m)&&m.transparent&&m.opacity<0.5)return false;return true;};
+  const C=[];for(const o of (por?[20,16,13,10,7,4.5]:[16,13,10,7,4.5]))for(const h of [por?9:7.5,5.5,3.8])for(const dd of [0,-8,8,-16])C.push([dd,o,h]);
+  let best=null;scene.updateMatrixWorld(true);
+  const T=[[0,-1.15,1.6],[0,-1.15,6.5],[0,TRACK_W*0.5,1.5],[0,TRACK_W*0.5,6],[-9,TRACK_W*0.4,4.5],[9,TRACK_W*0.4,4.5],[-9,-1,1.5],[9,-1,1.5]].map(([a,b,c])=>{const q=posD(G.D+a,b);return new THREE.Vector3(q.x,(q.y||0)+c,q.z);}); // le poteau, le haut et les côtés de l'image
+  for(const [dd,o,h] of C){const S=posD(G.D+dd,TRACK_W+o),cam=new THREE.Vector3(S.x,(S.y||0)+h,S.z);let hit=false;
+    const TU=[T[0],T[4],T[5]].map(q=>{const v=q.clone(),hd=Math.hypot(v.x-cam.x,v.z-cam.z);v.y=cam.y+0.2*hd;return v;}); /* le haut de l'image : panneaux, toits */
+    for(const tp of T.concat(TU)){const dir=tp.clone().sub(cam),L=dir.length();rc.set(cam,dir.normalize());rc.near=0.3;rc.far=Math.max(0.5,L-0.8);
+      try{for(const it of rc.intersectObjects(scene.children,true))if(ok(it.object)){hit=true;break;}}catch(e){}if(hit)break;}
+    if(!hit){best={x:cam.x,y:cam.y,z:cam.z,por};break;}}
+  if(!best){const S=posD(G.D,TRACK_W+4.5);best={x:S.x,y:(S.y||0)+3.5,z:S.z,por};}
+  G.fcP=best;return best;}
+function updateCamera(dt){CROWD.u.uNear.value=(G&&(G.fcIn===1||mode==='replay'))?11:0;
   if(mode==='intro'&&G){introCam(dt);return;}
   if(mode==='count'&&G&&G.vj&&G.vjS&&G.player.vj){const por=window.innerWidth<window.innerHeight,S=G.vjS,H=G.horses,p=G.player.vj;let cd=0,co=0;for(const h of H){cd+=h.vj.d;co+=h.vj.o;}cd/=H.length;co/=H.length;
     if(S.ph!=='go'){const a=ivFrame(cd-(por?30:26),co*0.4+TRACK_W*0.2),b=ivFrame(cd+(por?8:6),co);tmpV.set(a.x,a.y+(por?38:30),a.z);tmpL.set(b.x,b.y,b.z);} // vue haute sur tout le peloton : dégagement, montée, volte
@@ -4586,12 +4600,12 @@ function updateCamera(dt){
     if(!portrait){tmpV.setFromMatrixColumn(camera.matrixWorld,0);camera.position.addScaledVector(tmpV,1.9);}
     else{tmpV.setFromMatrixColumn(camera.matrixWorld,1);camera.position.addScaledVector(tmpV,-2.2);}
     setFov(60,dt,true);return;}
-  if(mode==='replay'&&G&&G.rp){const L=G.horses[G.rp.lead],fp=lapP(G.D),C=posD(G.D,TRACK_W+(portrait?20:16)),T=posD(Math.min(Math.max(L.d,G.D-30),G.D+6)*0.5+G.D*0.5,laneOff(L.laneY||0)*0.5);
-    tmpV.set(C.x,C.y+(portrait?9:7.5),C.z);tmpL.set(T.x,T.y+1.4,T.z);if(!camInit){camPos.copy(tmpV);camLook.copy(tmpL);camInit=true;}camPos.lerp(tmpV,1-Math.exp(-dt*4));camLook.lerp(tmpL,1-Math.exp(-dt*5));
+  if(mode==='replay'&&G&&G.rp){const L=G.horses[G.rp.lead],fp=lapP(G.D),C=finishCam(portrait),T=posD(Math.min(Math.max(L.d,G.D-30),G.D+6)*0.5+G.D*0.5,laneOff(L.laneY||0)*0.5);
+    tmpV.set(C.x,C.y,C.z);tmpL.set(T.x,T.y+1.4,T.z);if(!camInit){camPos.copy(tmpV);camLook.copy(tmpL);camInit=true;}camPos.lerp(tmpV,1-Math.exp(-dt*4));camLook.lerp(tmpL,1-Math.exp(-dt*5));
     camera.position.copy(camPos);camera.lookAt(camLook);setFov(portrait?46:26,dt,false);G.player.mesh.drv.visible=true;G.player.mesh.root.visible=true;return;}
   if((mode==='run'||mode==='end')&&G&&!G.training&&!G.labo){const ld=leader(),rem=G.D-ld.d,nw=performance.now()/1000; /* arrivée vue de la tribune, face au poteau */
     if(G.fcS==null&&mode==='run'&&rem<16&&rem>-3)G.fcS=nw;if(G.fcS!=null&&G.fcE==null&&G.horses.some(o=>o.finished&&!o.dq))G.fcE=nw+2.6;
-    if(G.fcS!=null&&(G.fcE==null||nw<G.fcE)&&nw-G.fcS<9){const S=posD(G.D,TRACK_W+(portrait?20:16)),P=posD(G.D,-1.15);tmpV.set(S.x,(S.y||0)+(portrait?9:7.5),S.z);tmpL.set(P.x,(P.y||0)+1.5,P.z);
+    if(G.fcS!=null&&(G.fcE==null||nw<G.fcE)&&nw-G.fcS<9){const S=finishCam(portrait),P=posD(G.D,-1.15);tmpV.set(S.x,S.y,S.z);tmpL.set(P.x,(P.y||0)+1.5,P.z);
       if(!G.fcIn){G.fcIn=1;camPos.copy(tmpV);camLook.copy(tmpL);setFov(portrait?46:26,dt,true);}camPos.lerp(tmpV,1-Math.exp(-dt*6));camLook.lerp(tmpL,1-Math.exp(-dt*6));camera.position.copy(camPos);camera.lookAt(camLook);setFov(portrait?46:26,dt,false);
       G.player.mesh.drv.visible=true;G.player.mesh.root.visible=true;for(const o of G.horses)if(o.label)o.label.visible=false;return;}
     if(G.fcIn===1){G.fcIn=2;camInit=false;}}
@@ -4691,7 +4705,7 @@ const _bz=(a,b,c,d,t,o)=>{const m=1-t;return o.set(m*m*m*a.x+3*m*m*t*b.x+3*m*t*t
 function ovRib(me,A,B,C,D,w){const n=me.userData.n,P=me.geometry.attributes.position,pts=[];for(let i=0;i<=n;i++)pts.push(_bz(A,B,C,D,i/n,new THREE.Vector3()));
   for(let i=0;i<=n;i++){const a=pts[Math.max(0,i-1)],b=pts[Math.min(n,i+1)],tx=b.x-a.x,ty=b.y-a.y,l=Math.hypot(tx,ty)||1,sx=-ty/l*w/2,sy=tx/l*w/2,p=pts[i];P.setXYZ(i*2,p.x-sx,p.y-sy,p.z);P.setXYZ(i*2+1,p.x+sx,p.y+sy,p.z);}
   P.needsUpdate=true;me.geometry.computeBoundingSphere();return pts;}
-function ovRender(dt){if(!(G&&G.essai&&(mode==='run'||mode==='count'||mode==='end')))return;if(mode==='count'&&G.vj)return; /* pendant la volte jouée : vue haute, pas de mains au premier plan */const O=ovBuild();if(!O)return;
+function ovRender(dt){if(!(G&&G.essai&&(mode==='run'||mode==='count'||mode==='end')))return;if(mode==='count'&&G.vj)return;if(G.fcIn===1)return; /* vue tribune à l'arrivée : pas de mains ; pendant la volte jouée : vue haute, pas de mains au premier plan */const O=ovBuild();if(!O)return;
   const w=renderer.domElement.clientWidth||innerWidth,hgt=renderer.domElement.clientHeight||innerHeight,por=w<hgt;O.cam.aspect=w/hgt;O.cam.updateProjectionMatrix();
   const E=G.ess||{},p=G.player,ph=(p&&p.phase)||0,bob=Math.sin(ph*2)*0.012,V=(x,y,z)=>new THREE.Vector3(x,y,z);
   {const t=E.held?(E.ten||0):0,M=O.upM,pu=(Math.sin(performance.now()/260)+1)/2; // les rênes elles-mêmes servent de jauge : vertes rendues, orange tirées, dorées si les pouces ne sont pas posés
