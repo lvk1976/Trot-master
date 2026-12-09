@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Trot Master"><meta property="og:type" content="website"><meta property="og:title" content="Trot Master — version de test"><meta property="og:description" content="Course • Stratégie • Passion. Pilote ton trotteur, de Montmirail au Prix d’Amérique. Clique et joue, sans téléchargement."><meta property="og:image" content="https://lvk1976.github.io/Trot-master/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:url" content="https://lvk1976.github.io/Trot-master/"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://lvk1976.github.io/Trot-master/og.jpg"><meta name="description" content="Course • Stratégie • Passion. Le jeu de trot attelé et monté."><title>Trot Master</title><meta http-equiv="Cache-Control" content="no-cache"><script>window.TM_BUILD='20261210002327';(function(){function nv(cb){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(j){if(j&&j.v&&j.v!==window.TM_BUILD)cb(j.v);}).catch(function(){});}catch(e){}}function go(v){var u=new URL(location.href);if(u.searchParams.get('v')===v)return;u.searchParams.set('v',v);location.replace(u.toString());}nv(go);document.addEventListener('visibilitychange',function(){if(document.hidden)return;nv(function(v){if(document.getElementById('tmUpd'))return;var b=document.createElement('button');b.id='tmUpd';b.textContent='🔄 Nouvelle version du jeu : touche pour mettre à jour';b.style.cssText='position:fixed;left:50%;top:calc(8px + env(safe-area-inset-top));transform:translateX(-50%);z-index:9999;background:#f2be3c;color:#1a1205;border:0;border-radius:20px;padding:9px 16px;font:800 13px system-ui;box-shadow:0 4px 14px rgba(0,0,0,.4)';b.onclick=function(){go(v);};document.body.appendChild(b);});});})();</script>
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Trot Master"><meta property="og:type" content="website"><meta property="og:title" content="Trot Master — version de test"><meta property="og:description" content="Course • Stratégie • Passion. Pilote ton trotteur, de Montmirail au Prix d’Amérique. Clique et joue, sans téléchargement."><meta property="og:image" content="https://lvk1976.github.io/Trot-master/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:url" content="https://lvk1976.github.io/Trot-master/"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://lvk1976.github.io/Trot-master/og.jpg"><meta name="description" content="Course • Stratégie • Passion. Le jeu de trot attelé et monté."><title>Trot Master</title><meta http-equiv="Cache-Control" content="no-cache"><script>window.TM_BUILD='20261210003339';(function(){function nv(cb){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(j){if(j&&j.v&&j.v!==window.TM_BUILD)cb(j.v);}).catch(function(){});}catch(e){}}function go(v){var u=new URL(location.href);if(u.searchParams.get('v')===v)return;u.searchParams.set('v',v);location.replace(u.toString());}nv(go);document.addEventListener('visibilitychange',function(){if(document.hidden)return;nv(function(v){if(document.getElementById('tmUpd'))return;var b=document.createElement('button');b.id='tmUpd';b.textContent='🔄 Nouvelle version du jeu : touche pour mettre à jour';b.style.cssText='position:fixed;left:50%;top:calc(8px + env(safe-area-inset-top));transform:translateX(-50%);z-index:9999;background:#f2be3c;color:#1a1205;border:0;border-radius:20px;padding:9px 16px;font:800 13px system-ui;box-shadow:0 4px 14px rgba(0,0,0,.4)';b.onclick=function(){go(v);};document.body.appendChild(b);});});})();</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" crossorigin="anonymous"></script>
 <script src="assets/human_data.js?v=1"></script>
 <script src="assets/jockey_data.js?v=1"></script>
@@ -3147,8 +3147,8 @@ function animHorse(hm,h,dt){
   for(const w of hm.wheels)w.rotation.z-=v*dt*ts/0.36;
   if(hm.whip){ // whip stroke: lift, then snap down towards the flank, then back
     const t=h.whip>0?1-h.whip/1.0:1;let z=0,x=0;
-    if(t<0.18){const k=t/0.18;z=0.55*k;x=-0.15*k;}else if(t<0.34){const k=(t-0.18)/0.16;z=0.55-1.45*k;x=-0.15+0.45*k;}else if(t<0.8){const k=(t-0.34)/0.46;z=-0.9*(1-k);x=0.3*(1-k);}
-    if(hm.monte)z=-z;hm.whip.rotation.z+=(z-hm.whip.rotation.z)*Math.min(1,dt*30);hm.whip.rotation.x+=(x-hm.whip.rotation.x)*Math.min(1,dt*30);}
+    if(t<0.22){const k=t/0.22;z=1.05*k;x=0.9*k;}else if(t<0.38){const k=(t-0.22)/0.16;z=1.05-2.0*k;x=0.9+0.3*k;}else if(t<0.85){const k=(t-0.38)/0.47;z=-0.95*(1-k);x=1.2*(1-k);}
+    if(hm.monte)z=-z;hm.whip.rotation.z+=(z-hm.whip.rotation.z)*Math.min(1,dt*30);hm.whip.rotation.x+=(-x-hm.whip.rotation.x)*Math.min(1,dt*30);}
   // victoire : le driver lève le bras, cravache au poing, et l'agite
   if(hm.drv&&hm.drv.userData.joy&&G){const won=h.finished&&!h.dq&&G.horses.every(o=>o===h||!o.finished||o.dq||o.finishTime>=h.finishTime),J=hm.drv.userData.joy;
     hm.joyK=(hm.joyK||0)+((won?1:0)-(hm.joyK||0))*Math.min(1,dt*(won?2.2:4));hm.joyT=(hm.joyT||0)+dt;const k=hm.joyK*(1+0.1*Math.sin(hm.joyT*7)*hm.joyK);J.value=k;
@@ -3449,21 +3449,23 @@ function buildHorseReal(o){
 function dynTube(n,rad,mat){const R=4,pos=new Float32Array((n+1)*R*3),idx=[];for(let i=0;i<n;i++)for(let j=0;j<R;j++){const a=i*R+j,b=i*R+(j+1)%R,c=a+R,d=b+R;idx.push(a,c,b,b,c,d);}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setIndex(idx);const m=new THREE.Mesh(g,mat);m.frustumCulled=false;m.userData.dt={n,R,rad};return m;}
 const _dv=[0,1,2,3,4,5].map(()=>new THREE.Vector3()),_dt=new THREE.Vector3(),_da=new THREE.Vector3(),_db=new THREE.Vector3(),_dp=new THREE.Vector3(),_dup=new THREE.Vector3(0,1,0);
-function dynTubeSet(m,pts){const {n,R,rad}=m.userData.dt,cv=m.userData.cv||(m.userData.cv=new THREE.CatmullRomCurve3(pts.map(p=>p.clone())));for(let i=0;i<pts.length;i++)cv.points[i].copy(pts[i]);
-  const P=m.geometry.attributes.position.array;for(let i=0;i<=n;i++){cv.getPoint(i/n,_dp);cv.getTangent(i/n,_dt);_da.crossVectors(_dt,_dup);if(_da.lengthSq()<1e-8)_da.set(0,0,1);_da.normalize();_db.crossVectors(_da,_dt).normalize();
+function dynTubeSet(m,pts){const {n,R,rad}=m.userData.dt,P=m.geometry.attributes.position.array,np=pts.length,cl=[0];for(let i=1;i<np;i++)cl.push(cl[i-1]+pts[i].distanceTo(pts[i-1]));const tot=cl[np-1]||1;let seg=0;
+  for(let i=0;i<=n;i++){const L=tot*i/n;while(seg<np-2&&cl[seg+1]<L)seg++;const l0=cl[seg],l1=cl[seg+1],u=l1>l0?(L-l0)/(l1-l0):0;_dp.copy(pts[seg]).lerp(pts[seg+1],u);_dt.subVectors(pts[seg+1],pts[seg]).normalize();
+    _da.crossVectors(_dt,_dup);if(_da.lengthSq()<1e-8)_da.set(0,0,1);_da.normalize();_db.crossVectors(_da,_dt).normalize();
     for(let j=0;j<R;j++){const th=j/R*Math.PI*2,c=Math.cos(th)*rad,sn=Math.sin(th)*rad,k=(i*R+j)*3;P[k]=_dp.x+_da.x*c+_db.x*sn;P[k+1]=_dp.y+_da.y*c+_db.y*sn;P[k+2]=_dp.z+_da.z*c+_db.z*sn;}}
   m.geometry.attributes.position.needsUpdate=true;}
 function dynHarness(hm,ms,pad){const root=hm.root,neck=hm.neck||hm.body,head=hm.head||neck,body=hm.body,drv=hm.drv;root.updateMatrixWorld(true);
   const L=(obj,p)=>obj.worldToLocal(root.localToWorld(new THREE.Vector3(p[0],p[1],p[2]))),HND=DRV_HAND(),cr=ms.crest||[0.3,1.88],pl=ms.poll||[0.6,2.08],wi=ms.withers||[0,1.72];
   const mat=window._reinM||(window._reinM=new THREE.MeshBasicMaterial({color:0x2b1c10}));const D={reins:[],chk:null};
-  for(const s of [-1,1]){const m=dynTube(18,0.0085,mat);root.add(m);D.reins.push({m,pts:[[drv,L(drv,[HND[0],HND[1],s*Math.abs(HND[2])])],[body,L(body,[-0.55,pad.top+0.1,s*0.1])],[neck,L(neck,[cr[0],cr[1]+0.05,s*0.1])],[head,L(head,[ms.mouth[0]-0.02,ms.mouth[1],s*0.07])]]});}
+  for(const s of [-1,1]){const m=dynTube(40,0.0085,mat);root.add(m);const lp=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];const n1=lp(wi,cr,0.45),n2=lp(cr,ms.mouth,0.45);
+    D.reins.push({m,pts:[[drv,L(drv,[HND[0],HND[1],s*Math.abs(HND[2])])],[body,L(body,[-0.55,pad.top+0.04,s*0.12])],[body,L(body,[wi[0]-0.05,wi[1]-0.04,s*0.12])],[neck,L(neck,[n1[0],n1[1]-0.07,s*0.115])],[neck,L(neck,[cr[0],cr[1]-0.08,s*0.1])],[head,L(head,[n2[0],n2[1]-0.06,s*0.085])],[head,L(head,[ms.mouth[0]-0.02,ms.mouth[1],s*0.07])]]});}
   {const m=dynTube(14,0.011,mat);root.add(m);D.chk={m,pts:[[head,L(head,[pl[0],pl[1]+0.02,0])],[neck,L(neck,[cr[0],cr[1]+0.02,0])],[body,L(body,[wi[0],wi[1],0])],[body,L(body,[-0.5,pad.top+0.07,0])]]};}
   hm.dyn=D;dynHarnessTick(hm,true);}
 function dynHarnessTick(hm,force){const D=hm.dyn;if(!D)return;const root=hm.root;if(!force&&typeof camera!=='undefined'&&camera.position.distanceToSquared(root.position)>90*90)return;root.updateMatrixWorld(true);
   const W=(o,v,out)=>root.worldToLocal(o.localToWorld(out.copy(v)));
-  for(const r of D.reins){const a=W(r.pts[0][0],r.pts[0][1],_dv[0]),b=W(r.pts[1][0],r.pts[1][1],_dv[2]),c=W(r.pts[2][0],r.pts[2][1],_dv[3]),d=W(r.pts[3][0],r.pts[3][1],_dv[4]);
-    _dv[1].copy(a).lerp(b,0.5);_dv[1].y-=0.05*(1-Math.min(1,(hm.reinT||0)+0.6)); /* la rêne fléchit un peu quand elle est rendue */
-    dynTubeSet(r.m,[a,_dv[1],b,c,d]);}
+  for(const r of D.reins){const q=r.q||(r.q=r.pts.map(()=>new THREE.Vector3()));r.pts.forEach((e,i)=>W(e[0],e[1],q[i]));
+    const mid=r.mid||(r.mid=new THREE.Vector3());mid.copy(q[0]).lerp(q[1],0.5);mid.y-=0.035*(1-Math.min(1,(hm.reinT||0)*2+0.3)); /* très légère flèche quand on rend */
+    dynTubeSet(r.m,[q[0],mid].concat(q.slice(1)));}
   {const k=D.chk,a=W(k.pts[0][0],k.pts[0][1],_dv[0]),b=W(k.pts[1][0],k.pts[1][1],_dv[1]),c=W(k.pts[2][0],k.pts[2][1],_dv[2]),d=W(k.pts[3][0],k.pts[3][1],_dv[3]);dynTubeSet(k.m,[a,b,c,d]);}}
 function buildHorse(o){return HA?buildHorseReal(o):buildHorseProc(o);}
 
@@ -4415,7 +4417,7 @@ function crvPlace(){if(document.getElementById('hud2'))return;const c=document.g
 function cravache(){if(!G||!G.essai||mode!=='run'||G.paused)return;const p=G.player,E=G.ess;if(!p||p.finished||p.dq)return;const rem=G.D-p.d;E.crN=E.crN||0;
   if(rem>CRAV.from){once('cr_early','Cravache : dans les 400 derniers mètres','',1300,4);buzz(6);return;}
   if(E.crN>=CRAV.max){once('cr_max','Les 5 coups de cravache sont utilisés','red',1300,3);buzz(6);return;}
-  if(p.galop||(p.crCd||0)>G.t)return;E.crN++;p.crCd=G.t+CRAV.cd;p.wT=0;p.whip=1.0;p.whips=(p.whips||0)+1;p.wS=(p.wS||0)+0.55;p.E=Math.max(0,p.E-0.8);E.crFx=0.35;buzz([18,30,18]);
+  if(p.galop||(p.crCd||0)>G.t)return;E.crN++;p.crCd=G.t+CRAV.cd;p.wT=0;p.whip=1.0;p.whips=(p.whips||0)+1;p.wS=(p.wS||0)+0.55;p.E=Math.max(0,p.E-0.8);E.crFx=0.35;E.wFx=0.7;buzz([18,30,18]);
   try{if(AC&&noiseBuf){const t=AC.currentTime+0.12;nz(t,0.05,2600,1.2,0.12,0.002);nz(t+0.01,0.09,900,2,0.08,0.004);}}catch(e){}} /* le claquement */
 function essaiCoach(T,cb){const c=document.getElementById('coach');if(!c||!G)return;G.paused=true;releaseAll();
   c.innerHTML=`<div class="tk">${T[0]}</div><b>${T[1]}</b><p>${T[2]}</p><button id="tutoOk">Compris ▶</button>`;c.classList.add('on');
@@ -4796,7 +4798,9 @@ function ovBuild(){if(OVH)return OVH;const HD=window.HANDS_DATA;if(!HD)return nu
     const bk=new THREE.Group();for(const [w,hh2,x,y] of [[0.13,0.02,0,0.045],[0.13,0.02,0,-0.045],[0.02,0.11,0.065,0],[0.02,0.11,-0.065,0],[0.11,0.014,0,0]]){const b=new THREE.Mesh(new THREE.BoxGeometry(w,hh2,0.02),bkM);b.position.set(x,y,0);bk.add(b);}S.add(bk);
     const top=new THREE.Vector3(D.top[0],D.top[1],D.top[2]),bot=new THREE.Vector3(D.top[0]*0.9,D.top[1]-0.52,D.top[2]+0.06);
     hands.push({h,top,bot,up:ribbon(24,upM),bk});}
-  OVH={S,cam,hands,pull:[0,0],upM};return OVH;}
+  const wg=new THREE.CylinderGeometry(0.004,0.022,1,6);wg.translate(0,0.5,0);const wpM=new THREE.MeshBasicMaterial({color:0x0c0c0c});
+  const whip=new THREE.Mesh(wg,wpM);whip.frustumCulled=false;whip.renderOrder=3;S.add(whip);
+  OVH={S,cam,hands,pull:[0,0],upM,whip};return OVH;}
 const _oa=new THREE.Vector3(),_ob=new THREE.Vector3(),_oc=new THREE.Vector3(),_od=new THREE.Vector3(),_oy=new THREE.Vector3(0,1,0),_oq=new THREE.Quaternion();
 const _bz=(a,b,c,d,t,o)=>{const m=1-t;return o.set(m*m*m*a.x+3*m*m*t*b.x+3*m*t*t*c.x+t*t*t*d.x,m*m*m*a.y+3*m*m*t*b.y+3*m*t*t*c.y+t*t*t*d.y,m*m*m*a.z+3*m*m*t*b.z+3*m*t*t*c.z+t*t*t*d.z);};
 function ovRib(me,A,B,C,D,w){const n=me.userData.n,P=me.geometry.attributes.position,pts=[];for(let i=0;i<=n;i++)pts.push(_bz(A,B,C,D,i/n,new THREE.Vector3()));
@@ -4816,6 +4820,10 @@ function ovRender(dt){if(G&&G.ecam===3)return; /* mains et rênes dans toutes le
     // rêne du haut : descend de l'écran (en s'estompant), légère courbe, boucle métallique
     const A0=V(T.x+s*0.05*kk,T.y+0.62*kk,T.z-0.2),sag=(1-Math.min(1,k*1.5))*0.06*kk;
     const pts=ovRib(H.up,A0,V(A0.x-s*sag,A0.y-0.2*kk,A0.z),V(T.x-s*sag*0.6,T.y+0.18*kk,T.z),T,0.1*kk);
+    if(i===1&&O.whip){if(E.wFx>0)E.wFx=Math.max(0,E.wFx-(dt||0.016));const u=E.wFx>0?1-E.wFx/0.7:1;let th=0,tz=0;
+      if(u<0.25){const q=u/0.25;th=0.35*q;tz=0.5*q;}else if(u<0.42){const q=(u-0.25)/0.17;th=0.35-1.95*q;tz=0.5-0.7*q;}else if(u<1){const q=(u-0.42)/0.58;th=-1.6*(1-q);tz=-0.2*(1-q);}
+      const dx=A0.x-T.x,dy=A0.y-T.y,base=Math.atan2(dx,dy)+0.13, a=base-th; /* au repos : le long de la rêne droite ; coup : se lève puis s'abat vers la droite */
+      const W=O.whip;W.position.set(T.x+0.02*kk,T.y+0.05*kk,T.z+0.01);W.scale.set(kk*1.6,kk*1.25,kk*1.6);W.rotation.set(tz,0,-a);W.visible=true;}
     const bp=pts[14],bq=pts[15];H.bk.position.copy(bp);H.bk.position.z+=0.012;H.bk.rotation.set(0,0,Math.atan2(bq.y-bp.y,bq.x-bp.x)-Math.PI/2);H.bk.scale.setScalar(kk);
   });
   const ac=renderer.autoClear;renderer.autoClear=false;renderer.clearDepth();renderer.render(O.S,O.cam);renderer.autoClear=ac;}
