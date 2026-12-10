@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="fr">
-<head><base href="../"><meta name="robots" content="noindex,nofollow"><script>window.TM_DEV=1</script>
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Trot Master"><meta property="og:type" content="website"><meta property="og:title" content="Trot Master — version de test"><meta property="og:description" content="Course • Stratégie • Passion. Pilote ton trotteur, de Montmirail au Prix d’Amérique. Clique et joue, sans téléchargement."><meta property="og:image" content="https://lvk1976.github.io/Trot-master/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:url" content="https://lvk1976.github.io/Trot-master/"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://lvk1976.github.io/Trot-master/og.jpg"><meta name="description" content="Course • Stratégie • Passion. Le jeu de trot attelé et monté."><title>Trot Master</title><meta http-equiv="Cache-Control" content="no-cache"><script>window.TM_BUILD='20261210144028';(function(){function nv(cb){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(j){if(j&&j.v&&j.v!==window.TM_BUILD)cb(j.v);}).catch(function(){});}catch(e){}}function go(v){var u=new URL(location.href);if(u.searchParams.get('v')===v)return;u.searchParams.set('v',v);location.replace(u.toString());}nv(go);document.addEventListener('visibilitychange',function(){if(document.hidden)return;nv(function(v){if(document.getElementById('tmUpd'))return;var b=document.createElement('button');b.id='tmUpd';b.textContent='🔄 Nouvelle version du jeu : touche pour mettre à jour';b.style.cssText='position:fixed;left:50%;top:calc(8px + env(safe-area-inset-top));transform:translateX(-50%);z-index:9999;background:#f2be3c;color:#1a1205;border:0;border-radius:20px;padding:9px 16px;font:800 13px system-ui;box-shadow:0 4px 14px rgba(0,0,0,.4)';b.onclick=function(){go(v);};document.body.appendChild(b);});});})();</script>
@@ -1962,22 +1962,9 @@ const MOBILE=matchMedia('(pointer:coarse)').matches;
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance',logarithmicDepthBuffer:true});
 canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();window.dispatchEvent(new ErrorEvent('error',{message:'affichage 3D interrompu par l’appareil (mémoire) — il va se relancer'}));},false);
 canvas.addEventListener('webglcontextrestored',()=>{try{const d=document.getElementById('errbox');if(d)d.remove();}catch(_){}},false);
-const PQ={max:Math.min(window.devicePixelRatio||1,MOBILE?1.75:2),ema:16.7,lo:0,hi:0,fps:60,fn:0,ft:0};
-PQ.cur=(()=>{try{const v=+localStorage.getItem('tmPQ');if(v>=1&&v<=PQ.max)return v;}catch(e){}return PQ.max;})();
-renderer.setPixelRatio(PQ.cur);
-/* qualité adaptative : si le téléphone n'arrive plus à suivre (chauffe, autres applis, gros hippodrome), on baisse un peu la définition
-   au lieu de saccader ; on remonte quand ça redevient fluide. Le niveau trouvé est gardé pour la course suivante. */
-function pqTick(raw){if(!(raw>0&&raw<0.5))return;const ms=raw*1000;PQ.ema+=(ms-PQ.ema)*0.08;PQ.fn++;PQ.ft+=raw;if(PQ.ft>=0.5){PQ.fps=Math.round(PQ.fn/PQ.ft);PQ.fn=0;PQ.ft=0;}
-  if(window.TM_DEV||!/github\.io$/.test(location.hostname)){let el=document.getElementById('pqDbg');if(!el){el=document.createElement('div');el.id='pqDbg';el.style.cssText='position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 4px);z-index:2147483647;font:bold 13px/1.2 monospace;color:#ffe066;background:rgba(0,0,0,.75);padding:4px 9px;border-radius:8px;pointer-events:none;white-space:nowrap';document.body.appendChild(el);}
-    el.style.display='block';el.textContent='v3 · '+PQ.fps+' img/s · '+Math.round(PQ.ema)+' ms · déf. '+PQ.cur;}
-  if(!G||mode==='setup')return;let ch=0;
-  if(PQ.ema>21){PQ.hi=0;PQ.lo+=raw;if(PQ.lo>1.0&&PQ.cur>1){PQ.lo=0;PQ.cur=Math.max(1,Math.round((PQ.cur-0.15)*100)/100);ch=1;}}
-  else if(PQ.ema<17.6){PQ.lo=Math.max(0,PQ.lo-raw);PQ.hi+=raw;if(PQ.hi>6&&PQ.cur<PQ.max){PQ.hi=0;PQ.cur=Math.min(PQ.max,Math.round((PQ.cur+0.1)*100)/100);ch=1;}}
-  else{PQ.lo=Math.max(0,PQ.lo-raw*0.5);PQ.hi=0;}
-  if(ch){renderer.setPixelRatio(PQ.cur);try{localStorage.setItem('tmPQ',PQ.cur);}catch(e){}try{renderer.domElement.style.filter=PQ.cur<=1.3?'':'saturate(1.16) contrast(1.06)';}catch(e){}}
-}
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,MOBILE?1.75:2));
 renderer.outputEncoding=THREE.sRGBEncoding;
-renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;try{if(PQ.cur>1.3)renderer.domElement.style.filter='saturate(1.16) contrast(1.06)';}catch(_){} // étalonnage plus vif (ciel, herbe, piste)
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;try{renderer.domElement.style.filter='saturate(1.16) contrast(1.06)';}catch(_){} // étalonnage plus vif (ciel, herbe, piste)
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 const scene=new THREE.Scene();
 scene.fog=new THREE.Fog(0xd3e2ea,180,900);
@@ -2977,7 +2964,7 @@ function M3(geo,mat,pos,rot){const m=new THREE.Mesh(geo,mat);m.position.set(pos[
 }
 {const t=trackPos(FINISH_P-90*DIR,-26),g=new THREE.Group();const steel=SM({color:0x2a2e33,roughness:.5,metalness:.5});
  const fr=new THREE.Mesh(new THREE.BoxGeometry(17,10,0.8),steel);fr.position.y=11;g.add(fr);
- const sc=new THREE.Mesh(new THREE.PlaneGeometry(16,9),new THREE.MeshBasicMaterial({map:screenRT.texture,toneMapped:false}));(window._tvScr=window._tvScr||[]).push(sc);sc.position.set(0,11,0.42);g.add(sc);
+ const sc=new THREE.Mesh(new THREE.PlaneGeometry(16,9),new THREE.MeshBasicMaterial({map:screenRT.texture,toneMapped:false}));sc.position.set(0,11,0.42);g.add(sc);
  for(const sx of [-5,5]){const l=new THREE.Mesh(new THREE.BoxGeometry(0.8,7,0.8),steel);l.position.set(sx,3.5,0);g.add(l);}
  g.position.set(t.x,0,t.z);VG.add(g);}
 
@@ -3165,19 +3152,7 @@ function addSulkyDriver(o,root){
    whip.add(M(new THREE.CylinderGeometry(0.016,0.016,0.12,8),std(0x5a3a22,.6),[0.03,0.025,0.008],null,[0,0,-0.9]));}
   return {wheels,drv,whip};
 }
-function disposeHorse(hm){disposeHorses([hm]);}
-/* Libère la mémoire graphique des chevaux d'une course terminée (géométries, matériaux, textures propres à chaque cheval).
-   Sans ça, chaque course ajoutait ~10 chevaux complets en mémoire : la 2e course saccadait sur téléphone. Les ressources partagées (caches) sont gardées. */
-function disposeHorses(list){const keep=new Set(),isR=o=>o&&(o.isBufferGeometry||o.isMaterial||o.isTexture);
-  const walk=(o,d)=>{if(!o||d>3||typeof o!=='object')return;if(isR(o)){keep.add(o);return;}if(o.isObject3D||ArrayBuffer.isView(o)||o instanceof ArrayBuffer||o.nodeType||(Array.isArray(o)&&o.length>500))return;for(const k in o){try{walk(o[k],d+1);}catch(e){}}};
-  try{for(const c of [typeof HA!=='undefined'?HA:null,JK,DK,RT,GEO,COAT,GQ,typeof CROWD!=='undefined'?CROWD:null])walk(c,0);}catch(e){}
-  const roots=list.filter(h=>h&&h.root).map(h=>h.root);for(const r of roots)scene.remove(r);
-  const useT=(m,f)=>{for(const k in m){const v=m[k];if(v&&v.isTexture)f(v);}};
-  const add=(o,set)=>{if(o.geometry)set.add(o.geometry);const ms=o.material?(Array.isArray(o.material)?o.material:[o.material]):[];for(const m of ms){if(!m)continue;set.add(m);useT(m,t=>set.add(t));if(m.uniforms)for(const k in m.uniforms){const v=m.uniforms[k]&&m.uniforms[k].value;if(v&&v.isTexture)set.add(v);}}};
-  const mine=new Set();for(const r of roots)r.traverse(o=>add(o,mine));if(!mine.size)return;
-  const used=new Set();scene.traverse(o=>add(o,used));if(preview&&preview.root&&!roots.includes(preview.root))preview.root.traverse(o=>add(o,used));
-  for(const x of mine){if(keep.has(x)||used.has(x)||(x.userData&&x.userData.keep)||x===screenRT.texture)continue;
-    try{x.dispose();}catch(e){}}}
+function disposeHorse(hm){scene.remove(hm.root);}
 
 // Trot de course sur le squelette complet (omoplate, épaule, coude, genou, boulet, sabot / hanche, grasset, jarret, boulet, sabot).
 // Bipèdes diagonaux, temps de suspension, genou très fléchi à l'avant, jarret qui se plie à l'arrière, boulet qui s'enfonce à l'appui.
@@ -4040,7 +4015,7 @@ function showTrainingResults(){
     $('#rBody').innerHTML=`<tr class="${ok?'me':''}"><td>${ok?'✅':'⬜'}</td><td>Temps de qualification</td><td>${fmt(q)}</td><td>${rkTxt(q)}</td></tr><tr><td></td><td>Ton essai</td><td>${p.dq?'—':fmt(t)}</td><td>${p.dq?'—':rkTxt(t)}</td></tr>`;
     $('#rGain').innerHTML=ok?`<span class="up">${esc(hs.name)} est qualifié : il peut maintenant s’engager en course · +50 pièces</span>`:`<span>Essais illimités et gratuits (${hs.qTries} essai${hs.qTries>1?'s':''}). Entraîne-le pour progresser, puis retente.</span>`;
     $('#rTips').innerHTML=(ok?['Direction le calendrier des courses de la carrière !']:['Garde un train régulier : la fin se joue sur l’endurance.','Les séances d’entraînement Vitesse et Endurance font baisser le chrono.','Évite les fautes : une seule coûte souvent la qualification.']).map(x=>`<li>${x}</li>`).join('');
-    $('#again').textContent=ok?'RETOUR À LA CARRIÈRE':'NOUVEL ESSAI';$('#edit').textContent='Carrière';$('#edit').classList.remove('hidden');show('results');return;}
+    $('#again').textContent=ok?'RETOUR À LA CARRIÈRE':'NOUVEL ESSAI';$('#edit').textContent='Carrière';show('results');return;}
   let gain=0,lvl='Pas assez rapide : aucun gain cette fois';
   if(t<=tg.crack){gain=5;lvl='⭐ Temps de crack ! +5';}else if(t<=tg.moy){gain=3;lvl='Temps moyen atteint · +3';}else if(t<=tg.min){gain=1;lvl='Temps minimum atteint · +1';}
   const hs=prof.horse,k=s.k,before=Math.round(hs.st[k]);hs.st[k]=Math.min(hs.cap[k],hs.st[k]+gain);const after=Math.round(hs.st[k]);
@@ -4063,7 +4038,7 @@ function showTrainingResults(){
     if(!p.plugs&&s.id!=='depart')tips.push('Pense à retirer les bouchons d’oreille pour le final (pas trop tôt).');}
   tips.push(`Chaque palier atteint fait progresser la qualité « ${lab} », jusqu’au potentiel de ton cheval.`);
   $('#rTips').innerHTML=tips.map(x=>`<li>${x}</li>`).join('');
-  $('#again').textContent=sessionsLeft()>0?`RECOMMENCER (${sessionsLeft()})`:'PLUS DE SÉANCE';$('#edit').textContent='Entraînement';$('#edit').classList.remove('hidden');
+  $('#again').textContent=sessionsLeft()>0?`RECOMMENCER (${sessionsLeft()})`:'PLUS DE SÉANCE';$('#edit').textContent='Entraînement';
   show('results');
 }
 function newRace(F){try{for(const e of F.entries||[])if(e.player&&e.ferH&&isDef(e.fer)){defInc(e.ferH);saveCfg();}}catch(e){}try{tmTrack(F.mode==='net'?'net':'race',F.mode);}catch(e){}if(!F.essai&&F.mode!=='labo')F.essai=true;const _disc=F.disc;
@@ -4117,7 +4092,7 @@ function newRace(F){try{for(const e of F.entries||[])if(e.player&&e.ferH&&isDef(
   mode='count';renderSplits();
 }
 function clearRace(){try{ivTape(false);}catch(e){}document.body.classList.remove('vjc');{const vu=document.getElementById('vjUI');if(vu)vu.classList.add('hidden');}document.body.classList.remove('essai');const lb=document.getElementById('bLab');if(lb)lb.classList.add('hidden');const lp=document.getElementById('labo');if(lp)lp.classList.add('hidden');
-  if(G){disposeHorses(G.horses.map(h=>h.mesh));G=null;}
+  if(G){G.horses.forEach(h=>disposeHorse(h.mesh));G=null;}
   if(car)scene.remove(car);
   while(poleGroup.children.length)poleGroup.remove(poleGroup.children[0]);
 }
@@ -4778,17 +4753,13 @@ function recSnap(){if(!G||G.training||G.labo)return;const ld=G.horses.reduce((a,
   R.push({t:G.t,h:G.horses.map(h=>[h.d,h.laneY||0,h.speed||0,h.galop?1:0])});}
 function startReplay(auto){const R=G&&G.rep;if(!R||R.length<10)return false;
   const fin=G.horses.filter(h=>h.finished&&!h.dq).sort((a,b)=>a.finishTime-b.finishTime);const lead=G.horses.indexOf(fin[0]||G.player);
-  const me=G.player.dq?-1:G.horses.indexOf(G.player),foc=me>=0?me:lead; // la caméra suit TON cheval
-  let i0=R.findIndex(f=>f.h[foc][0]>=G.D-95);if(i0<0)i0=0;let t3=(fin[Math.min(2,fin.length-1)]||G.player).finishTime||R[R.length-1].t;
-  if(me>=0&&G.player.finished&&G.player.finishTime)t3=Math.max(t3,G.player.finishTime); // jamais coupé avant que ton cheval ait passé le poteau
+  let i0=R.findIndex(f=>f.h[lead][0]>=G.D-95);if(i0<0)i0=0;const t3=(fin[Math.min(2,fin.length-1)]||G.player).finishTime||R[R.length-1].t;
   let i1=R.findIndex(f=>f.t>=t3+1.3);if(i1<0)i1=R.length-1;
-  let gap=9;if(me>=0&&G.player.finished)for(const h of fin)if(h!==G.player)gap=Math.min(gap,Math.abs(h.finishTime-G.player.finishTime));
-  G.rp={t:R[i0].t,t0:R[i0].t,t1:R[i1].t,i:i0,fin,lead,foc,photo:gap<0.35,auto};mode='replay';$('#results').classList.add('hidden');document.body.classList.add('replaying');$('#rpl').classList.remove('hidden');camInit=false;return true;}
-function replayTick(dt){const P=G.rp,R=G.rep,F=G.horses[P.foc!=null?P.foc:P.lead],near=!!(P.photo&&F&&F.d>G.D-12&&F.d<G.D+4),sp=near?0.2:0.55;P.t+=dt*sp;P.sp=sp;if(P.t>=P.t1){endReplay();return;}
-  if(P.near!==near){P.near=near;const b=document.querySelector('#rpl b');if(b)b.textContent=near?'📸 PHOTO-FINISH':'🎬 REPLAY DE L’ARRIVÉE';}
+  G.rp={t:R[i0].t,t0:R[i0].t,t1:R[i1].t,i:i0,fin,lead,auto};mode='replay';$('#results').classList.add('hidden');document.body.classList.add('replaying');$('#rpl').classList.remove('hidden');camInit=false;return true;}
+function replayTick(dt){const P=G.rp,R=G.rep;P.t+=dt*0.55;if(P.t>=P.t1){endReplay();return;}
   while(P.i<R.length-2&&R[P.i+1].t<=P.t)P.i++;const a=R[P.i],b=R[P.i+1],k=Math.max(0,Math.min(1,(P.t-a.t)/((b.t-a.t)||1)));
-  G.horses.forEach((h,j)=>{const A=a.h[j],B=b.h[j];h.d=A[0]+(B[0]-A[0])*k;h.laneY=A[1]+(B[1]-A[1])*k;h.speed=A[2]+(B[2]-A[2])*k;h.animTs=P.sp||0.55;h.galop=!!A[3];h.vw=null;});}
-function endReplay(){if(mode!=='replay')return;{const b=document.querySelector('#rpl b');if(b)b.textContent='🎬 REPLAY DE L’ARRIVÉE';}for(const h of G.horses)h.animTs=1;mode='end';$('#rpl').classList.add('hidden');document.body.classList.remove('replaying');camInit=false;
+  G.horses.forEach((h,j)=>{const A=a.h[j],B=b.h[j];h.d=A[0]+(B[0]-A[0])*k;h.laneY=A[1]+(B[1]-A[1])*k;h.speed=A[2]+(B[2]-A[2])*k;h.animTs=0.55;h.galop=!!A[3];h.vw=null;});}
+function endReplay(){if(mode!=='replay')return;for(const h of G.horses)h.animTs=1;mode='end';$('#rpl').classList.add('hidden');document.body.classList.remove('replaying');camInit=false;
   const fin=G.rp.fin;G.horses.forEach(h=>{h.speed=(h.speed||0)/0.55;});
   const pod=$('#podium'),st=[fin[1],fin[0],fin[2]],hgt=[70,100,52],lab=['2e','1er','3e'];
   pod.innerHTML=`<div class="ptit">🏁 Arrivée</div><div class="psteps">${st.map((h,i)=>h?`<div class="pst${h.player?' me':''}"><div class="pnm"><b>${h.num}</b><span>${esc(h.name)}</span><small>${esc(h.driver||'')}</small></div><div class="pblk" style="height:${hgt[i]}px"><em>${lab[i]}</em></div></div>`:'<div class="pst"></div>').join('')}</div><small class="ptap">Touche pour continuer</small>`;
@@ -4837,14 +4808,13 @@ function updateCamera(dt){CROWD.u.uNear.value=(G&&(G.fcIn===1||mode==='replay'))
     if(!portrait){tmpV.setFromMatrixColumn(camera.matrixWorld,0);camera.position.addScaledVector(tmpV,1.9);}
     else{tmpV.setFromMatrixColumn(camera.matrixWorld,1);camera.position.addScaledVector(tmpV,-2.2);}
     setFov(60,dt,true);return;}
-  if(mode==='replay'&&G&&G.rp){const L=G.horses[G.rp.foc!=null?G.rp.foc:G.rp.lead],fp=lapP(G.D),C=finishCam(portrait),T=posD(Math.min(Math.max(L.d,G.D-30),G.D+6)*0.75+G.D*0.25,laneOff(L.laneY||0)*0.8);
-    const zf=Math.max(0,1-Math.abs(L.d-G.D)/30),fz=(portrait?46:26)*(G.rp.near?0.42:1-0.4*zf); // on zoome sur ton cheval à l'approche du poteau, encore plus en photo-finish
+  if(mode==='replay'&&G&&G.rp){const L=G.horses[G.rp.lead],fp=lapP(G.D),C=finishCam(portrait),T=posD(Math.min(Math.max(L.d,G.D-30),G.D+6)*0.5+G.D*0.5,laneOff(L.laneY||0)*0.5);
     tmpV.set(C.x,C.y,C.z);tmpL.set(T.x,T.y+1.4,T.z);if(!camInit){camPos.copy(tmpV);camLook.copy(tmpL);camInit=true;}camPos.lerp(tmpV,1-Math.exp(-dt*4));camLook.lerp(tmpL,1-Math.exp(-dt*5));
-    camera.position.copy(camPos);camera.lookAt(camLook);setFov(fz,dt,false);G.player.mesh.drv.visible=true;G.player.mesh.root.visible=true;return;}
+    camera.position.copy(camPos);camera.lookAt(camLook);setFov(portrait?46:26,dt,false);G.player.mesh.drv.visible=true;G.player.mesh.root.visible=true;return;}
   if((mode==='run'||mode==='end')&&G&&!G.training&&!G.labo){const ld=G.player,rem=G.D-ld.d,nw=performance.now()/1000; /* arrivée vue de la tribune, face au poteau : déclenchée par MON cheval seulement (jamais par le gagnant si je suis encore en course) */
     if(G.fcS==null&&mode==='run'&&!ld.dq&&rem<16&&rem>-3)G.fcS=nw;if(G.fcS!=null&&G.fcE==null&&(ld.finished||ld.dq))G.fcE=nw+(ld.dq?0:2.6);
-    if(G.fcS!=null&&(G.fcE==null||nw<G.fcE)&&nw-G.fcS<9){const S=finishCam(portrait),P=posD(Math.min(Math.max(ld.d,G.D-16),G.D+4)*0.6+G.D*0.4,ld.dq?-1.15:laneOff(ld.laneY||0)*0.7);tmpV.set(S.x,S.y,S.z);tmpL.set(P.x,(P.y||0)+1.5,P.z);const zf=Math.max(0,1-Math.abs(rem)/16);
-      if(!G.fcIn){G.fcIn=1;camPos.copy(tmpV);camLook.copy(tmpL);setFov(portrait?46:26,dt,true);}camPos.lerp(tmpV,1-Math.exp(-dt*6));camLook.lerp(tmpL,1-Math.exp(-dt*6));camera.position.copy(camPos);camera.lookAt(camLook);setFov((portrait?46:26)*(1-0.35*zf),dt,false);
+    if(G.fcS!=null&&(G.fcE==null||nw<G.fcE)&&nw-G.fcS<9){const S=finishCam(portrait),P=posD(G.D,-1.15);tmpV.set(S.x,S.y,S.z);tmpL.set(P.x,(P.y||0)+1.5,P.z);
+      if(!G.fcIn){G.fcIn=1;camPos.copy(tmpV);camLook.copy(tmpL);setFov(portrait?46:26,dt,true);}camPos.lerp(tmpV,1-Math.exp(-dt*6));camLook.lerp(tmpL,1-Math.exp(-dt*6));camera.position.copy(camPos);camera.lookAt(camLook);setFov(portrait?46:26,dt,false);
       G.player.mesh.drv.visible=true;G.player.mesh.root.visible=true;for(const o of G.horses)if(o.label)o.label.visible=false;return;}
     if(G.fcIn===1){G.fcIn=2;camInit=false;}}
   const h=G.player,hm=h.mesh,R=hm.root;const yawSave=R.rotation.y;R.rotation.y-=h.yaw||0;R.updateMatrixWorld(); // camera follows the track axis, not the horse's steering yaw
@@ -6024,9 +5994,8 @@ function netConnect(){if(NET.ws||NET.bc)return;
     if(m.event==='phx_reply'&&m.topic===NET.topic){if(m.payload&&m.payload.status==='ok'){if(!NET.ok){NET.ok=true;netHi();netStatus();}}else{netStatus('Salon très demandé, nouvel essai…');try{w.close();}catch(_){}}}
     else if(m.event==='broadcast'&&m.payload&&m.payload.payload)netRecv(m.payload.payload);
     else if((m.event==='phx_error'||m.event==='phx_close')&&m.topic===NET.topic){NET.ok=false;}};
-  w.onclose=()=>{NET.ws=null;NET.ok=false;clearInterval(NET.hb);if(NET.on){netStatus('Connexion perdue, reconnexion…');setTimeout(()=>{if(NET.on)netConnect();},NET.inRace?600+Math.random()*700:2500+Math.random()*3500);}};
+  w.onclose=()=>{NET.ws=null;NET.ok=false;clearInterval(NET.hb);if(NET.on){netStatus('Connexion perdue, reconnexion…');setTimeout(()=>{if(NET.on)netConnect();},2500+Math.random()*3500);}};
   w.onerror=()=>{};}
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&NET.on&&!NET.bc&&(!NET.ws||NET.ws.readyState>1))netConnect();}); // retour au premier plan (iPhone) : reconnexion tout de suite
 function netMe(){return {id:NET.id,n:(cfg.pseudo||'Joueur').slice(0,18),c1:cfg.c1||'#d62b2b',c2:cfg.c2||'#ffffff',de:cfg.design||'unie',ts:NET.ts,busy:NET.inRace,v:2,h:NET.tour?NET.tour.h:undefined};}
 function netHi(){if(NET.on)netSend('hi',netMe());}
 function netPeers(){const now=Date.now(),L=[netMe()];for(const k in NET.peers){const p=NET.peers[k];if(now-p.seen<13000)L.push(p);else delete NET.peers[k];}return L;}
@@ -6037,9 +6006,7 @@ function netRecv(m){if(!m||m.from===NET.id)return;if(NET.bc&&m.room!=null&&m.roo
   if(m.ev==='field'){NET.lastField=Date.now();if(NET.inRace||!NET.on||!pl.hum||pl.hum.indexOf(NET.id)<0)return;netStartRace(pl,false);return;}
   if(m.ev==='vp'){if(G&&G.vjPk&&G.field&&G.field.rid===pl.r&&G.vjS&&G.vjS.ph==='pick')G.vjPk[m.from]=pl.k;return;}
   if(m.ev==='s'){if(!G||!G.field||G.field.rid!==pl.r)return;const now=performance.now();
-    for(const a of pl.a){const h=G.horses[a[0]-1];if(!h||h.player)continue;if(!h.net){if(!h.netLost)continue;h.net=true;h.netLost=false;h.ns=null;h.nb=null;} /* le joueur revient : on reprend ses positions */
-      const st=pl.t!=null?pl.t:G.t,F=G.field,o=F.nOff||(F.nOff={}),W=F.nOffW||(F.nOffW={}),ns_=now/1000,smp=ns_-st,w=W[m.from]||(W[m.from]=[]);w.push([ns_,smp]);while(w.length&&ns_-w[0][0]>2.5)w.shift();o[m.from]=Math.min(...w.map(x=>x[1])); // décalage horloge réelle ↔ horloge de l'expéditeur (minimum glissant sur 2,5 s = le paquet le plus rapide)
-      const sn={t:st,d:a[1],y:a[2],v:a[3],f:a[4],ft:a[5],rt:now,src:m.from},b=h.nb||(h.nb=[]);if(!b.length||st>b[b.length-1].t){b.push(sn);if(b.length>12)b.shift();}h.ns=sn;}}}
+    for(const a of pl.a){const h=G.horses[a[0]-1];if(!h||h.player)continue;if(!h.net){if(!h.netLost)continue;h.net=true;h.netLost=false;h.ns=null;h.d=Math.max(h.d,a[1]);} /* le joueur revient : on reprend ses positions */h.ns={d:a[1],y:a[2],v:a[3],f:a[4],ft:a[5],rt:now};}}}
 // ---- salon ----
 function netOpen(){NET.on=true;if(!NET.ts)NET.ts=Date.now();netConnect();netLobbyEnsure();$('#netL').classList.remove('hidden');netHi();clearInterval(NET.hiT);NET.hiK=0;NET.hiT=setInterval(()=>{if(++NET.hiK%5===0)netHi();netAuto();netLobbyRender();},1000);netLobbyRender();}
 function netClose(){netSend('bye',{});netRaceTopic(null);NET.on=false;NET.inRace=false;clearInterval(NET.hiT);clearInterval(NET.hb);const w=NET.ws;NET.ws=null;NET.ok=false;try{w&&w.close();}catch(e){}try{NET.bc&&NET.bc.close();}catch(e){}NET.bc=null;NET.peers={};NET.ts=0;const l=$('#netL');if(l)l.classList.add('hidden');if(NET.tour){NET.tour=null;NET.V=null;try{netSetRoom(+localStorage.getItem('tmnetroom')||0);}catch(e){netSetRoom(0);}}}
@@ -6096,21 +6063,14 @@ function netTick(dt){if(!G||!G.field||G.field.mode!=='net')return;const F=G.fiel
        le jeu le reprend et le fait courir normalement jusqu'au bout (s'il était disqualifié, il s'écarte comme d'habitude) */
     if((!s&&G.t>4)||(s&&(now-s.rt)/1000>2.5)){h.net=false;h.netLost=true;h.nAge=0;if(h.speed<6&&!h.dq&&!h.finished)h.speed=Math.max(h.speed,h.vRep||12);continue;}
     if(!s){h.speed=Math.max(h.speed,11);h.d+=h.speed*dt;continue;}
-    /* lissage : on affiche chaque cheval distant avec ~0,45 s de retard, entre deux positions reçues ; au-delà de la dernière, on prolonge à sa vitesse.
-       Les paquets qui arrivent par à-coups (4G/5G) ne font plus sauter les chevaux. */
-    const off=(F.nOff&&F.nOff[s.src])||0,rT=now/1000-off-0.45,b=h.nb||[s];let tD,tY,tV;
-    let j=b.length-1;while(j>0&&b[j-1].t>rT)j--;
-    if(rT<=b[0].t){tD=b[0].d;tY=b[0].y;tV=b[0].v;}
-    else if(j>0&&b[j].t>=rT){const a=b[j-1],c=b[j],u=(rT-a.t)/Math.max(1e-3,c.t-a.t);tD=a.d+(c.d-a.d)*u;tY=a.y+(c.y-a.y)*u;tV=a.v+(c.v-a.v)*u;}
-    else{const L=b[b.length-1],ex=Math.min(1.2,Math.max(0,rT-L.t));tD=L.d+L.v*ex;tY=L.y;tV=L.v;}
-    const age=(now-s.rt)/1000,err=tD-h.d;
-    if(Math.abs(err)>25)h.d=tD;else h.d+=Math.max(0,tV*dt+err*Math.min(1,dt*4)); // jamais de recul visible
-    h.speed=Math.max(0,tV+err*0.25);h.vRep=s.v;h.nAge=age;if(G.t<8&&!h.galop&&!h.dq&&!h.finished)h.speed=Math.max(h.speed,Math.min(s.v,10));
-    const ny=h.laneY+(tY-h.laneY)*Math.min(1,dt*6);h.latV=(ny-h.laneY)/Math.max(dt,1e-3);h.laneY=ny;h.lane=Math.round(ny);
+    const age=Math.min(6,(now-s.rt)/1000),td=s.d+s.v*age,err=td-h.d; // si les nouvelles tardent, il continue à son dernier rythme au lieu de se figer
+    if(Math.abs(err)>30)h.d=td;else h.d+=(age<6?s.v*dt:0)+err*Math.min(1,dt*3);
+    h.speed=Math.max(0,s.v+err*0.3);h.vRep=s.v;h.nAge=age;if(G.t<8&&!h.galop&&!h.dq&&!h.finished)h.speed=Math.max(h.speed,Math.min(s.v,10)); // au départ, un cheval distant ne « pile » pas à cause d'un recalage réseau
+    const ny=h.laneY+(s.y-h.laneY)*Math.min(1,dt*4);h.latV=(ny-h.laneY)/Math.max(dt,1e-3);h.laneY=ny;h.lane=Math.round(ny);
     h.galop=!!(s.f&1);if((s.f&2)&&!h.dq){h.dq=true;h.galop=false;}if((s.f&4)&&!h.finished){h.finished=true;h.finishTime=s.ft;}}
   F.sendT=(F.sendT||0)-dt;if(F.sendT<=0){F.sendT=0.34;const a=[];
     for(const h of G.horses){if(h.net)continue;if(!h.player&&!F.netHost)continue;a.push([h.num,+h.d.toFixed(1),+h.laneY.toFixed(2),+h.speed.toFixed(1),(h.galop?1:0)|(h.dq?2:0)|(h.finished?4:0),h.finished?+h.finishTime.toFixed(2):0]);}
-    netSend('s',{r:F.rid,t:+G.t.toFixed(2),a});}}
+    netSend('s',{r:F.rid,a});}}
 // ---- statistiques de test (anonymes) : un identifiant d'appareil aléatoire, aucun nom ni donnée personnelle ----
 function tmTrack(kind,mode){try{if(!/github\.io$/.test(location.hostname))return;let d=localStorage.getItem('tmdev');if(!d){d=Math.random().toString(36).slice(2,10)+Date.now().toString(36);localStorage.setItem('tmdev',d);}
   fetch('https://qnuqnuhitjivjofqjawb.supabase.co/rest/v1/tm_events',{method:'POST',keepalive:true,headers:{apikey:NET.key,Authorization:'Bearer '+NET.key,'Content-Type':'application/json',Prefer:'return=minimal'},
@@ -6199,7 +6159,7 @@ function startRace(){
 }
 function showResults(){
   const p=G.player,fin=G.horses.filter(h=>h.finished&&!h.dq).sort((a,b)=>a.finishTime-b.finishTime),rows=[...fin,...G.horses.filter(h=>h.dq)];
-  document.querySelector('#results thead tr').innerHTML='<th>Pl.</th><th>N°</th><th>Cheval</th><th>Temps</th><th>Réd. km</th>';$('#again').textContent='QUITTER';$('#edit').textContent='Mon cheval';$('#edit').classList.add('hidden');$('#rReplay').textContent='🎬 Revoir la course';G.qOnly=1;
+  document.querySelector('#results thead tr').innerHTML='<th>Pl.</th><th>N°</th><th>Cheval</th><th>Temps</th><th>Réd. km</th>';$('#again').textContent='NOUVELLE COURSE';$('#edit').textContent='Mon cheval';
   $('#rRace').textContent=G.race.n+' · '+G.race.lab;const r=fin.indexOf(p)+1;
   $('#rVerdict').textContent=p.dq?'Disqualifié':r===1?'🏆 Victoire !':r<=3?`${r}e · sur le podium !`:`${r}e sur ${G.horses.length}`;
   {const F=G.field,rank=p.dq?9:r,gain=[];
@@ -6341,9 +6301,7 @@ $('#ttVoice').addEventListener('click',()=>{ttVoice=!ttVoice;try{localStorage.se
 // les encarts de conseils et les messages passent devant les boutons ronds de la course
 for(const id of ['coach','toast']){const e=document.getElementById(id);if(e)document.body.appendChild(e);}
 $('#rAvis').addEventListener('click',()=>openAvis());
-function quitRace(){const net=!!(G&&G.field&&G.field.mode==='net');appTab='accueil';cfg.cRace=null;goSetup();if(net)netClose();
-  try{renderer.renderLists.dispose();}catch(e){}} // retour à l'accueil + mémoire de la course libérée
-$('#again').addEventListener('click',()=>{if(G&&G.qOnly){quitRace();return;}if(G&&G.field&&G.field.mode==='net'&&G.field.tourK){clearRace();goSetup();netClose();tourOpen();return;}if(G&&G.field&&G.field.mode==='net'){clearRace();goSetup();netOpen();return;}if(G&&G.field&&G.field.mode==='essai'){clearRace();startEssai();return;}if(G&&G.labo){clearRace();startLabo();return;}if(G&&G.field&&G.field.mode==='legende'){cfg.mode='carriere';appTab='pantheon';goSetup();return;}if(G&&G.field&&G.field.mode==='pda'){cfg.mode='carriere';appTab='pda';goSetup();return;}if(G&&G.field&&G.field.cRace){const wasCal=!!G.field.cRace.cal;cfg.cRace=null;appTab=wasCal?'accueil':'carriere';goSetup();return;}if(G&&G.field&&G.field.pathI!=null){appTab='parcours';goSetup();return;}if(G&&G.field&&G.field.mode==='driver'&&cashLeft()<=0){appTab='cash';goSetup();toastApp('Plus de course de Carrière aujourd’hui');return;}if(G&&G.training){const id=G.training.sess.id;clearRace();mode='setup';show('setup');appTab='ecurie';renderApp();startTraining(id);return;}if(G&&G.field&&G.field.mode==='gp')cfg.mode='carriere';clearRace();mode='setup';show('setup');openPartants();});$('#edit').addEventListener('click',()=>{if(G&&G.training)appTab='ecurie';if(G&&G.field&&G.field.mode==='legende'){cfg.mode='carriere';appTab='pantheon';}if(G&&G.field&&G.field.mode==='pda'){cfg.mode='carriere';appTab='pda';}if(G&&G.field&&G.field.cRace){cfg.cRace=null;appTab='carriere';}goSetup();});
+$('#again').addEventListener('click',()=>{if(G&&G.field&&G.field.mode==='net'&&G.field.tourK){clearRace();goSetup();netClose();tourOpen();return;}if(G&&G.field&&G.field.mode==='net'){clearRace();goSetup();netOpen();return;}if(G&&G.field&&G.field.mode==='essai'){clearRace();startEssai();return;}if(G&&G.labo){clearRace();startLabo();return;}if(G&&G.field&&G.field.mode==='legende'){cfg.mode='carriere';appTab='pantheon';goSetup();return;}if(G&&G.field&&G.field.mode==='pda'){cfg.mode='carriere';appTab='pda';goSetup();return;}if(G&&G.field&&G.field.cRace){const wasCal=!!G.field.cRace.cal;cfg.cRace=null;appTab=wasCal?'accueil':'carriere';goSetup();return;}if(G&&G.field&&G.field.pathI!=null){appTab='parcours';goSetup();return;}if(G&&G.field&&G.field.mode==='driver'&&cashLeft()<=0){appTab='cash';goSetup();toastApp('Plus de course de Carrière aujourd’hui');return;}if(G&&G.training){const id=G.training.sess.id;clearRace();mode='setup';show('setup');appTab='ecurie';renderApp();startTraining(id);return;}if(G&&G.field&&G.field.mode==='gp')cfg.mode='carriere';clearRace();mode='setup';show('setup');openPartants();});$('#edit').addEventListener('click',()=>{if(G&&G.training)appTab='ecurie';if(G&&G.field&&G.field.mode==='legende'){cfg.mode='carriere';appTab='pantheon';}if(G&&G.field&&G.field.mode==='pda'){cfg.mode='carriere';appTab='pda';}if(G&&G.field&&G.field.cRace){cfg.cRace=null;appTab='carriere';}goSetup();});
 $('#rGain').addEventListener('click',e=>{if(e.target.closest('[data-adrefund]')&&G&&!G.adUsed&&G.adRefund>0){watchAd('engagement remboursé',()=>{G.adUsed=1;prof.ecus+=G.adRefund;saveCfg();G.gainHtml=(G.gainHtml||'').replace(/<button class="gbtn y adx"[\s\S]*?<\/button>/,`<span class="up">📺 Engagement remboursé : +${G.adRefund.toLocaleString('fr-FR')} pièces</span>`);$('#rGain').innerHTML=G.gainHtml;});return;}const b=e.target.closest('[data-addouble]');if(!b||!G||G.adUsed||!(G.adPay>0))return;watchAd('gain doublé',()=>{G.adUsed=1;prof.ecus+=G.adPay;saveCfg();G.gainHtml=(G.gainHtml||'').replace(/<button class="gbtn y adx"[\s\S]*?<\/button>/,`<span class="up">📺 Gain doublé : +${G.adPay.toLocaleString('fr-FR')} pièces</span>`);$('#rGain').innerHTML=G.gainHtml;});});
 $('#rplSkip').addEventListener('click',e=>{e.stopPropagation();if(G&&G.rp)G.rp.t=G.rp.t1;});
 $('#rReplay').addEventListener('click',()=>{if(G)startReplay(false);});
@@ -6715,22 +6673,16 @@ function horsePortrait(h){const key=(h.id||'')+':'+(h.robe||0);if(PORTRAITS[key]
 
 /* ================= LOOP ================= */
 buildRein('#svL');buildRein('#svR');
-let last=0,tvFrame=0;
-/* écran géant : on ne le recalcule que s'il est à l'écran (sinon une image sur trois coûtait le double → saccades) */
-const _tvFr=new THREE.Frustum(),_tvM=new THREE.Matrix4();
-function tvVisible(){const L=window._tvScr;if(!L||!L.length)return false;window._tvScr=L.filter(o=>{let p=o;while(p.parent)p=p.parent;return p===scene;});if(!window._tvScr.length)return false;
-  camera.updateMatrixWorld();_tvM.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);_tvFr.setFromProjectionMatrix(_tvM);
-  for(const o of window._tvScr){if(!o.visible)continue;o.updateMatrixWorld();if(_tvFr.intersectsObject(o))return true;}return false;}const tvV=new THREE.Vector3(),tvL=new THREE.Vector3();
+let last=0,tvFrame=0;const tvV=new THREE.Vector3(),tvL=new THREE.Vector3();
 function loop(ts){
-  const raw=last?(ts-last)/1000:0,dt=Math.min(0.05,raw);last=ts;try{pqTick(raw);}catch(e){}
-  const vdt=(G&&G.field&&G.field.mode==='net'&&mode!=='replay')?Math.min(0.1,raw):dt; // en ligne la course avance au temps réel : chevaux et caméra doivent suivre au même rythme, sinon à-coups
+  const raw=last?(ts-last)/1000:0,dt=Math.min(0.05,raw);last=ts;
   if(mode!=='setup'&&dt>0)pollInput(dt);
   if(G&&dt>0){if(G.field&&G.field.mode==='net'&&G.netT0!=null){let R=Math.min(3,(ts-G.netT0)/1000-G.netClk);if(R>0){G.netClk+=R;const n=Math.ceil(R/0.05);for(let i=0;i<n&&G;i++)update(R/n);}}else update(dt);}
-  if(G){const adt=mode==='intro'?dt*G.ts:vdt;for(const h of G.horses){placeHorse(h,adt);animHorse(h.mesh,h,adt);}placeCar(dt);
+  if(G){const adt=mode==='intro'?dt*G.ts:dt;for(const h of G.horses){placeHorse(h,adt);animHorse(h.mesh,h,adt);}placeCar(dt);
     if(window._spin)for(const o of window._spin){o.rotation[o.userData.ax]+=dt*o.userData.sp;if(o===window._spinCab)for(const c of o.children)if(c.geometry&&c.geometry.type==='BoxGeometry'&&c.geometry.parameters.width>1)c.rotation.z=-o.rotation.z;}
     const mk=window._mk;if(mk&&mk.parent){const p=G.player,pos=p.mesh.root.position,run=mode==='run',fade=run?Math.max(0,1-Math.max(0,(p.d-250))/120):1;mk.visible=mode!=='intro'&&fade>0.02&&!G.training;mk.material.opacity=fade;mk.position.set(pos.x,pos.y+(G.disc==='monte'?3.6:3.1)+0.18*Math.sin(performance.now()/220),pos.z);mk.rotation.y+=dt*2.2;}}
   if(preview&&mode==='setup')animHorse(preview,{speed:0},dt);
-  updateCamera(vdt);try{povTick();}catch(e){console.warn('pov',e);}
+  updateCamera(dt);try{povTick();}catch(e){console.warn('pov',e);}
   updateDust(dt);updateAudio(dt);
   crowdTick(dt);checkResize();try{wxTick(dt);}catch(e){}
   const focus=mode==='setup'&&preview?preview.root.position:(G?G.player.mesh.root.position:null);
@@ -6742,7 +6694,7 @@ function loop(ts){
   if(HARAS.on&&HARAS.scene){harasTick(dt);if(HARAS.on&&HARAS.scene)renderer.render(HARAS.scene,HARAS.cam);requestAnimationFrame(loop);return;}
   if(homeFull){requestAnimationFrame(loop);return;}
   tvFrame=(tvFrame+1)%(MOBILE?3:2);
-  if(tvFrame===0&&tvVisible()){let foc=null;
+  if(tvFrame===0){let foc=null;
     if(G&&mode!=='setup'){let lead=null;for(const o of G.horses)if(!o.dq&&(!lead||o.d>lead.d))lead=o;lead=lead||G.player||G.horses[0];foc=lead&&lead.mesh?lead.mesh.root:null;}
     else if(preview)foc=preview.root;
     if(foc){foc.updateMatrixWorld();foc.localToWorld(tvV.set(-6,8,22));foc.localToWorld(tvL.set(4,1,0));tvCam.position.copy(tvV);tvCam.lookAt(tvL);
