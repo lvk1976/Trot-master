@@ -3,7 +3,7 @@
 <head><base href="../"><meta name="robots" content="noindex,nofollow"><script>window.TM_DEV=1</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Trot Master"><meta property="og:type" content="website"><meta property="og:title" content="Trot Master — version de test"><meta property="og:description" content="Course • Stratégie • Passion. Pilote ton trotteur, de Montmirail au Prix d’Amérique. Clique et joue, sans téléchargement."><meta property="og:image" content="https://lvk1976.github.io/Trot-master/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:url" content="https://lvk1976.github.io/Trot-master/"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://lvk1976.github.io/Trot-master/og.jpg"><meta name="description" content="Course • Stratégie • Passion. Le jeu de trot attelé et monté."><title>Trot Master</title><meta http-equiv="Cache-Control" content="no-cache"><script>window.TM_BUILD='20261211040056';(function(){function nv(cb){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(j){if(j&&j.v&&j.v!==window.TM_BUILD)cb(j.v);}).catch(function(){});}catch(e){}}function go(v){var u=new URL(location.href);if(u.searchParams.get('v')===v)return;u.searchParams.set('v',v);location.replace(u.toString());}nv(go);document.addEventListener('visibilitychange',function(){if(document.hidden)return;nv(function(v){if(document.getElementById('tmUpd'))return;var b=document.createElement('button');b.id='tmUpd';b.textContent='🔄 Nouvelle version du jeu : touche pour mettre à jour';b.style.cssText='position:fixed;left:50%;top:calc(8px + env(safe-area-inset-top));transform:translateX(-50%);z-index:9999;background:#f2be3c;color:#1a1205;border:0;border-radius:20px;padding:9px 16px;font:800 13px system-ui;box-shadow:0 4px 14px rgba(0,0,0,.4)';b.onclick=function(){go(v);};document.body.appendChild(b);});});})();</script>
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Trot Master"><meta property="og:type" content="website"><meta property="og:title" content="Trot Master — version de test"><meta property="og:description" content="Course • Stratégie • Passion. Pilote ton trotteur, de Montmirail au Prix d’Amérique. Clique et joue, sans téléchargement."><meta property="og:image" content="https://lvk1976.github.io/Trot-master/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:url" content="https://lvk1976.github.io/Trot-master/"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://lvk1976.github.io/Trot-master/og.jpg"><meta name="description" content="Course • Stratégie • Passion. Le jeu de trot attelé et monté."><title>Trot Master</title><meta http-equiv="Cache-Control" content="no-cache"><script>window.TM_BUILD='20261211135943';(function(){function nv(cb){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(j){if(j&&j.v&&j.v!==window.TM_BUILD)cb(j.v);}).catch(function(){});}catch(e){}}function go(v){var u=new URL(location.href);if(u.searchParams.get('v')===v)return;u.searchParams.set('v',v);location.replace(u.toString());}nv(go);document.addEventListener('visibilitychange',function(){if(document.hidden)return;nv(function(v){if(document.getElementById('tmUpd'))return;var b=document.createElement('button');b.id='tmUpd';b.textContent='🔄 Nouvelle version du jeu : touche pour mettre à jour';b.style.cssText='position:fixed;left:50%;top:calc(8px + env(safe-area-inset-top));transform:translateX(-50%);z-index:9999;background:#f2be3c;color:#1a1205;border:0;border-radius:20px;padding:9px 16px;font:800 13px system-ui;box-shadow:0 4px 14px rgba(0,0,0,.4)';b.onclick=function(){go(v);};document.body.appendChild(b);});});})();</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" crossorigin="anonymous"></script>
 <script src="assets/human_data.js?v=1"></script>
 <script src="assets/jockey_data.js?v=1"></script>
@@ -14,7 +14,7 @@
 <script src="assets/legends.js?v=2"></script>
 <script src="assets/pda_history.js?v=9"></script>
 <script src="assets/pdc_history.js?v=1"></script>
-<script src="assets/i18n.js?v=19"></script>
+<script src="assets/i18n.js?v=20"></script>
 <script src="assets/gp_history.js?v=2"></script>
 <style>
 :root{--acc:#f2c14e;--green:#3fbf74;--red:#e5533d;--glass:rgba(12,18,15,.72);--line:rgba(255,255,255,.14)}
@@ -1879,10 +1879,25 @@ const CLOUD={doc:null,ready:false,busy:false,again:false,t:null,last:0};
 function packSave(ts){let p=JSON.parse(JSON.stringify(prof,(k,v)=>k==='horse'?undefined:v));let o={v:1,ts,cfg:JSON.parse(JSON.stringify(cfg)),wallet:JSON.parse(JSON.stringify(wallet)),prof:p};
   if(JSON.stringify(o).length>240000){for(const h of (p.stable||[]))for(const k in h)if(Array.isArray(h[k])&&h[k].length>20)h[k]=h[k].slice(-20);for(const k in p)if(Array.isArray(p[k])&&p[k].length>60)p[k]=p[k].slice(-60);}
   return o;}
-function cloudPush(ts){if(TESTM||!CLOUD.ready||!CLOUD.doc)return;CLOUD.last=ts||Date.now();clearTimeout(CLOUD.t);
+function cloudPush(ts){try{sbPush(ts);}catch(e){}if(TESTM||!CLOUD.ready||!CLOUD.doc)return;CLOUD.last=ts||Date.now();clearTimeout(CLOUD.t);
   CLOUD.t=setTimeout(async function go(){if(CLOUD.busy){CLOUD.again=true;return;}CLOUD.busy=true;
     try{await CLOUD.doc.set(packSave(CLOUD.last));}catch(e){if(e&&e.code==='unavailable'){setTimeout(()=>cloudPush(CLOUD.last),3000+Math.random()*2000);}}
     CLOUD.busy=false;if(CLOUD.again){CLOUD.again=false;go();}},2500);}
+/* ===== Sauvegarde en ligne par code (lien public) : chaque joueur a un code à 8 caractères qui permet de retrouver sa progression sur n'importe quel appareil ===== */
+const SBS={u:'https://qnuqnuhitjivjofqjawb.supabase.co/rest/v1/rpc/',t:null,busy:false,again:false,last:0,ok:0,fail:0};
+const SB_ALPH='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+function saveCode(){if(!prof.saveCode||!/^[A-Z2-9]{8}$/.test(prof.saveCode)){let c='';const a=new Uint32Array(8);try{crypto.getRandomValues(a);}catch(e){for(let i=0;i<8;i++)a[i]=Math.floor(Math.random()*1e9);}for(const x of a)c+=SB_ALPH[x%32];prof.saveCode=c;}return prof.saveCode;}
+const fmtCode=c=>c?c.slice(0,4)+'-'+c.slice(4):'';
+const normCode=s=>String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+function sbCall(fn,body,keep){return fetch(SBS.u+fn,{method:'POST',keepalive:!!keep,headers:{'apikey':NET.key,'Authorization':'Bearer '+NET.key,'Content-Type':'application/json'},body:JSON.stringify(body)}).then(r=>{if(!r.ok)throw new Error('http '+r.status);return r.json();});}
+function sbSend(keep){if(TESTM||!prof.ident)return Promise.resolve(false);const code=saveCode(),o=packSave(SBS.last||Date.now());const body={p_code:code,p_data:o,p_ts:o.ts};
+  if(keep&&JSON.stringify(body).length>60000)keep=false;
+  return sbCall('tm_save_put',body,keep).then(r=>{if(r===true){SBS.ok=Date.now();SBS.fail=0;}return r===true;}).catch(e=>{SBS.fail++;return false;});}
+function sbPush(ts){if(TESTM||!prof.ident)return;saveCode();SBS.last=ts||Date.now();clearTimeout(SBS.t);
+  SBS.t=setTimeout(async function go(){if(SBS.busy){SBS.again=true;return;}SBS.busy=true;const ok=await sbSend(false);SBS.busy=false;
+    if(!ok&&SBS.fail<6)SBS.t=setTimeout(go,4000*SBS.fail);else if(SBS.again){SBS.again=false;go();}},3500);}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&SBS.t&&!SBS.busy&&prof&&prof.ident){clearTimeout(SBS.t);SBS.t=null;sbSend(true);}});
+async function sbRecover(code){const r=await sbCall('tm_save_get',{p_code:code});return r&&r.prof?r:null;}
 function applySave(c){if(!c||!c.prof)return false;for(const k of Object.keys(prof))delete prof[k];Object.assign(prof,c.prof);if(c.cfg)Object.assign(cfg,c.cfg);if(c.wallet)Object.assign(wallet,c.wallet);
   try{normProf();careerTick();}catch(e){return false;}
   try{localStorage.setItem('trotcfg10',JSON.stringify(cfg));localStorage.setItem('trotwallet10',JSON.stringify(wallet));localStorage.setItem('trotprof11',JSON.stringify(prof,(k,v)=>k==='horse'?undefined:v));localStorage.setItem('trotts',String(c.ts||Date.now()));}catch(e){}
@@ -2943,7 +2958,7 @@ function M3(geo,mat,pos,rot){const m=new THREE.Mesh(geo,mat);m.position.set(pos[
 }
 // ---------- ligne et poteau d'arrivée ----------
 {const a=trackPos(FINISH_P,-0.8),b=trackPos(FINISH_P,TRACK_W+0.8);
- const line=new THREE.Mesh(new THREE.PlaneGeometry(0.3,TRACK_W+1.6),new THREE.MeshBasicMaterial({color:0xffffff}));line.rotation.x=-Math.PI/2;line.position.set(a.x,0.075,(a.z+b.z)/2);VG.add(line);
+ /* pas de ligne blanche peinte sur la piste à l'arrivée : seuls les poteaux marquent le but, comme sur les vrais hippodromes */
  /* poteau d'arrivée, côté corde, face à la tribune (jamais d'arche) : grand V d'acier à Paris, fer à cheval blanc au nom de l'hippodrome ailleurs */
  {const t1=trackPos(FINISH_P,-1.6),t2=trackPos(FINISH_P,TRACK_W+1.8),ang=Math.atan2(t2.x-t1.x,t2.z-t1.z),pg=new THREE.Group();
   const wh=SM({color:0xf6f6f4,roughness:.35}),nm=String(V.n||'').toUpperCase(),de=/^[AEIOUYÂÀÅÉÈÊÎÔÛH]/.test(nm)?"D'":'DE ';
@@ -3004,7 +3019,7 @@ function buildPoles(D,start,n=8){
   // start line
   const a=posD(0,-0.8),b=posD(0,TRACK_W+0.8),tt=posD(0,0);
   const yaw=Math.atan2(-tt.hz,tt.hx);
-  const line=new THREE.Mesh(new THREE.PlaneGeometry(0.25,TRACK_W+1.6),new THREE.MeshBasicMaterial({color:0xf2c14e}));line.rotation.set(-Math.PI/2,0,yaw);line.position.set((a.x+b.x)/2,0.075+tt.y,(a.z+b.z)/2);poleGroup.add(line);
+  /* pas de ligne peinte au départ non plus : le poteau et le drapeau suffisent */
   const fp=posD(0,TRACK_W+2.2);const flagPole=new THREE.Mesh(new THREE.CylinderGeometry(0.06,0.06,4),SM({color:0xffffff}));flagPole.position.set(fp.x,2+fp.y,fp.z);poleGroup.add(flagPole);
   const fl=new THREE.Mesh(new THREE.PlaneGeometry(1.2,0.8),new THREE.MeshStandardMaterial({color:start==='volte'?0xd62b2b:0xf2c14e,side:THREE.DoubleSide}));fl.position.set(fp.x+0.6,3.5+fp.y,fp.z);poleGroup.add(fl);
 }
@@ -3220,7 +3235,8 @@ function animHorse(hm,h,dt){
   const stride=gal?6.6:5.4;
   const ts=(h.animTs||1)*(h.irr>0.05&&!gal?1+h.irr*0.42*Math.sin((G?G.t:0)*8.3+(h.num||0)*1.7):1);h.phase=(h.phase||0)+dt*ts*Math.PI*2*v/stride;
   const f=h.phase,amp=Math.min(1,v/9);
-  if(hm.legs[0]&&hm.legs[0].chain){animTrot2(hm,h,dt,ts,gal,f,v);}
+  if(hm.root&&hm.root.userData.fb){animClip(hm,h,dt,ts,gal,v,hm.root.userData.fb);}
+  else if(hm.legs[0]&&hm.legs[0].chain){animTrot2(hm,h,dt,ts,gal,f,v);}
   else if(!gal){ // trot de course : bipèdes diagonaux, temps de suspension, foulée qui s'allonge avec la vitesse
     const fq=v<0.3?0:1.1+0.085*v;h.cyc=((h.cyc==null?Math.random():h.cyc)+dt*ts*fq)%1;            // ≈ 2,3 foulées/s à 14 m/s (foulée ≈ 6 m)
     const a=Math.min(1,v/13.5),A=v<0.3?0:0.28+0.72*a,duty=0.5-0.14*a,sm=x=>x<=0?0:x>=1?1:x*x*(3-2*x),bump=x=>x<=0||x>=1?0:Math.sin(Math.PI*x);
@@ -3479,7 +3495,9 @@ const ROBE_TINT=[{c:0xffffff,map:'bai'},{c:0xffffff,map:'alezan'},{c:0xffffff,ma
 function loadHorseAsset(){
   const old=()=>new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='assets/horse_data.js?v=9';sc.onload=()=>{try{const s=atob(window.HORSE_B64);const u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);window.HORSE_B64=null;res(u.buffer);}catch(e){rej(e);}};sc.onerror=()=>rej(new Error('no asset'));document.head.appendChild(sc);});
   const neu=()=>new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='assets/horse2_data.js?v=1';sc.onload=()=>{try{const s=atob(window.HORSE2_B64);const u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);window.HORSE2_B64=null;HMETA=window.HMETA2;HPFX='hb2_';res(u.buffer);}catch(e){rej(e);}};sc.onerror=()=>rej(new Error('no asset 2'));document.head.appendChild(sc);});
-  return neu().catch(e=>{console.warn('trotteur v2 indisponible',e);return old();}).then(buf=>{
+  const v5=()=>new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='assets/horse3_data.js?v=2';sc.onload=()=>{try{const s=atob(window.HORSE3_B64);const u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);window.HORSE3_B64=null;HMETA=window.HMETA3;HPFX='hb3_';res(u.buffer);}catch(e){rej(e);}};sc.onerror=()=>rej(new Error('no asset 3'));document.head.appendChild(sc);});
+  let useV5=false;try{useV5=!/github\.io$/.test(location.hostname)&&!/cheval=ancien/.test(location.search);}catch(e){}
+  return (useV5?v5().catch(e=>{console.warn('cheval V5 indisponible',e);return neu();}):neu()).catch(e=>{console.warn('trotteur v2 indisponible',e);return old();}).then(buf=>{
     const mk=(name)=>{const p=HMETA.parts[name],g=new THREE.BufferGeometry();
       g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(buf,p.pos[0],p.n*3),3));
       g.setAttribute('normal',new THREE.BufferAttribute(new Float32Array(buf,p.nrm[0],p.n*3),3));
@@ -3488,18 +3506,20 @@ function loadHorseAsset(){
       g.setAttribute('skinWeight',new THREE.BufferAttribute(new Float32Array(buf,p.sw[0],p.n*4),4));
       g.setIndex(new THREE.BufferAttribute(p.idx[1]==='<u2'?new Uint16Array(buf,p.idx[0],p.ni):new Uint32Array(buf,p.idx[0],p.ni),1));
       g.computeBoundingSphere();return g;};
+    if(HMETA.fbx)for(const k in HMETA.fbx.clips){const c=HMETA.fbx.clips[k];c.a=new Float32Array(buf,c.off,c.n*HMETA.fbx.nb*10);}
     const tl=new THREE.TextureLoader();const tex=(u,srgb)=>{const t=tl.load(u);if(srgb)t.encoding=THREE.sRGBEncoding;t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return t;};
     HA={body:mk('body'),hair:HMETA.parts.hair?mk('hair'):null,eyes:HMETA.parts.eyes?mk('eyes'):null,cloth:mk('cloth'),tex:{n:tex('assets/'+HPFX+'n.jpg',false)},texf:tex,mats:{}};
     return HA;
   });
 }
+const MANE_V5={bai:0x120c09,alezan:0x4a2010,noir:0x0e0c0b,gris:0xb8b4ae};
 function horseMats(robe){
   if(HA.mats[robe])return HA.mats[robe];
   const t=ROBE_TINT[robe]||ROBE_TINT[0];
   HA.mats[robe]={
     body:new THREE.MeshStandardMaterial({map:HA.tex[t.map]||(HA.tex[t.map]=HA.texf('assets/'+HPFX+t.map+'.jpg',true)),normalMap:HA.tex.n,color:t.c,roughness:.5,metalness:.04,skinning:true}),
-    hair:new THREE.MeshStandardMaterial({color:t.mane,roughness:.75,skinning:true,side:THREE.DoubleSide}),
-    eyes:new THREE.MeshStandardMaterial({map:HA.tex.e,roughness:.08,metalness:.1,skinning:true})};
+    hair:HPFX==='hb3_'?new THREE.MeshStandardMaterial({map:HA.tex.hair||(HA.tex.hair=HA.texf('assets/hb3_hair.jpg',true)),alphaMap:HA.tex.hairA||(HA.tex.hairA=HA.texf('assets/hb3_hairA.jpg',false)),alphaTest:0.45,color:t.mane!=null?t.mane:(MANE_V5[t.map]||0x2a1a10),roughness:.7,skinning:true,side:THREE.DoubleSide}):new THREE.MeshStandardMaterial({color:t.mane,roughness:.75,skinning:true,side:THREE.DoubleSide}),
+    eyes:HPFX==='hb3_'?new THREE.MeshStandardMaterial({color:0x0a0706,roughness:.06,metalness:.1,skinning:true}):new THREE.MeshStandardMaterial({map:HA.tex.e,roughness:.08,metalness:.1,skinning:true})};
   return HA.mats[robe];
 }
 const CLOTH_TEX={};
@@ -3508,12 +3528,61 @@ function clothTex(n){if(CLOTH_TEX[n])return CLOTH_TEX[n];const c=NUMC[n]||NUMC[3
     x.fillStyle='rgba(255,255,255,.9)';x.fillRect(0,h-14,w,6);x.fillStyle='rgba(0,0,0,.12)';for(let i=0;i<w;i+=6)x.fillRect(i,0,2,h);
     x.fillStyle=c[1];x.font='900 120px system-ui';x.textAlign='center';x.textBaseline='middle';
     x.fillText(n,w*0.25,h*0.56);x.fillText(n,w*0.75,h*0.56);},null);}
+/* cheval V5 : vrai squelette et vraies animations (trot, galop) lus dans le fichier FBX du modèle */
+function fbxSkeleton(root,B,list){const F=HMETA.fbx,cv=new THREE.Object3D();cv.position.fromArray(F.conv.p);cv.quaternion.fromArray(F.conv.q);cv.scale.fromArray(F.conv.s);root.add(cv);
+  for(const b of F.bones){const bn=new THREE.Bone();bn.name=b.name;bn.position.fromArray(b.p);bn.quaternion.fromArray(b.q);bn.scale.fromArray(b.s);list.push(bn);(b.parent<0?cv:list[b.parent]).add(bn);}
+  root.updateMatrixWorld(true);const inv=new THREE.Matrix4();
+  {const sp=list[F.prox.body],v=new THREE.Vector3().setFromMatrixPosition(sp.matrixWorld);root.userData.fb.sp=sp;root.userData.fb.spY0=v.y;B.body=new THREE.Object3D();root.add(B.body);}
+  for(const k in F.prox){if(k==='body')continue;const bn=list[F.prox[k]],o=new THREE.Object3D(),pp=F.proxPos[k];bn.add(o);inv.copy(bn.matrixWorld).invert();const m=new THREE.Matrix4().makeTranslation(pp[0],pp[1],pp[2]).premultiply(inv);m.decompose(o.position,o.quaternion,o.scale);B[k]=o;}
+  {const fb=root.userData.fb,ix=n=>F.bones.findIndex(b=>b.name===n),q=new THREE.Quaternion(),pv=new THREE.Vector3(),sv=new THREE.Vector3();
+    const ax=(i)=>{list[i].parent.matrixWorld.decompose(pv,q,sv);q.invert();return {ap:new THREE.Vector3(0,0,1).applyQuaternion(q).normalize(),ay:new THREE.Vector3(0,1,0).applyQuaternion(q).normalize()};};
+    fb.nk=['bn neck 1','bn neck 2','bn neck 3','bn neck 4'].map(ix).filter(i=>i>=0).map((i,k)=>Object.assign({i,wp:[0.30,0.22,0.12,0.08][k],wy:[0.28,0.22,0.15,0.10][k]},ax(i)));
+    fb.ne=ix('bn neck end');fb.hg=ix('bn head grp');if(fb.hg>=0)Object.assign(fb,{hgA:ax(fb.hg)});
+    fb.lg=F.bones.map((b,i)=>/leg [1-6]$/.test(b.name)?i:-1).filter(i=>i>=0);
+    if(!(fb.ne>=0&&fb.hg>=0))fb.nk=[];}
+  B.root=cv;}
+const _cm1=new THREE.Matrix4(),_cm2=new THREE.Matrix4(),_cm3=new THREE.Matrix4(),_cq3=new THREE.Quaternion();
+function qScale(qb,qc,s,out){_cq3.copy(qb).invert().multiply(qc);if(_cq3.w<0){_cq3.x=-_cq3.x;_cq3.y=-_cq3.y;_cq3.z=-_cq3.z;_cq3.w=-_cq3.w;}const w=Math.min(1,_cq3.w),an=2*Math.acos(w),sn=Math.sqrt(Math.max(1e-12,1-w*w)),na=an*s;
+  if(sn<1e-5)return out.copy(qc);const k=Math.sin(na/2)/sn;_cq3.set(_cq3.x*k,_cq3.y*k,_cq3.z*k,Math.cos(na/2));return out.copy(qb).multiply(_cq3);}
+/* couche interactive du cheval V5 : encolure et tête réagissent à la conduite, au tracé et à la fatigue ; la foulée s'allonge avec la vitesse */
+function horseLayer(hm,h,dt,gal,v,fb){const F=HMETA.fbx,L=fb.list,st=fb.st||(fb.st={acc:0,pv:v,yaw:0,pit:0});
+  const a=(v-st.pv)/Math.max(dt,1e-3);st.pv=v;st.acc+=(Math.max(-4,Math.min(4,a))-st.acc)*Math.min(1,dt*2.5);
+  if(!gal&&v>8){const sf=1+0.22*Math.min(1,(v-8)/7);for(const i of fb.lg)qScale(_cqb.fromArray(F.bones[i].q),L[i].quaternion,sf,L[i].quaternion);}
+  if(!fb.nk.length)return;
+  let curv=0;if(h.d!=null){try{const p0=posD(h.d-6,0),p1=posD(h.d+6,0);curv=Math.atan2(p0.hx*p1.hz-p0.hz*p1.hx,p0.hx*p1.hx+p0.hz*p1.hz);}catch(e){}}
+  const an=h.anT||0,re=Math.max(0,Math.min(1,((h.E==null?100:h.E)-0.3*(h.F||0))/100)),mv=v>3?1:0;
+  const vk=Math.max(0,Math.min(1,(v-10.5)/4));let tp=0.15-0.40*vk*vk*(3-2*vk)+(0.16*Math.max(0,an)-0.18*Math.max(0,-an)*mv-0.07*Math.max(-1,Math.min(1,st.acc/1.5)))*mv-(re<0.35?(0.35-re)*0.45*mv:0); /* tête plus haute au petit trot ; encolure allongée et basse dès que la vitesse monte */
+  if(gal)tp=-0.10;if(h.wT!=null&&h.wT<0.7)tp+=0.12*Math.sin(h.wT/0.7*Math.PI);if(v<0.5)tp=0.05*Math.sin((G?G.t:0)*0.6);
+  const ty=v>3?Math.max(-0.38,Math.min(0.38,curv*HL_YAW)):0;
+  if(window.__hlP!=null){tp=window.__hlP;}const ty2=window.__hlY!=null?window.__hlY:ty;
+  st.pit+=(tp-st.pit)*Math.min(1,dt*3.5);st.yaw+=(ty2-st.yaw)*Math.min(1,dt*2);
+  const ne=L[fb.ne],hg=L[fb.hg];ne.updateWorldMatrix(true,false);_cm1.copy(ne.matrixWorld);
+  for(const n of fb.nk){const b=L[n.i];_cqa.setFromAxisAngle(n.ap,st.pit*n.wp);b.quaternion.premultiply(_cqa);_cqa.setFromAxisAngle(n.ay,st.yaw*n.wy);b.quaternion.premultiply(_cqa);}
+  ne.updateWorldMatrix(true,false);_cm2.copy(ne.matrixWorld).multiply(_cm3.copy(_cm1).invert()); // déplacement de l'encolure
+  const P=hg.parent;P.updateWorldMatrix(true,false);_cm1.compose(hg.position,hg.quaternion,hg.scale);
+  _cm3.copy(P.matrixWorld).invert().multiply(_cm2).multiply(P.matrixWorld).multiply(_cm1);_cm3.decompose(hg.position,hg.quaternion,hg.scale);
+  _cqa.setFromAxisAngle(fb.hgA.ap,st.pit*0.28);hg.quaternion.premultiply(_cqa);_cqa.setFromAxisAngle(fb.hgA.ay,st.yaw*0.25);hg.quaternion.premultiply(_cqa);}
+let HL_YAW=-2.6;
+const _cqa=new THREE.Quaternion(),_cqb=new THREE.Quaternion(),_cv=new THREE.Vector3();
+function animClip(hm,h,dt,ts,gal,v,fb){const F=HMETA.fbx,L=fb.list,nb=F.nb,c=gal?F.clips.gal:F.clips.trot,a=c.a;if(!a)return;
+  const fq=gal?(v<0.3?0:0.9+v/7.5):(v<0.3?0:1.1+0.085*v);h.cyc=((h.cyc==null?Math.random():h.cyc)+dt*ts*fq)%1;
+  const A=gal?1:(v<0.3?0:Math.min(1,0.35+0.65*v/13.5)),x=h.cyc*c.n,i0=Math.floor(x)%c.n,i1=(i0+1)%c.n,t=x-Math.floor(x);
+  for(let j=0;j<nb;j++){const bn=L[j],o0=(i0*nb+j)*10,o1=(i1*nb+j)*10;
+    _cqa.set(a[o0+3],a[o0+4],a[o0+5],a[o0+6]);_cqb.set(a[o1+3],a[o1+4],a[o1+5],a[o1+6]);_cqa.slerp(_cqb,t);
+    let px=a[o0]+(a[o1]-a[o0])*t,py=a[o0+1]+(a[o1+1]-a[o0+1])*t,pz=a[o0+2]+(a[o1+2]-a[o0+2])*t,sx=a[o0+7]+(a[o1+7]-a[o0+7])*t,sy=a[o0+8]+(a[o1+8]-a[o0+8])*t,sz=a[o0+9]+(a[o1+9]-a[o0+9])*t;
+    if(A<1){const b=F.bones[j];_cqb.fromArray(b.q);_cqb.slerp(_cqa,A);bn.quaternion.copy(_cqb);px=b.p[0]+(px-b.p[0])*A;py=b.p[1]+(py-b.p[1])*A;pz=b.p[2]+(pz-b.p[2])*A;sx=b.s[0]+(sx-b.s[0])*A;sy=b.s[1]+(sy-b.s[1])*A;sz=b.s[2]+(sz-b.s[2])*A;}
+    else bn.quaternion.copy(_cqa);
+    bn.position.set(px,py,pz);bn.scale.set(sx,sy,sz);}
+  horseLayer(hm,h,dt,gal,v,fb);
+  if(fb.sp&&hm.body){fb.sp.updateWorldMatrix(true,false);hm.root.updateMatrixWorld();_cv.setFromMatrixPosition(fb.sp.matrixWorld);hm.root.worldToLocal(_cv);hm.body.position.y=_cv.y-fb.spY0;}}
 function buildHorseReal(o){
   const root=new THREE.Group(),B={},list=[];
-  for(const b of HMETA.bones){const bn=new THREE.Bone();bn.name=b.name;B[b.name]=bn;list.push(bn);
+  if(HMETA.fbx){root.userData.fb={list};fbxSkeleton(root,B,list);}
+  else{for(const b of HMETA.bones){const bn=new THREE.Bone();bn.name=b.name;B[b.name]=bn;list.push(bn);
     if(b.parent){const pp=HMETA.bones.find(x=>x.name===b.parent).pos;bn.position.set(b.pos[0]-pp[0],b.pos[1]-pp[1],b.pos[2]-pp[2]);B[b.parent].add(bn);}
     else bn.position.set(b.pos[0],b.pos[1],b.pos[2]);}
-  root.add(B.root);root.updateMatrixWorld(true);
+  root.add(B.root);}
+  root.updateMatrixWorld(true);
   const skel=new THREE.Skeleton(list),mats=horseMats(o.robe);
   for(const k of ['body','hair','eyes']){if(!HA[k])continue;const m=new THREE.SkinnedMesh(HA[k],mats[k]);m.castShadow=true;m.receiveShadow=k==='body';m.frustumCulled=false;root.add(m);m.bind(skel);}
   // harness fitted to the measured body
@@ -4223,7 +4292,8 @@ function step(h,dt){
   const rel=v/vTop,P=rel*rel*rel*(h.shel?0.8:1),A=aeroOf(h);h.P=P;
   {const zr=P/A;h.load=(h.load==null?0.8:h.load)+(zr-(h.load==null?0.8:h.load))*Math.min(1,dt/(zr>(h.load||0)?(h.drafting?17:13):4));}
   const dsc=S.drain*Math.pow(2100/(G.drainD||G.D),0.95)*(h.shel?S.draft*(hasSk(h,'suiveur')?0.85:1):(hasSk(h,'suiveur')?1.05:1));
-  let dE=-dsc*(0.30*P+5.2*(G.essai?S.anaer:1)*Math.pow(Math.max(0,P-A),1.15))*(1.18-0.36*h.end)*(h.player?GD().dr:1);
+  {const lnI=Math.min(4,Math.max(0,Math.round(h.laneY||0)));h.lnK=1+[0,0.07,0.14,0.22,0.30][lnI]*(h.shel?0.5:1);} /* en 2e, 3e, 4e épaisseur on s'use plus, surtout sans couverture */
+  let dE=-dsc*(h.lnK||1)*(0.30*P+5.2*(G.essai?S.anaer:1)*Math.pow(Math.max(0,P-A),1.15))*(1.18-0.36*h.end)*(h.player?GD().dr:1);
   if(h.plugs)dE-=dsc*0.55;if(G.essai&&h.pull>0.05)dE-=h.pull*1.1;if(G.essai&&h.sprint)dE-=dsc*S.sprE*2.0;if(h.slope>0)dE-=h.slope*24;if(h.galop)dE-=0.6;
   if(G.essai&&h.player&&dE<0)dE*=1+1.1*Math.max(0,h.eff-0.8)/0.2*(1.2-0.4*(h.end||0.5)); // rênes grandes ouvertes longtemps : il se vide
   if(P<A)dE+=S.recov*(A-P)*1.6*(0.6+0.8*h.res)*(G.essai?S.eRec:1)*(h.player&&G.ess&&G.ess.steady?1.4:1)*(h.shel?(h.player?1.7:1.2):1); // bien mené / à l'abri : il récupère mieux
@@ -4731,6 +4801,7 @@ function update(dt){
     else if(!G.training&&rem<330&&rem>250&&!p.whips)once('fwhip','Dernière ligne droite : un petit coup de cravache','gold',1500);
     else if(p.blocked&&p.dem>0.6)once('blk','Enfermé ! Tire une rêne pour déboîter','',1400,5);
     else if(p.drafting)once('draft','Dans le sillage : il souffle et garde des forces','',1600,40);
+    else if(!p.shel&&Math.round(p.laneY||0)>=2&&p.d>300&&rem>250)once('epais',`${LINE_NAMES[Math.min(4,Math.round(p.laneY))]} sans couverture : il s’use plus vite`,'',1700,60);
     }
   G.wasTurn=inTurn(p.d);
   if((p.load||0)<1.2)G.redT=0;
@@ -5274,6 +5345,10 @@ function renderModal(){
     <div class="note" style="font-size:11px">On joint automatiquement la version du jeu, l’écran utilisé et ta progression (aucune donnée personnelle).</div>
     <div class="row"><button class="sec-btn" data-closem="1">Annuler</button><button class="big-btn" data-avsend="1">ENVOYER</button></div>`;}
   else if(k==='resetq'){h=`<h2>↺ Recommencer ma partie ?</h2><div class="sub">Ton écurie, ton driver, tes pièces et ta progression seront effacés de ce téléphone. C’est définitif.</div><div class="row"><button class="sec-btn" data-closem="1">Annuler</button><button class="big-btn" data-resetgo="1" style="background:#d84a3a">TOUT EFFACER</button></div>`;}
+  else if(k==='recover'){h=`<h2>🔑 Récupérer ma progression</h2><div class="sub">Entre le code de sauvegarde affiché dans ton <b>Profil</b> (⚙️) sur ton ancien appareil ou navigateur.</div>
+    <input id="rcvCode" type="text" maxlength="9" autocapitalize="characters" autocomplete="off" placeholder="ABCD-EFGH" style="width:100%;font-size:22px;text-align:center;letter-spacing:3px;padding:12px;margin:10px 0;text-transform:uppercase">
+    <div class="note" style="margin:0 0 8px">⚠️ La progression de cet appareil sera remplacée par celle du code.</div>
+    <div class="iderr" id="rcvErr"></div><button class="gbtn" data-rcvok="1">RÉCUPÉRER</button><button class="sec-btn" style="width:100%;padding:12px;margin-top:8px" data-rcvback="1">Retour</button>`;}
   else if(k==='ident'){const I=window._idDraft||(window._idDraft={ec:'',drv:'',design:'manches',c1:ID_C1[0],c2:ID_C2[0]});h=`<h2>🏇 Crée ton profil</h2><div class="sub">Ton nom de driver, ton écurie et ta casaque te suivront pendant tout le jeu. <b>Ils ne pourront plus être changés.</b></div>
     <div class="idw"><img class="idcas" src="${casaquePreview(I.design,I.c1,I.c2)}" alt="">
     <label>Nom de ton écurie</label><input id="idEc" type="text" maxlength="24" placeholder="Ex. Écurie du Bocage" value="${esc(I.ec)}">
@@ -5281,7 +5356,7 @@ function renderModal(){
     <label>Motif de la casaque</label><div class="idrow">${ID_D.map(d=>`<button class="idd${I.design===d?' on':''}" data-idd="${d}"><img src="${casaquePreview(d,I.c1,I.c2)}" alt=""><span>${(DESIGNS.find(x=>x.id===d)||{n:d}).n}</span></button>`).join('')}</div>
     <label>Couleur principale</label><div class="idrow">${ID_C1.map(c=>`<button class="idc${I.c1===c?' on':''}" data-idc1="${c}" style="background:${c}"></button>`).join('')}</div>
     <label>Deuxième couleur</label><div class="idrow">${ID_C2.map(c=>`<button class="idc${I.c2===c?' on':''}" data-idc2="${c}" style="background:${c}"></button>`).join('')}</div>
-    <div class="iderr" id="idErr"></div><button class="gbtn" data-idok="1">VALIDER MON PROFIL</button></div>`;}
+    <div class="iderr" id="idErr"></div><button class="gbtn" data-idok="1">VALIDER MON PROFIL</button><button class="sec-btn" style="width:100%;padding:12px;margin-top:10px" data-rcv="1">🔑 Déjà joueur ? Récupérer ma progression</button></div>`;}
   else if(k==='rename'){const H=prof.horse;h+=`<h2>✏️ Renommer</h2><div class="sub">${H.ly?'Nommé en '+H.ly:'Né en '+birthYear(H)} : le nom doit commencer par <b style="color:#f2c14e">${horseLetter(H)}</b>.</div>
     <input id="rname" type="text" maxlength="22" value="${esc(H.name)}" style="width:100%;padding:11px;border-radius:12px;border:2px solid #fff;font-size:16px;font-weight:800;margin:8px 0">
     <button class="gbtn" data-renameok="1">VALIDER</button>`;}
@@ -5311,6 +5386,13 @@ function spinWheel(){if(spinning)return;const free=wheelFree(),adok=modalArg==='
 function startAd(){if(prof.noads){modalArg='adok';renderModal();return;}adPhase=3;renderModal();const t=setInterval(()=>{adPhase--;if(adPhase<=0){clearInterval(t);adPhase=0;modalArg='adok';}renderModal();},1000);}
 function modalClick(e){const b=e.target.closest('button');if(e.target===$('#modal')){if(modalKind!=='ident')closeModal();return;}if(!b)return;const d=b.dataset;
   if(d.essp){cfg.essaiP=d.essp;saveCfg();renderModal();return;}if(d.essd){cfg.diff=d.essd;saveCfg();renderModal();return;}if(d.essgo){modalKind=null;$('#modal').classList.add('hidden');startEssai();return;}
+  if(d.rcv){openModal('recover');return;}
+  if(d.rcvback){if(prof.ident)closeModal();else openModal('ident');return;}
+  if(d.rcvok){const inp=$('#rcvCode'),er=$('#rcvErr'),code=normCode(inp&&inp.value);if(code.length!==8){er.textContent='Le code fait 8 caractères (lettres et chiffres)';return;}
+    b.disabled=true;b.textContent='Recherche…';er.textContent='';
+    sbRecover(code).then(c=>{b.disabled=false;b.textContent='RÉCUPÉRER';if(!c){er.textContent='Aucune progression trouvée avec ce code : vérifie-le';return;}
+      if(!applySave(c)){er.textContent='Cette sauvegarde n’a pas pu être chargée';return;}prof.saveCode=code;saveCfg();closeModal();try{renderApp();}catch(e){}toastApp('✅ Progression récupérée : bon retour '+((prof.ident&&prof.ident.drv)||'')+' !');})
+      .catch(()=>{b.disabled=false;b.textContent='RÉCUPÉRER';er.textContent='Connexion impossible : réessaie dans un instant';});return;}
   if(d.legrace){const l=legById(d.legrace);if(!l)return;if(prof.ecus<LEG_FEE){toastApp(`Engagement : ${LEG_FEE} pièces nécessaires`);return;}prof.ecus-=LEG_FEE;
     cfg.mode='legende';cfg.legId=l.id;cfg.legDisc=d.legdisc||legDisc(l);cfg.cRace=null;saveCfg();closeModal();renderApp();openPartants();return;}
   if(d.avn){const t=$('#avTxt');window._avis.t=t?t.value:'';window._avis.n=+d.avn;renderModal();return;}
@@ -5846,14 +5928,27 @@ function renderApp(){
     <h4>Statistiques</h4>
     <div class="rowst"><div><b>${prof.races||0}</b><span>Courses</span></div><div><b>${prof.wins||0}</b><span>Victoires</span></div><div><b>${prof.cashWins||0}</b><span>Victoires Cash</span></div></div>
     <div class="rowst"><div><b>${prof.ecus.toLocaleString('fr-FR')}</b><span>Crédits</span></div><div><b>${wallet.fers}</b><span>Fers d’or</span></div><div><b>${prof.gpPts}</b><span>Points GP</span></div></div>
+    <h4>Sauvegarde en ligne</h4>${prof.ident&&!TESTM?`<div class="note" style="margin:0 0 8px">Ton code de sauvegarde : <b class="notr" style="font-size:20px;letter-spacing:2px">${fmtCode(saveCode())}</b><br>Note-le bien : il te permet de retrouver ta progression sur un autre téléphone ou navigateur.${SBS.ok?`<br><small>✅ Sauvegardé à ${new Date(SBS.ok).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}</small>`:''}</div>
+    <button class="sec-btn" style="width:100%;padding:12px;margin-bottom:8px" data-copycode="1">📋 Copier mon code</button>`:''}
+    <button class="sec-btn" style="width:100%;padding:12px;margin-bottom:8px" data-rcv="1">🔑 Récupérer une progression avec un code</button>
     <h4>Réglages</h4>
     <button class="sec-btn" style="width:100%;padding:12px;margin-bottom:8px" data-replay="1">▶ Revoir l’intro</button>
     <button class="sec-btn" style="width:100%;padding:12px;margin-bottom:8px" data-newplayer="1">🔄 Recommencer en nouveau joueur</button>`+(TESTM?'':`<button class="sec-btn" style="width:100%;padding:12px;margin-bottom:8px" data-testgo="1">👀 Tester le parcours nouveau joueur (ta partie est conservée)</button>`)+`
     <button class="sec-btn" style="width:100%;padding:12px" data-mute="1">${muted?'🔇 Son coupé':'🔊 Son activé'}</button><button class="big-btn" style="width:100%;padding:12px;margin-top:8px" data-avis="1">💬 Donner mon avis</button><button class="sec-btn" style="width:100%;padding:12px;margin-top:8px" data-tuto="1">❓ Revoir le tutoriel</button><div class="pdiff notr" style="margin-top:10px"><span>${tr('Langue')}</span>${[['fr','🇫🇷 Français'],['en','🇬🇧 English'],['es','🇪🇸 Español'],['de','🇩🇪 Deutsch'],['it','🇮🇹 Italiano']].map(([k,n])=>`<button data-lang="${k}" class="${LANG===k?'on':''}">${n}</button>`).join('')}</div><div class="pdiff" style="margin-top:10px"><span>Départ volté</span><button data-vpro="0" class="${cfg.voltePro?'':'on'}">Simple : je choisis ma place</button><button data-vpro="1" class="${cfg.voltePro?'on':''}">Expert : volte manuelle</button></div>${DEVB?`<button class="sec-btn" style="width:100%;padding:12px;margin-top:8px${prof.film?';background:#f2c14e;color:#1a1a1a':''}" data-film="1">🎬 Mode tournage : ${prof.film?'activé':'désactivé'}</button><div class="note" style="font-size:11.5px;margin:4px 2px 0">Tous les hippodromes ouverts, sans engagement ni conseils à l’écran : pour filmer le jeu.</div>`:''}<button class="sec-btn" style="width:100%;padding:12px;margin-top:8px" data-resetask="1">↺ Recommencer ma partie</button><div class="note" style="font-size:11px;margin:6px 2px 0;opacity:.7">Trot Master · ${TEST_VER}</div><div class="pdiff" style="margin-top:10px"><span>Difficulté</span>${Object.keys(DIFF).map(x=>`<button data-setdiff="${x}" class="${x===difK()?'on':''}">${DIFF[x].n}</button>`).join('')}<small>${DIFF[difK()].d}</small></div>
     <p class="note">Tes données sont enregistrées sur ce téléphone. Le compte en ligne arrivera avec le multijoueur.</p>`;
 
-  }else if(appTab==='saison'){const H=prof.horse;
-    h=`<div class="nvh">🏇 Carrière · saison des courses</div><p class="nvn">La carrière de tes chevaux : chaque jour, les réunions du calendrier. Engage tes chevaux dans les courses de leur âge et de leurs gains, fais-les progresser vers les plus grosses allocations.</p>
+  }else if(appTab==='saison'){const H=prof.horse,st=(prof.stable||[]).filter(x=>!x.ph),q=st.filter(x=>x.qualif!==false),eng=engList().length>0,ran=st.some(x=>(x.hist||[]).length);
+    const steps=[['🐴','Crée ou achète un cheval','Dans ton écurie : un poulain à nommer, ou un cheval au marché.',st.length>0,'carriere'],['⏱️','Qualifie-le','2 000 m contre le chrono, essais illimités et gratuits.',q.length>0,'carriere'],['📅','Engage-le dans une course','Choisis un jour, un hippodrome, puis une course de son âge et de ses gains.',eng,null],['🏁','Cours le jour J','Le jour de la course, touche « Courir aujourd’hui ». Si tu ne viens pas, il court sans toi.',ran,null]],nx=steps.findIndex(x=>!x[3]);
+    const showI=!prof.carrInfoSeen||cfg.carrInfo;
+    h=`<div class="nvh">🏇 Carrière · saison des courses</div>
+    ${showI?`<div class="crace" style="border-color:#f2c14e;padding:12px 14px;display:block"><b style="font-size:16px;color:#f2c14e">Comment marche la carrière ?</b>
+      <div style="font-size:13.5px;line-height:1.5;margin-top:6px">🗓️ <b>Chaque jour</b>, de vraies réunions de courses dans les hippodromes de France, au rythme du calendrier réel (meeting d’hiver de Vincennes, Cagnes l’hiver, l’herbe aux beaux jours…).<br>
+      💰 <b>Chaque course a ses conditions</b> : une catégorie d’âge et une fourchette de gains. Un cheval qui débute court contre des chevaux qui ont peu gagné ; plus il gagne, plus il accède à de grosses courses… et il quitte les petites.<br>
+      📝 <b>Tu engages tes chevaux</b> à l’avance ou le jour même. <b>Le jour J</b>, tu cours toi-même ; sinon ton cheval court sans toi et le résultat dépend de sa forme.<br>
+      😴 <b>Repos obligatoire</b> : 1 course par semaine au maximum, et jamais 3 semaines d’affilée.<br>
+      🏆 Objectif : faire grimper ses gains, de la course régionale jusqu’aux Groupes, et viser les grandes courses de l’hiver.</div>
+      <button class="sec-btn" data-carrok="1" style="width:100%;margin-top:8px">J’ai compris</button></div>`:`<button class="chip" data-carrinfo="1" style="margin-bottom:8px">❓ Comment ça marche</button>`}
+    <div class="hsec">Tes premiers pas</div><div style="display:grid;gap:6px;margin-bottom:8px">${steps.map((x,i)=>`<div class="crace" style="display:flex;gap:10px;align-items:center;padding:9px 12px;${i===nx?'border-color:#f2c14e':''};${x[3]?'opacity:.6':''}"><span style="font-size:22px">${x[3]?'✅':x[0]}</span><div style="flex:1"><b>${i+1}. ${x[1]}</b><br><small>${x[2]}</small></div>${i===nx&&x[4]?`<button class="chip on" data-go="${x[4]}">Y aller</button>`:''}</div>`).join('')}</div>
     <div class="hsec">Mes chevaux</div><div style="display:flex;gap:6px;overflow-x:auto;margin-bottom:8px">${(prof.stable||[]).filter(x=>!x.ph).map(x=>{const k=prof.stable.indexOf(x);return `<button class="chip${k===prof.active?' on':''}" data-sact="${k}" style="white-space:nowrap">${esc(x.name)} · ${ageTxt(x.ageM)} · ${(x.gains||0).toLocaleString('fr-FR')} 🪙${x.qualif===false?' · à qualifier':''}</button>`;}).join('')||'<span class="note">Crée d’abord ton poulain dans ton écurie.</span>'}</div>
     ${H&&!H.ph?weekHTML(H):`<button class="sec-btn" style="width:100%" data-go="carriere">🐴 Aller à mon écurie</button>`}`;
   }else if(appTab==='carriere'){
@@ -5948,6 +6043,8 @@ function appClick(e){
   else if(d.wkw){WKV.w=Math.max(0,Math.min(3,WKV.w+(+d.wkw)));WKV.d=null;renderApp();return;}
   else if(d.wkd){WKV.d=+d.wkd;renderApp();return;}
   else if(d.sact!=null&&d.sact!==''){setActive(+d.sact);renderApp();return;}
+  else if(d.carrok){prof.carrInfoSeen=1;cfg.carrInfo=0;saveCfg();renderApp();return;}
+  else if(d.carrinfo){cfg.carrInfo=1;renderApp();return;}
   else if(d.wkv){WKV.v=WKV.v===d.wkv?null:d.wkv;renderApp();return;}
   else if(d.weng){const td=dayNum(today()),mon=weekOf(td)+WKV.w*7;let r=null;for(let k=0;k<7&&!r;k++)r=dayRaces(mon+k).find(x=>x.id===d.weng);if(r)engage(r);return;}
   else if(d.wrun){const [rid,hid]=d.wrun.split('|'),e=engList().find(x=>x.r.id===rid&&x.hid===hid);if(!e)return;const k=(prof.stable||[]).findIndex(h=>h.id===hid);if(k<0)return;setActive(k);
@@ -5966,6 +6063,8 @@ function appClick(e){
   else if(d.shopgo){appTab='boutique';shopTab=d.shopgo;}
   else if(d.buy){if((d.buy==='welcome'&&prof.welcome)||(d.buy==='noads'&&prof.noads))return;openModal('buy',d.buy);return;}
   else if(d.replay){startIntro(true);return;}
+  else if(d.rcv){openModal('recover');return;}
+  else if(d.copycode){const c=fmtCode(saveCode());try{navigator.clipboard.writeText(c).then(()=>toastApp('📋 Code copié : '+c),()=>toastApp('Ton code : '+c));}catch(e){toastApp('Ton code : '+c);}return;}
   else if(d.testgo){try{SAVEK.forEach(k=>{const v=localStorage.getItem(k);if(v!=null)localStorage.setItem('bak_'+k,v);else localStorage.removeItem('bak_'+k);});localStorage.setItem('trottest','1');window.saveCfg=()=>{};SAVEK.forEach(k=>localStorage.removeItem(k));}catch(e){}location.reload();return;}
   else if(d.testquit){try{window.saveCfg=()=>{};SAVEK.forEach(k=>{const v=localStorage.getItem('bak_'+k);if(v!=null)localStorage.setItem(k,v);else localStorage.removeItem(k);localStorage.removeItem('bak_'+k);});localStorage.removeItem('trottest');}catch(e){}location.reload();return;}
   else if(d.newplayer){if(TESTM){toastApp('En mode test : utilise « Quitter le test »');return;}if(!b.classList.contains('confirm')){b.classList.add('confirm');b.textContent='⚠️ Touche encore : toute ta progression sera effacée';return;}
