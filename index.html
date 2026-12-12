@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Trot Master"><meta property="og:type" content="website"><meta property="og:title" content="Trot Master — version de test"><meta property="og:description" content="Course • Stratégie • Passion. Pilote ton trotteur, de Montmirail au Prix d’Amérique. Clique et joue, sans téléchargement."><meta property="og:image" content="https://lvk1976.github.io/Trot-master/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:url" content="https://lvk1976.github.io/Trot-master/"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://lvk1976.github.io/Trot-master/og.jpg"><meta name="description" content="Course • Stratégie • Passion. Le jeu de trot attelé et monté."><title>Trot Master</title><meta http-equiv="Cache-Control" content="no-cache"><script>window.TM_BUILD='20261212153301';(function(){function nv(cb){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(j){if(j&&j.v&&j.v!==window.TM_BUILD)cb(j.v);}).catch(function(){});}catch(e){}}function go(v){var u=new URL(location.href);if(u.searchParams.get('v')===v)return;u.searchParams.set('v',v);location.replace(u.toString());}nv(go);document.addEventListener('visibilitychange',function(){if(document.hidden)return;nv(function(v){if(document.getElementById('tmUpd'))return;var b=document.createElement('button');b.id='tmUpd';b.textContent='🔄 Nouvelle version du jeu : touche pour mettre à jour';b.style.cssText='position:fixed;left:50%;top:calc(8px + env(safe-area-inset-top));transform:translateX(-50%);z-index:9999;background:#f2be3c;color:#1a1205;border:0;border-radius:20px;padding:9px 16px;font:800 13px system-ui;box-shadow:0 4px 14px rgba(0,0,0,.4)';b.onclick=function(){go(v);};document.body.appendChild(b);});});})();</script>
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Trot Master"><meta property="og:type" content="website"><meta property="og:title" content="Trot Master — version de test"><meta property="og:description" content="Course • Stratégie • Passion. Pilote ton trotteur, de Montmirail au Prix d’Amérique. Clique et joue, sans téléchargement."><meta property="og:image" content="https://lvk1976.github.io/Trot-master/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:url" content="https://lvk1976.github.io/Trot-master/"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://lvk1976.github.io/Trot-master/og.jpg"><meta name="description" content="Course • Stratégie • Passion. Le jeu de trot attelé et monté."><title>Trot Master</title><meta http-equiv="Cache-Control" content="no-cache"><script>window.TM_BUILD='20261212170818';(function(){function nv(cb){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(j){if(j&&j.v&&j.v!==window.TM_BUILD)cb(j.v);}).catch(function(){});}catch(e){}}function go(v){var u=new URL(location.href);if(u.searchParams.get('v')===v)return;u.searchParams.set('v',v);location.replace(u.toString());}nv(go);document.addEventListener('visibilitychange',function(){if(document.hidden)return;nv(function(v){if(document.getElementById('tmUpd'))return;var b=document.createElement('button');b.id='tmUpd';b.textContent='🔄 Nouvelle version du jeu : touche pour mettre à jour';b.style.cssText='position:fixed;left:50%;top:calc(8px + env(safe-area-inset-top));transform:translateX(-50%);z-index:9999;background:#f2be3c;color:#1a1205;border:0;border-radius:20px;padding:9px 16px;font:800 13px system-ui;box-shadow:0 4px 14px rgba(0,0,0,.4)';b.onclick=function(){go(v);};document.body.appendChild(b);});});})();</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" crossorigin="anonymous"></script>
 <script src="assets/human_data.js?v=1"></script>
 <script src="assets/jockey_data.js?v=1"></script>
@@ -3864,20 +3864,22 @@ function vjInit(){const H=G.horses,n=H.length,W=TRACK_W,lo0=1.2-VJ_RU,lo1=Math.m
   /* peloton groupé sur la LARGEUR de la piste : 2 à 3 rangs seulement. Chacun prend la place libre la plus en avant possible, n'importe où sur la largeur.
      Tous arrivent en haut au même instant et tournent aussitôt, ensemble, d'un seul mouvement : les places sont choisies pour que personne ne se touche pendant ce virage commun. */
   const okAt=(d,Lo)=>S.every(q=>vjPairOk(q.d-d,q.Lo-Lo));
-  for(let i=0;i<n;i++){let best=null;for(let k=0;k<40;k++){const Lo=lo0+(lo1-lo0)*(k+R_())/40;let d=-44;for(let dd=0;dd<60;dd+=0.25){d=-44-dd;if(okAt(d,Lo))break;}
-      if(!best||d>best.d+0.01||(Math.abs(d-best.d)<=0.01&&R_()<0.5))best={d,Lo};}S.push(best);}
+  for(let i=0;i<n;i++){let best=null;for(let k=0;k<40;k++){const Lo=lo0+(lo1-lo0)*(k+R_())/40,j0=R_()*3.2;let d=-44-j0;for(let dd=0;dd<60;dd+=0.25){d=-44-j0-dd;if(okAt(d,Lo))break;}
+      const sc=d+R_()*2.4;if(!best||sc>best.sc)best={d,Lo,sc};}S.push(best);} /* pas de grille : chacun se place un peu au hasard, devant mais pas forcément au plus près */
   // les trois paquets = les trois tiers de la largeur : corde (1er tiers des partants), milieu, extérieur
   S.sort((x,y)=>x.Lo-y.Lo);S.forEach((q,i)=>{q.g=i<sz[0]?0:i<sz[0]+sz[1]?1:2;});
   const dF=Math.max(...S.map(q=>q.d));for(const q of S)q.td=VJ_TC*(dF-q.d);
-  const LM=Math.max(...S.map(q=>q.Lo));for(const q of S){q.o=-4-0.9*(LM-q.Lo);q.rank=q.Lo;} // dans le dégagement, chacun attend dans le même ordre qu'il montera : personne ne double personne
+  /* dans le dégagement : un groupe naturel, pas une ligne. Chacun garde l'ordre dans lequel il montera (personne ne double personne),
+     mais les écarts sont irréguliers : certains attendent plus au fond, d'autres collés au voisin */
+  {const T=S.slice().sort((x,y)=>y.Lo-x.Lo),ex=3.2/Math.max(1,n);let o=-3.6-R_()*0.9;T.forEach((q,i)=>{if(i>0)o-=0.9*(T[i-1].Lo-q.Lo)+R_()*R_()*ex*2.2;q.o=o;q.rank=q.Lo;});}
   const order=S.slice();for(let i=order.length-1;i>0;i--){const j=Math.floor(R_()*(i+1));[order[i],order[j]]=[order[j],order[i]];}
-  H.forEach((h,i)=>{const q=order[i];h.vj={q,dj:0,oj:0,phi:Math.PI/2+(R_()-0.5)*0.12,v:0.9,ph0:R_()*6.3,wf:0.6+R_()*0.7,td:0};h.vj.d=q.d;h.vj.o=q.o;});
+  H.forEach((h,i)=>{const q=order[i];h.vj={q,dj:0,oj:0,phi:Math.PI/2+(R_()-0.5)*0.32,v:0.9,ph0:R_()*6.3,wf:0.6+R_()*0.7,td:0};h.vj.d=q.d;h.vj.o=q.o;});
   G.vjS={ph:'pick',t:0};G.vjLate=false;G.vjOk=false;G.vjPk={};G.vjT=0;G.count=99;vjPlace();}
 function vjFade(){let f=document.getElementById('vjFade');if(!f){f=document.createElement('div');f.id='vjFade';f.style.cssText='position:fixed;inset:0;background:#0b1322;opacity:0;pointer-events:none;z-index:65;transition:opacity .18s';document.body.appendChild(f);}f.style.opacity='0.85';setTimeout(()=>{f.style.opacity='0';},220);} // la place est attribuée pendant un court fondu : aucun cheval ne traverse les autres
 function vjSwap(a,b){const A=a.vj,B=b.vj;[A.q,B.q]=[B.q,A.q];A.d=A.q.d+A.dj;A.o=A.q.o+A.oj;B.d=B.q.d+B.dj;B.o=B.q.o+B.oj;if(a===G.player||b===G.player)vjFade();}
-function vjWant(k,free){const g=k==='corde'?0:k==='ext'?2:1;for(const dg of [0,1,-1,2,-2]){const c=free.filter(q=>q.g===g+dg);if(c.length)return vjNet()?c.sort((a,b)=>a.d-b.d)[0]:c[Math.floor(Math.random()*c.length)];}return free[0];}
+function vjWant(k,free,seed){const g=k==='corde'?0:k==='ext'?2:1;for(const dg of [0,1,-1,2,-2]){const c=free.filter(q=>q.g===g+dg);if(c.length){if(!vjNet())return c[Math.floor(Math.random()*c.length)];c.sort((a,b)=>a.d-b.d||a.Lo-b.Lo);let x=0;for(const ch of String(seed||''))x=(x*31+ch.charCodeAt(0))>>>0;return c[x%c.length];}}return free[0];} /* en ligne : place tirée au sort (même tirage chez tous), plus toujours la dernière */
 function vjAssign(){const H=G.horses,hum=H.filter(h=>h.uid&&G.vjPk[h.uid]).sort((a,b)=>a.uid<b.uid?-1:1),done=new Set(); // en ligne : mêmes choix, même ordre, chez tous
-  for(const h of hum){const free=H.map(o=>o.vj.q).filter(q=>!done.has(q)),tg=vjWant(G.vjPk[h.uid],free);const o=H.find(x=>x.vj.q===tg);if(o&&o!==h)vjSwap(h,o);done.add(h.vj.q);}}
+  for(const h of hum){const free=H.map(o=>o.vj.q).filter(q=>!done.has(q)),tg=vjWant(G.vjPk[h.uid],free,h.uid+'|'+(G.field.rid||''));const o=H.find(x=>x.vj.q===tg);if(o&&o!==h)vjSwap(h,o);done.add(h.vj.q);}}
 function vjPick(k){const S=G.vjS;if(!S||S.ph!=='pick')return;G.vPick=k;buzz(15);
   if(vjNet()){G.vjPk[NET.id]=k;netSend('vp',{k,r:G.field.rid});vjUI();return;}
   const p=G.player,tg=vjWant(k,G.horses.map(h=>h.vj.q)),o=G.horses.find(h=>h.vj.q===tg);if(o&&o!==p)vjSwap(p,o);S.ph='cd';S.t=0;vjUI();
@@ -3902,8 +3904,9 @@ function vjTick(dt){const S=G.vjS;if(!S)return;S.t+=dt;G.vjT+=dt;const H=G.horse
         V.o=Math.min(V.q.Lo,V.oA+x);V.v=u<ua?0.9+(VJ_VT-0.9)*u/ua:VJ_VT;V.phi+=((Math.PI/2)-V.phi)*Math.min(1,dt*3);}
       else{if(V.o0==null){V.o=V.q.Lo;V.d0=V.d;V.o0=V.o;V.p0=V.phi;}const k=Math.max(0,Math.min(1,(t-S.Tcl-(V.q.td||0))/VJ_TU)),th=Math.PI/2*k;V.d=V.d0+VJ_RU-VJ_RU*Math.cos(th);V.o=V.o0+VJ_RU*Math.sin(th);V.phi=V.p0*(1-k);V.v=VJ_VT;}}
     if(t>=S.Tcl+(S.tdM||0)+VJ_TU){const mx=Math.max(...H.map(h=>h.vj.q.d+h.vj.dj))+VJ_RU,X=-0.3-mx,Ta=2*X/(VJ_VT+VJ_V1);S.X=X;S.Ta=Ta;S.ph='go';S.t=0;G.count=Ta;
-      for(const h of H){const V=h.vj;V.d=V.d0+VJ_RU;V.o=V.o0+VJ_RU;V.d1=V.d;h.vD=V.d+X;h.laneY=Math.max(0,Math.min(LANES-1,(V.o-1)/LW));h.lane=Math.round(h.laneY);h.home=h.lane<3?0:1;}ivTape(true);vjUI();}}
-  else if(S.ph==='go'){const k=Math.min(1,S.t/S.Ta),x=VJ_VT*S.Ta*k+(VJ_V1-VJ_VT)*S.Ta*k*k/2;for(const h of H){const V=h.vj;V.d=V.d1+x;V.phi=0;V.v=VJ_VT+(VJ_V1-VJ_VT)*k;}}
+      {const L_=H.map(h=>h.vj).sort((a,b)=>a.d0-b.d0);for(const V of L_)V.e=(Math.random()-0.5)*0.07;for(let it=0;it<3;it++)for(const A of L_)for(const B of L_)if(B.d0>A.d0&&Math.abs(B.o0-A.o0)<2.4&&A.e>B.e)A.e=B.e;} /* au retour vers l'élastique, chacun à son allure : quelques têtes devant, quelques-uns un demi-corps derrière, sans jamais rattraper celui de devant */
+      for(const h of H){const V=h.vj;V.d=V.d0+VJ_RU;V.o=V.o0+VJ_RU;V.d1=V.d;h.vD=V.d+X*(1+(V.e||0));h.laneY=Math.max(0,Math.min(LANES-1,(V.o-1)/LW));h.lane=Math.round(h.laneY);h.home=h.lane<3?0:1;}ivTape(true);vjUI();}}
+  else if(S.ph==='go'){const k=Math.min(1,S.t/S.Ta),x=VJ_VT*S.Ta*k+(VJ_V1-VJ_VT)*S.Ta*k*k/2;for(const h of H){const V=h.vj;V.d=V.d1+x*(1+(V.e||0));V.phi=0;V.v=VJ_VT+(VJ_V1-VJ_VT)*k;}}
   vjPlace();}
 function vjUI(){let el=document.getElementById('vjUI');const S=G&&G.vjS,ph=S&&mode==='count'?S.ph:null,arm=ph==='arm';
   if(!el){el=document.createElement('div');el.id='vjUI';el.innerHTML='<div class="vjp"><button data-vj="corde"><b>⬅ Corde</b><small>près de la lice</small></button><button data-vj="mil"><b>Milieu</b></button><button data-vj="ext"><b>Extérieur ➡</b><small>au fond, au large</small></button></div><div class="vjc3"></div><button class="vjv" data-vj="volter"><span>VOLTER</span><i></i></button>';
@@ -3996,7 +3999,7 @@ function maxRunners(V,start){const lap=2*((V.st||300)+(V.tu||300));return Math.m
 const NRUN_OPTS=[8,10,12,14,16,18];
 function genField(){const F=genField0();
   // départ volté : dans ~1 course sur 8, les meilleurs partent en second échelon (recul de 25 m, parfois 50 m pour le grand favori)
-  if(F&&F.nSel&&F.start==='volte'&&Math.random()<0.12){const sc=e=>(e.st.vit+e.st.end+e.st.acc)/3,top=F.entries.slice().sort((a,b)=>sc(b)-sc(a)).slice(0,F.entries.length>=12?3:2);
+  if(false&&F&&F.nSel&&F.start==='volte'&&Math.random()<0.12){ /* reculs de 25 / 50 m désactivés : pas encore décidés */const sc=e=>(e.st.vit+e.st.end+e.st.acc)/3,top=F.entries.slice().sort((a,b)=>sc(b)-sc(a)).slice(0,F.entries.length>=12?3:2);
     top.forEach((e,k)=>{e.recul=(k===0&&F.entries.length>=12&&Math.random()<0.3)?50:25;});}
   return F;}
 function genField0(){
@@ -4154,12 +4157,12 @@ function newRace(F){try{for(const e of F.entries||[])if(e.player&&e.ferH&&isDef(
   const D=F.D,race={n:F.title,lab:`${D.toLocaleString('fr-FR')} m · ${F.start==='volte'?'départ volté':'autostart'} · ${F.disc==='monte'?'trot monté':'trot attelé'}`,start:F.start};
   const n=F.entries.length,pnum=F.pnum,monte=F.disc==='monte';
   setRaceOff(D);
-  const ivolte=race.start==='volte'&&!F.noIV,volte=race.start==='volte',preT=volte?(ivolte?VOLTE_TI:VOLTE_T):7.5;
+  const ivolte=race.start==='volte'&&!F.noIV,volte=race.start==='volte',preT=volte?(ivolte?VOLTE_TI:VOLTE_T):12; /* autostart : 12 s pour que le peloton se regroupe derrière les ailes */
   const hs=[];
   const RN=F.rowN||8;
   F.entries.forEach((e,idx)=>{const i=e.num||idx+1,lane=e.slot!=null?e.slot:idx;
     const h=makeHorse({num:i,name:e.name,player:e.player,robe:e.robe,cas:e.cas,design:e.design,sk:e.sk,...st7(e.st),temp:e.temp||'calme',strat:e.strat||'peloton',eq:e.eq,fer:e.fer,style:e.style,hasPlugs:e.hasPlugs,skills:e.skills,driver:e.driver,rating:e.rating});
-    h.vIdx=idx;const row2=lane>=RN;h.base=e.recul?-e.recul:row2?-9:0;h.lane=row2?lane-RN:lane;h.laneY=h.lane;h.d=(volte?0:-11*preT)+h.base;h.phase0=rnd(0,6.28);h.home=h.lane<3?0:1;
+    h.vIdx=idx;const row2=lane>=RN;h.base=row2?-9:0;h.lane=row2?lane-RN:lane;h.laneY=h.lane;h.d=(volte?0:-11*preT)+h.base;h.phase0=rnd(0,6.28);h.home=h.lane<3?0:1;
     h.mesh=buildHorse({robe:h.robe,cas:h.cas,design:h.design,num:i,sk:h.sk,monte,hi:!!e.player});
     if(e.E0!=null)h.E=Math.max(30,e.E0);{const aD=D<=2200?h.dC:D>=2700?h.dL:(h.dC+h.dL)/2,aP=F.disc==='monte'?h.apM:h.apA;h.apt=((aD==null?0.6:aD)+(aP==null?0.6:aP))/2;}scene.add(h.mesh.root);hs.push(h);});
   G_vN=n;buildPoles(D,race.start,n);
@@ -4194,7 +4197,7 @@ function newRace(F){try{for(const e of F.entries||[])if(e.player&&e.ferH&&isDef(
   for(const h of hs){h.dem=planDem(h.strat,0,D);h.eff=Math.min(h.dem,0.5);}
   setPace(F.essai?0.55:0.62);hs[pnum-1].dem=F.essai?0.55:0.62;
   setTimeout(()=>mode!=='intro'&&say(volte?`${race.n}, ${D} mètres. Les chevaux voltent derrière la ligne.`:`${race.n}, ${D} mètres. Les chevaux sont présentés derrière l'autostart.`,true),400);
-  G.iv=volte&&preT===VOLTE_TI&&!!cfg.voltePro;G.vol=volte&&preT===VOLTE_TI&&!G.iv;G.vPick=null;G.player.iv=null;G.player.fs=0;G.vj=G.vol&&!G.training;G.vjS=null;if(G.vj)vjInit();
+  G.iv=false; /* volte manuelle désactivée tant qu'elle n'est pas au point : volte automatique pour tous */G.vol=volte&&preT===VOLTE_TI&&!G.iv;G.vPick=null;G.player.iv=null;G.player.fs=0;G.vj=G.vol&&!G.training;G.vjS=null;if(G.vj)vjInit();
   mode='count';renderSplits();
 }
 function clearRace(){try{ivTape(false);}catch(e){}document.body.classList.remove('vjc');{const vu=document.getElementById('vjUI');if(vu)vu.classList.add('hidden');}document.body.classList.remove('essai');const lb=document.getElementById('bLab');if(lb)lb.classList.add('hidden');const lp=document.getElementById('labo');if(lp)lp.classList.add('hidden');
@@ -4772,7 +4775,14 @@ function update(dt){
       for(const h of G.horses){if(G.iv&&h===G.player&&!h.dq){if(!h.iv&&tau<=IV_CTRL){ivStart(h,tau);toast('Les chevaux sont prêts : à toi ! Touche PARTIR pour monter en piste','gold',2600);say('Les chevaux sont prêts.',true);}
         if(h.iv){ivTick(h,dt,tau);continue;}}
         const c=voltePos(h,tau);h.vw=c;h.speed=c.speed;}
-    }else{for(const h of G.horses){if(G.training&&!G.training.lance){h.speed=0;continue;}h.speed=11;h.d+=11*dt;}G.carD+=11*dt;}
+    }else{G.carD+=11*dt;const el=G.preT-tau;
+      /* regroupement derrière l'autostart : chaque cheval arrive de derrière à son rythme et se cale à sa place.
+         Même couloir = même rythme d'arrivée, le second rang part de plus loin : personne ne double ni ne traverse personne */
+      if(!G.gath){G.gath=1;const LT={};for(const h of G.horses){const k=h.lane;if(!LT[k]){const o=-rnd(6,28);LT[k]={o,T:Math.min(G.preT-1.5,Math.max(rnd(3.5,G.preT-2),(12-o)/4))};}const L=LT[k];
+          h.gO0=h.base<0?L.o-rnd(3,9):L.o;h.gT=L.T;h.gPh=rnd(0,6.28);h.gO=h.gO0;}}
+      for(const h of G.horses){if(G.training&&!G.training.lance){h.speed=0;continue;}
+        const u=Math.min(1,el/h.gT),f=1-u*u*(3-2*u),br=0.45*Math.sin(el*0.9+h.gPh)*Math.min(1,Math.max(0,(el-h.gT)/1.5)),o=h.gO0*f+br,pd=h.d;
+        h.gO=o;h.d=(G.carD-3.6)+h.base+o;h.speed=Math.max(6,Math.min(19,dt>0?(h.d-pd)/dt:11));}}
     const c=$('#count');c.classList.remove('hidden');if(G.vol)vPickUI();
     const vs=G.preT-G.count,vl=!G.volte?G.race.lab:vs<3.5?'Les chevaux s’éloignent du départ':vs<7?'La volte… demi-tour !':'Ils reviennent vers la ligne, prends les rênes !';
     const PI=G.player&&G.player.iv;if(G.iv&&PI){const L=Math.max(0,G.player.base-PI.d),ph=PI.ph;
@@ -4784,12 +4794,12 @@ function update(dt){
     if(G.count<=0){mode='run';c.classList.add('hidden');ivTape(false);{const vu=document.getElementById('vjUI');if(vu)vu.classList.add('hidden');document.body.classList.remove('vjc');}{const vp=document.getElementById('vPick');if(vp)vp.classList.add('hidden');}for(const h of G.horses){const I=h.iv;h.vw=null;
         if(I){h.d=Math.max(h.base-30,I.d);h.speed=I.ph==='go'?I.v:Math.min(I.v,4);h.laneY=Math.max(0,Math.min(LANES-1,(I.off-1)/LW));h.lane=Math.round(h.laneY);h.iv=null;
           const gap=h.base-h.d;toast(gap<4?'Volte parfaite, il part lancé !':gap<15?`Bon départ, ${Math.round(gap)} m à reprendre`:`Volte trop tardive : ${Math.round(gap)} m de retard`,gap<15?'gold':'',1800);continue;}
-        h.d=G.volte&&h.vD!=null?h.vD:h.base;h.speed=G.training&&!G.training.lance?0:(G.volte?13.2:12);if(G.vj&&G.vjLate&&h.player){h.speed=9.6;h.eff=0.5;} /* volte tardive : il part moins vite */if(G.volte&&!G.training){h.eff=Math.max(h.eff||0,0.74);h.dem=Math.max(h.dem||0,0.74);if(h.player){setPace(Math.max(input.pace,0.8));h.dem=input.pace;}}} /* volte : chevaux lancés sur la ligne, qui continuent d'accélérer */G.carD=G.training?-1e6:3.6;toast('Partez !','gold',900);say(G.training?'Top chrono !':G.field&&G.field.mode==='pda'?`Départ du ${G.race.n} !`:`Et c'est parti pour le ${G.race.n} !`,true);}
+        h.d=G.volte&&h.vD!=null?h.vD:h.base;h.speed=G.training&&!G.training.lance?0:(G.volte?13.2:12);if(!G.volte&&!G.training&&!(G.field&&G.field.mode==='net')){h.d+=Math.max(-1.4,Math.min(0.5,(h.gO||0)))-rnd(0,0.7);h.speed+=rnd(-0.5,0.5);} /* autostart : peloton pas parfaitement aligné au lâcher */if(G.vj&&G.vjLate&&h.player){h.speed=9.6;h.eff=0.5;} /* volte tardive : il part moins vite */if(G.volte&&!G.training){h.eff=Math.max(h.eff||0,0.74);h.dem=Math.max(h.dem||0,0.74);if(h.player){setPace(Math.max(input.pace,0.8));h.dem=input.pace;}}} /* volte : chevaux lancés sur la ligne, qui continuent d'accélérer */G.carD=G.training?-1e6:3.6;toast('Partez !','gold',900);say(G.training?'Top chrono !':G.field&&G.field.mode==='pda'?`Départ du ${G.race.n} !`:`Et c'est parti pour le ${G.race.n} !`,true);}
     return;
   }
   // autostart car pulls away
   if(G.wingFold<1)G.wingFold=Math.min(1,G.wingFold+dt/1.1);
-  G.carV=Math.min(26,G.carV+dt*5);G.carD+=G.carV*dt;
+  G.carV=Math.min(26,G.carV+dt*5);G.carD+=G.carV*dt;if(G.race&&G.race.start==='auto'&&G.carOff<TRACK_W+6)G.carOff+=dt*2.4; /* la voiture replie ses ailes et s'écarte vers l'extérieur */
   if(mode==='replay'){replayTick(dt);return;}
   if(mode==='end'){for(const h of G.horses)step(h,dt);sepHorses();return;}
   G.t+=dt;const p=G.player;
@@ -5949,7 +5959,7 @@ function renderApp(){
     <h4>Réglages</h4>
     <button class="sec-btn" style="width:100%;padding:12px;margin-bottom:8px" data-replay="1">▶ Revoir l’intro</button>
     <button class="sec-btn" style="width:100%;padding:12px;margin-bottom:8px" data-newplayer="1">🔄 Recommencer en nouveau joueur</button>`+(TESTM?'':`<button class="sec-btn" style="width:100%;padding:12px;margin-bottom:8px" data-testgo="1">👀 Tester le parcours nouveau joueur (ta partie est conservée)</button>`)+`
-    <button class="sec-btn" style="width:100%;padding:12px" data-mute="1">${muted?'🔇 Son coupé':'🔊 Son activé'}</button><button class="big-btn" style="width:100%;padding:12px;margin-top:8px" data-avis="1">💬 Donner mon avis</button><button class="sec-btn" style="width:100%;padding:12px;margin-top:8px" data-tuto="1">❓ Revoir le tutoriel</button><div class="pdiff notr" style="margin-top:10px"><span>${tr('Langue')}</span>${[['fr','🇫🇷 Français'],['en','🇬🇧 English'],['es','🇪🇸 Español'],['de','🇩🇪 Deutsch'],['it','🇮🇹 Italiano']].map(([k,n])=>`<button data-lang="${k}" class="${LANG===k?'on':''}">${n}</button>`).join('')}</div><div class="pdiff" style="margin-top:10px"><span>Départ volté</span><button data-vpro="0" class="${cfg.voltePro?'':'on'}">Simple : je choisis ma place</button><button data-vpro="1" class="${cfg.voltePro?'on':''}">Expert : volte manuelle</button></div>${DEVB?`<button class="sec-btn" style="width:100%;padding:12px;margin-top:8px${prof.film?';background:#f2c14e;color:#1a1a1a':''}" data-film="1">🎬 Mode tournage : ${prof.film?'activé':'désactivé'}</button><div class="note" style="font-size:11.5px;margin:4px 2px 0">Tous les hippodromes ouverts, sans engagement ni conseils à l’écran : pour filmer le jeu.</div>`:''}<button class="sec-btn" style="width:100%;padding:12px;margin-top:8px" data-resetask="1">↺ Recommencer ma partie</button><div class="note" style="font-size:11px;margin:6px 2px 0;opacity:.7">Trot Master · ${TEST_VER}</div><div class="pdiff" style="margin-top:10px"><span>Difficulté</span>${Object.keys(DIFF).map(x=>`<button data-setdiff="${x}" class="${x===difK()?'on':''}">${DIFF[x].n}</button>`).join('')}<small>${DIFF[difK()].d}</small></div>
+    <button class="sec-btn" style="width:100%;padding:12px" data-mute="1">${muted?'🔇 Son coupé':'🔊 Son activé'}</button><button class="big-btn" style="width:100%;padding:12px;margin-top:8px" data-avis="1">💬 Donner mon avis</button><button class="sec-btn" style="width:100%;padding:12px;margin-top:8px" data-tuto="1">❓ Revoir le tutoriel</button><div class="pdiff notr" style="margin-top:10px"><span>${tr('Langue')}</span>${[['fr','🇫🇷 Français'],['en','🇬🇧 English'],['es','🇪🇸 Español'],['de','🇩🇪 Deutsch'],['it','🇮🇹 Italiano']].map(([k,n])=>`<button data-lang="${k}" class="${LANG===k?'on':''}">${n}</button>`).join('')}</div>${DEVB?`<button class="sec-btn" style="width:100%;padding:12px;margin-top:8px${prof.film?';background:#f2c14e;color:#1a1a1a':''}" data-film="1">🎬 Mode tournage : ${prof.film?'activé':'désactivé'}</button><div class="note" style="font-size:11.5px;margin:4px 2px 0">Tous les hippodromes ouverts, sans engagement ni conseils à l’écran : pour filmer le jeu.</div>`:''}<button class="sec-btn" style="width:100%;padding:12px;margin-top:8px" data-resetask="1">↺ Recommencer ma partie</button><div class="note" style="font-size:11px;margin:6px 2px 0;opacity:.7">Trot Master · ${TEST_VER}</div><div class="pdiff" style="margin-top:10px"><span>Difficulté</span>${Object.keys(DIFF).map(x=>`<button data-setdiff="${x}" class="${x===difK()?'on':''}">${DIFF[x].n}</button>`).join('')}<small>${DIFF[difK()].d}</small></div>
     <p class="note">Tes données sont enregistrées sur ce téléphone. Le compte en ligne arrivera avec le multijoueur.</p>`;
 
   }else if(appTab==='saison'){const H=prof.horse,st=(prof.stable||[]).filter(x=>!x.ph),q=st.filter(x=>x.qualif!==false),eng=engList().length>0,ran=st.some(x=>(x.hist||[]).length);
@@ -6151,7 +6161,7 @@ function musiqueOf(e,F){if(F.mode==='pda'||F.mode==='legende')return '';if(e.pla
 function ficheProg(e,i,F){const nn=e.num||i+1,c=NUMC[nn]||NUMC[3],st=e.st,nt=noteOf(st),col=nt>=75?'#2fd17a':nt>=55?'#ffd257':nt>=35?'#ff9f43':'#ff5f6d',C=2*Math.PI*21;
   const q=[['Pointe',st.vit*.6+st.acc*.4,'⚡'],['Tenue',st.end*.6+st.res*.4,'⛰'],['Sagesse',st.equ*.5+st.men*.3+st.man*.2,'🧠']];
   const mus=musiqueOf(e,F),real=F.mode==='pda'?(e.real==='DAI'?'Disqualifié en '+F.pdaY:e.real==null?'':`${e.real}${e.real===1?'er':'e'} en ${F.pdaY}`):'';
-  const tags=[e.recul?`⚑ Recul ${e.recul} m`:'',e.db?PROFILS[e.db.prof].n:'',e.db?e.db.age+' ans':'',(TEMPS[e.temp]||TEMPS.calme).n,e.fer?FER_N[e.fer]:'',!e.player&&e.strat?STRATS[e.strat||'peloton'].n:''].filter(Boolean);
+  const tags=[e.db?PROFILS[e.db.prof].n:'',e.db?e.db.age+' ans':'',(TEMPS[e.temp]||TEMPS.calme).n,e.fer?FER_N[e.fer]:'',!e.player&&e.strat?STRATS[e.strat||'peloton'].n:''].filter(Boolean);
   return `<div class="fp${e.player?' me':''}"><div class="fpn" style="background:${c[0]};color:${c[1]}">${nn}</div>
    <div class="fpm"><div class="fph"><b>${esc(e.name)}</b>${e.cote?`<span class="cote">${String(e.cote).replace('.',',')}<small>/1</small></span>`:e.fav?`<span class="cote">${e.fav}<small>e ch.</small></span>`:''}</div>
     <div class="fpd">${e.player?'🎮 '+esc(e.driver):esc(e.driver)}${mus?` · <span class="mus">${mus}</span>`:''}${real?` · <span class="mus">${real}</span>`:''}</div>
@@ -6162,7 +6172,7 @@ function renderDiff(){const e=$('#pDiff');if(!e)return;if(!can('diff')){cfg.diff
 function openPartants(){if(prof.horse&&prof.horse.ph&&!['driver','pda','legende','gp'].includes(cfg.mode||'carriere')){toastApp(`Crée d’abord ton poulain (lettre ${newbornL()})`);openCreate();return;}renderDiff();
   FIELD=genField();const F=FIELD;
   $('#pTitle').textContent=F.title;
-  {const mx=maxRunners(F.V,F.start),cur=F.entries.length,rc=F.entries.filter(e=>e.recul);$('#pNrun').innerHTML=(F.nSel?`<span>Partants</span>`+NRUN_OPTS.filter(v=>v<=mx).map(v=>`<button class="${v===cur?'on':''}" data-nrun="${v}">${v}</button>`).join(''):'')+(rc.length?`<div style="flex-basis:100%;font-size:12px;font-weight:800;color:#ffd257">⚑ Second échelon : ${rc.map(e=>`n° ${e.num||F.entries.indexOf(e)+1} (${e.recul} m)`).join(', ')}</div>`:'');}
+  {const mx=maxRunners(F.V,F.start),cur=F.entries.length,rc=[];$('#pNrun').innerHTML=(F.nSel?`<span>Partants</span>`+NRUN_OPTS.filter(v=>v<=mx).map(v=>`<button class="${v===cur?'on':''}" data-nrun="${v}">${v}</button>`).join(''):'')+(rc.length?`<div style="flex-basis:100%;font-size:12px;font-weight:800;color:#ffd257">⚑ Second échelon : ${rc.map(e=>`n° ${e.num||F.entries.indexOf(e)+1} (${e.recul} m)`).join(', ')}</div>`:'');}
   $('#pSub').textContent=`${F.D.toLocaleString('fr-FR')} m · ${F.start==='volte'?'départ volté':'autostart'} · ${F.disc==='monte'?'trot monté':'trot attelé'}${` · ${F.entries.length} partants (1 joueur, ${F.entries.length-1} IA)`}${F.cRace?` · ${'★'.repeat(F.cRace.star)} · Allocation ${F.cRace.purse.toLocaleString('fr-FR')} · engagement ${F.cRace.fee.toLocaleString('fr-FR')}`:F.mode==='driver'&&F.pathI!=null?` · engagement ${pathFee(F.pathI).toLocaleString('fr-FR')} · 1er ${Math.round(pathFee(F.pathI)*2*nMult(F.entries.length)).toLocaleString('fr-FR')} (×${String(nMult(F.entries.length)).replace('.',',')} pour ${F.entries.length} partants)`:F.mode==='driver'?` · Allocation ${Math.round(CASH_LEVELS[F.lv].prix*CASH_DIFF[F.di==null?1:F.di].k).toLocaleString('fr-FR')} · engagement ${CASH_LEVELS[F.lv].mise.toLocaleString('fr-FR')}`:F.mode==='gp'?` · engagement ${GPS.find(g=>g.id===F.gp).fee} pièces`:''}`;
   $('#pList').innerHTML=F.entries.map((e,i)=>ficheProg(e,i,F)).join('');
   if(F.mode==='pda'){const me=F.entries[F.pnum-1];$('#pSub').textContent=`${gpName()} · Vincennes · ${F.D.toLocaleString('fr-FR')} m · départ ${F.start==='volte'?'volté':'à l’autostart'} · ${F.entries.length} partants réels · engagement ${PDA_FEE} · allocation ${PDA_PURSE.toLocaleString('fr-FR')} · ton cheval : n° ${me.num}, ${me.fav}e chance`;}
