@@ -3,7 +3,7 @@
 <head><base href="../"><meta name="robots" content="noindex,nofollow"><script>window.TM_DEV=1</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Trot Master"><meta property="og:type" content="website"><meta property="og:title" content="Trot Master — version de test"><meta property="og:description" content="Course • Stratégie • Passion. Pilote ton trotteur, de Montmirail au Prix d’Amérique. Clique et joue, sans téléchargement."><meta property="og:image" content="https://lvk1976.github.io/Trot-master/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:url" content="https://lvk1976.github.io/Trot-master/"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://lvk1976.github.io/Trot-master/og.jpg"><meta name="description" content="Course • Stratégie • Passion. Le jeu de trot attelé et monté."><title>Trot Master</title><meta http-equiv="Cache-Control" content="no-cache"><script>window.TM_BUILD='20261211140452';(function(){function nv(cb){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(j){if(j&&j.v&&j.v!==window.TM_BUILD)cb(j.v);}).catch(function(){});}catch(e){}}function go(v){var u=new URL(location.href);if(u.searchParams.get('v')===v)return;u.searchParams.set('v',v);location.replace(u.toString());}nv(go);document.addEventListener('visibilitychange',function(){if(document.hidden)return;nv(function(v){if(document.getElementById('tmUpd'))return;var b=document.createElement('button');b.id='tmUpd';b.textContent='🔄 Nouvelle version du jeu : touche pour mettre à jour';b.style.cssText='position:fixed;left:50%;top:calc(8px + env(safe-area-inset-top));transform:translateX(-50%);z-index:9999;background:#f2be3c;color:#1a1205;border:0;border-radius:20px;padding:9px 16px;font:800 13px system-ui;box-shadow:0 4px 14px rgba(0,0,0,.4)';b.onclick=function(){go(v);};document.body.appendChild(b);});});})();</script>
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Trot Master"><meta property="og:type" content="website"><meta property="og:title" content="Trot Master — version de test"><meta property="og:description" content="Course • Stratégie • Passion. Pilote ton trotteur, de Montmirail au Prix d’Amérique. Clique et joue, sans téléchargement."><meta property="og:image" content="https://lvk1976.github.io/Trot-master/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:url" content="https://lvk1976.github.io/Trot-master/"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://lvk1976.github.io/Trot-master/og.jpg"><meta name="description" content="Course • Stratégie • Passion. Le jeu de trot attelé et monté."><title>Trot Master</title><meta http-equiv="Cache-Control" content="no-cache"><script>window.TM_BUILD='20261212153301';(function(){function nv(cb){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(j){if(j&&j.v&&j.v!==window.TM_BUILD)cb(j.v);}).catch(function(){});}catch(e){}}function go(v){var u=new URL(location.href);if(u.searchParams.get('v')===v)return;u.searchParams.set('v',v);location.replace(u.toString());}nv(go);document.addEventListener('visibilitychange',function(){if(document.hidden)return;nv(function(v){if(document.getElementById('tmUpd'))return;var b=document.createElement('button');b.id='tmUpd';b.textContent='🔄 Nouvelle version du jeu : touche pour mettre à jour';b.style.cssText='position:fixed;left:50%;top:calc(8px + env(safe-area-inset-top));transform:translateX(-50%);z-index:9999;background:#f2be3c;color:#1a1205;border:0;border-radius:20px;padding:9px 16px;font:800 13px system-ui;box-shadow:0 4px 14px rgba(0,0,0,.4)';b.onclick=function(){go(v);};document.body.appendChild(b);});});})();</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" crossorigin="anonymous"></script>
 <script src="assets/human_data.js?v=1"></script>
 <script src="assets/jockey_data.js?v=1"></script>
@@ -3235,7 +3235,7 @@ function animHorse(hm,h,dt){
   const stride=gal?6.6:5.4;
   const ts=(h.animTs||1)*(h.irr>0.05&&!gal?1+h.irr*0.42*Math.sin((G?G.t:0)*8.3+(h.num||0)*1.7):1);h.phase=(h.phase||0)+dt*ts*Math.PI*2*v/stride;
   const f=h.phase,amp=Math.min(1,v/9);
-  if(hm.root&&hm.root.userData.fb){animClip(hm,h,dt,ts,gal,v,hm.root.userData.fb);}
+  if(hm.root&&hm.root.userData.fb&&HMETA.fbx){animClip(hm,h,dt,ts,gal,v,hm.root.userData.fb);}
   else if(hm.legs[0]&&hm.legs[0].chain){animTrot2(hm,h,dt,ts,gal,f,v);}
   else if(!gal){ // trot de course : bipèdes diagonaux, temps de suspension, foulée qui s'allonge avec la vitesse
     const fq=v<0.3?0:1.1+0.085*v;h.cyc=((h.cyc==null?Math.random():h.cyc)+dt*ts*fq)%1;            // ≈ 2,3 foulées/s à 14 m/s (foulée ≈ 6 m)
@@ -3495,7 +3495,7 @@ const ROBE_TINT=[{c:0xffffff,map:'bai'},{c:0xffffff,map:'alezan'},{c:0xffffff,ma
 function loadHorseAsset(){
   const old=()=>new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='assets/horse_data.js?v=9';sc.onload=()=>{try{const s=atob(window.HORSE_B64);const u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);window.HORSE_B64=null;res(u.buffer);}catch(e){rej(e);}};sc.onerror=()=>rej(new Error('no asset'));document.head.appendChild(sc);});
   const neu=()=>new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='assets/horse2_data.js?v=1';sc.onload=()=>{try{const s=atob(window.HORSE2_B64);const u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);window.HORSE2_B64=null;HMETA=window.HMETA2;HPFX='hb2_';res(u.buffer);}catch(e){rej(e);}};sc.onerror=()=>rej(new Error('no asset 2'));document.head.appendChild(sc);});
-  const v5=()=>new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='assets/horse3_data.js?v=2';sc.onload=()=>{try{const s=atob(window.HORSE3_B64);const u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);window.HORSE3_B64=null;HMETA=window.HMETA3;HPFX='hb3_';res(u.buffer);}catch(e){rej(e);}};sc.onerror=()=>rej(new Error('no asset 3'));document.head.appendChild(sc);});
+  const v5=()=>new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='assets/horse3_data.js?v=3';sc.onload=()=>{try{const s=atob(window.HORSE3_B64);const u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);window.HORSE3_B64=null;HMETA=window.HMETA3;HPFX='hb3_';res(u.buffer);}catch(e){rej(e);}};sc.onerror=()=>rej(new Error('no asset 3'));document.head.appendChild(sc);});
   let useV5=false;try{useV5=!/cheval=ancien/.test(location.search)&&(/cheval=v5/.test(location.search)||(localStorage.getItem('tmV5off')!=='1'&&!(navigator.deviceMemory&&navigator.deviceMemory<=2)));}catch(e){}
   return (useV5?v5().catch(e=>{console.warn('cheval V5 indisponible',e);return neu();}):neu()).catch(e=>{console.warn('trotteur v2 indisponible',e);return old();}).then(buf=>{
     const mk=(name)=>{const p=HMETA.parts[name],g=new THREE.BufferGeometry();
@@ -3536,12 +3536,12 @@ function fbxSkeleton(root,B,list){const F=HMETA.fbx,cv=new THREE.Object3D();cv.p
   for(const b of F.bones){const bn=new THREE.Bone();bn.name=b.name;bn.position.fromArray(b.p);bn.quaternion.fromArray(b.q);bn.scale.fromArray(b.s);list.push(bn);(b.parent<0?cv:list[b.parent]).add(bn);}
   root.updateMatrixWorld(true);const inv=new THREE.Matrix4();
   {const sp=list[F.prox.body],v=new THREE.Vector3().setFromMatrixPosition(sp.matrixWorld);root.userData.fb.sp=sp;root.userData.fb.spY0=v.y;B.body=new THREE.Object3D();root.add(B.body);}
-  for(const k in F.prox){if(k==='body')continue;const bn=list[F.prox[k]],o=new THREE.Object3D(),pp=F.proxPos[k];bn.add(o);inv.copy(bn.matrixWorld).invert();const m=new THREE.Matrix4().makeTranslation(pp[0],pp[1],pp[2]).premultiply(inv);m.decompose(o.position,o.quaternion,o.scale);B[k]=o;}
+  for(const k in F.prox){if(k==='body')continue;const bn=list[F.prox[k]],o=new THREE.Object3D(),pp=F.proxPos[k];bn.add(o);inv.copy(bn.matrixWorld).invert();const m=new THREE.Matrix4().makeTranslation(pp[0],pp[1],pp[2]).premultiply(inv);m.decompose(o.position,o.quaternion,o.scale);const hd=new THREE.Object3D();o.add(hd);B[k]=hd;} /* poignée : les petites rotations procédurales de l'ancien cheval ne touchent pas le repère calé sur l'os */
   {const fb=root.userData.fb,ix=n=>F.bones.findIndex(b=>b.name===n),q=new THREE.Quaternion(),pv=new THREE.Vector3(),sv=new THREE.Vector3();
     const ax=(i)=>{list[i].parent.matrixWorld.decompose(pv,q,sv);q.invert();return {ap:new THREE.Vector3(0,0,1).applyQuaternion(q).normalize(),ay:new THREE.Vector3(0,1,0).applyQuaternion(q).normalize()};};
     fb.nk=['bn neck 1','bn neck 2','bn neck 3','bn neck 4'].map(ix).filter(i=>i>=0).map((i,k)=>Object.assign({i,wp:[0.30,0.22,0.12,0.08][k],wy:[0.28,0.22,0.15,0.10][k]},ax(i)));
     fb.ne=ix('bn neck end');fb.hg=ix('bn head grp');if(fb.hg>=0)Object.assign(fb,{hgA:ax(fb.hg)});
-    fb.lg=F.bones.map((b,i)=>/leg [1-6]$/.test(b.name)?i:-1).filter(i=>i>=0);
+    fb.lg=F.bones.map((b,i)=>/leg [1-6]$/.test(b.name)?i:-1).filter(i=>i>=0);fb.t5=ix('bn tail 5');
     if(!(fb.ne>=0&&fb.hg>=0))fb.nk=[];}
   B.root=cv;}
 const _cm1=new THREE.Matrix4(),_cm2=new THREE.Matrix4(),_cm3=new THREE.Matrix4(),_cq3=new THREE.Quaternion();
@@ -3554,10 +3554,11 @@ function horseLayer(hm,h,dt,gal,v,fb){const F=HMETA.fbx,L=fb.list,st=fb.st||(fb.
   if(!fb.nk.length)return;
   let curv=0;if(h.d!=null){try{const p0=posD(h.d-6,0),p1=posD(h.d+6,0);curv=Math.atan2(p0.hx*p1.hz-p0.hz*p1.hx,p0.hx*p1.hx+p0.hz*p1.hz);}catch(e){}}
   const an=h.anT||0,re=Math.max(0,Math.min(1,((h.E==null?100:h.E)-0.3*(h.F||0))/100)),mv=v>3?1:0;
-  const vk=Math.max(0,Math.min(1,(v-10.5)/4));let tp=0.15-0.40*vk*vk*(3-2*vk)+(0.16*Math.max(0,an)-0.18*Math.max(0,-an)*mv-0.07*Math.max(-1,Math.min(1,st.acc/1.5)))*mv-(re<0.35?(0.35-re)*0.45*mv:0); /* tête plus haute au petit trot ; encolure allongée et basse dès que la vitesse monte */
-  if(gal)tp=-0.10;if(h.wT!=null&&h.wT<0.7)tp+=0.12*Math.sin(h.wT/0.7*Math.PI);if(v<0.5)tp=0.05*Math.sin((G?G.t:0)*0.6);
+  const vk=Math.max(0,Math.min(1,(v-10.5)/4));if(st.hc==null){let x=0;const nm=String(h.name||h.id||Math.random());for(let i=0;i<nm.length;i++)x=(x*31+nm.charCodeAt(i))%9973;const r=(x%1000)/1000;st.hc=r<0.12?-0.18*(0.5+r*4):0.05*(r-0.5);} /* port de tête propre à chaque cheval : la plupart tête haute, quelques-uns la portent bas */
+  let tp=HL_BASE+st.hc-HL_EXT*vk*vk*(3-2*vk)+(0.16*Math.max(0,an)-0.18*Math.max(0,-an)*mv-0.07*Math.max(-1,Math.min(1,st.acc/1.5)))*mv-(re<0.35?(0.35-re)*0.45*mv:0); /* tête plus haute au petit trot ; encolure allongée et basse dès que la vitesse monte */
+  if(gal)tp=HL_BASE-0.3;if(h.wT!=null&&h.wT<0.7)tp+=0.12*Math.sin(h.wT/0.7*Math.PI);if(v<0.5)tp=HL_BASE*0.85+st.hc+0.05*Math.sin((G?G.t:0)*0.6);
   const ty=v>3?Math.max(-0.38,Math.min(0.38,curv*HL_YAW)):0;
-  if(window.__hlP!=null){tp=window.__hlP;}const ty2=window.__hlY!=null?window.__hlY:ty;
+  if(window.__hlB!=null){tp+=window.__hlB-HL_BASE;}if(window.__hlP!=null){tp=window.__hlP;}const ty2=window.__hlY!=null?window.__hlY:ty;
   st.pit+=(tp-st.pit)*Math.min(1,dt*3.5);st.yaw+=(ty2-st.yaw)*Math.min(1,dt*2);
   const ne=L[fb.ne],hg=L[fb.hg];ne.updateWorldMatrix(true,false);_cm1.copy(ne.matrixWorld);
   for(const n of fb.nk){const b=L[n.i];_cqa.setFromAxisAngle(n.ap,st.pit*n.wp);b.quaternion.premultiply(_cqa);_cqa.setFromAxisAngle(n.ay,st.yaw*n.wy);b.quaternion.premultiply(_cqa);}
@@ -3565,7 +3566,7 @@ function horseLayer(hm,h,dt,gal,v,fb){const F=HMETA.fbx,L=fb.list,st=fb.st||(fb.
   const P=hg.parent;P.updateWorldMatrix(true,false);_cm1.compose(hg.position,hg.quaternion,hg.scale);
   _cm3.copy(P.matrixWorld).invert().multiply(_cm2).multiply(P.matrixWorld).multiply(_cm1);_cm3.decompose(hg.position,hg.quaternion,hg.scale);
   _cqa.setFromAxisAngle(fb.hgA.ap,st.pit*0.28);hg.quaternion.premultiply(_cqa);_cqa.setFromAxisAngle(fb.hgA.ay,st.yaw*0.25);hg.quaternion.premultiply(_cqa);}
-let HL_YAW=-2.6;
+let HL_YAW=-2.6,HL_BASE=0.65,HL_EXT=0.12;
 const _cqa=new THREE.Quaternion(),_cqb=new THREE.Quaternion(),_cv=new THREE.Vector3();
 function animClip(hm,h,dt,ts,gal,v,fb){const F=HMETA.fbx,L=fb.list,nb=F.nb,c=gal?F.clips.gal:F.clips.trot,a=c.a;if(!a)return;
   const fq=gal?(v<0.3?0:0.9+v/7.5):(v<0.3?0:1.1+0.085*v);h.cyc=((h.cyc==null?Math.random():h.cyc)+dt*ts*fq)%1;
@@ -3576,6 +3577,7 @@ function animClip(hm,h,dt,ts,gal,v,fb){const F=HMETA.fbx,L=fb.list,nb=F.nb,c=gal
     if(A<1){const b=F.bones[j];_cqb.fromArray(b.q);_cqb.slerp(_cqa,A);bn.quaternion.copy(_cqb);px=b.p[0]+(px-b.p[0])*A;py=b.p[1]+(py-b.p[1])*A;pz=b.p[2]+(pz-b.p[2])*A;sx=b.s[0]+(sx-b.s[0])*A;sy=b.s[1]+(sy-b.s[1])*A;sz=b.s[2]+(sz-b.s[2])*A;}
     else bn.quaternion.copy(_cqa);
     bn.position.set(px,py,pz);bn.scale.set(sx,sy,sz);}
+  if(fb.t5>=0)L[fb.t5].scale.multiplyScalar(0.66); /* queue raccourcie au niveau des jarrets : elle ne traîne plus dans les brancards ni sur les pieds du driver */
   horseLayer(hm,h,dt,gal,v,fb);
   if(fb.sp&&hm.body){fb.sp.updateWorldMatrix(true,false);hm.root.updateMatrixWorld();_cv.setFromMatrixPosition(fb.sp.matrixWorld);hm.root.worldToLocal(_cv);hm.body.position.y=_cv.y-fb.spY0;}}
 function buildHorseReal(o){
@@ -3639,10 +3641,12 @@ function dynHarness(hm,ms,pad){const root=hm.root,neck=hm.neck||hm.body,head=hm.
   const L=(obj,p)=>obj.worldToLocal(root.localToWorld(new THREE.Vector3(p[0],p[1],p[2]))),HND=DRV_HAND(),cr=ms.crest||[0.3,1.88],pl=ms.poll||[0.6,2.08],wi=ms.withers||[0,1.72];
   const mat=window._reinM||(window._reinM=new THREE.MeshBasicMaterial({color:0x2b1c10}));const D={reins:[],chk:null};
   for(const s of [-1,1]){const m=dynTube(40,0.0085,mat);root.add(m);const lp=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];const n1=lp(wi,cr,0.45),n2=lp(cr,ms.mouth,0.45);
-    D.reins.push({m,pts:[[drv,L(drv,[HND[0],HND[1],s*Math.abs(HND[2])])],[body,L(body,[-0.55,pad.top+0.04,s*0.12])],[body,L(body,[wi[0]-0.05,wi[1]-0.04,s*0.12])],[neck,L(neck,[n1[0],n1[1]-0.07,s*0.115])],[neck,L(neck,[cr[0],cr[1]-0.08,s*0.1])],[head,L(head,[n2[0],n2[1]-0.06,s*0.085])],[head,L(head,[ms.mouth[0]-0.02,ms.mouth[1],s*0.07])]]});}
+    /* rênes : main du driver → passe-rênes de la sellette → mors, en ligne droite le long de l'encolure (comme en vrai : elles ne suivent pas la crête) */
+    D.reins.push({m,pts:HMETA.fbx?[[drv,L(drv,[HND[0],HND[1],s*Math.abs(HND[2])])],[body,L(body,[-0.55,pad.top+0.04,s*0.12])],[head,L(head,[ms.mouth[0]-0.02,ms.mouth[1],s*0.07])]]
+      :[[drv,L(drv,[HND[0],HND[1],s*Math.abs(HND[2])])],[body,L(body,[-0.55,pad.top+0.04,s*0.12])],[body,L(body,[wi[0]-0.05,wi[1]-0.04,s*0.12])],[neck,L(neck,[n1[0],n1[1]-0.07,s*0.115])],[neck,L(neck,[cr[0],cr[1]-0.08,s*0.1])],[head,L(head,[n2[0],n2[1]-0.06,s*0.085])],[head,L(head,[ms.mouth[0]-0.02,ms.mouth[1],s*0.07])]]});}
   {const m=dynTube(14,0.011,mat);root.add(m);D.chk={m,pts:[[head,L(head,[pl[0],pl[1]+0.02,0])],[neck,L(neck,[cr[0],cr[1]+0.02,0])],[body,L(body,[wi[0],wi[1],0])],[body,L(body,[-0.5,pad.top+0.07,0])]]};}
   hm.dyn=D;dynHarnessTick(hm,true);}
-function dynHarnessTick(hm,force){const D=hm.dyn;if(!D)return;const root=hm.root;if(!force&&typeof camera!=='undefined'&&camera.position.distanceToSquared(root.position)>90*90)return;root.updateMatrixWorld(true);
+function dynHarnessTick(hm,force){const D=hm.dyn;if(!D)return;if(hm.root&&hm.root.userData.fb){for(const k of ['head','neck','tail'])if(hm[k])hm[k].rotation.set(0,0,0);}const root=hm.root;if(!force&&typeof camera!=='undefined'&&camera.position.distanceToSquared(root.position)>90*90)return;root.updateMatrixWorld(true);
   const W=(o,v,out)=>root.worldToLocal(o.localToWorld(out.copy(v)));
   for(const r of D.reins){const q=r.q||(r.q=r.pts.map(()=>new THREE.Vector3()));r.pts.forEach((e,i)=>W(e[0],e[1],q[i]));
     const mid=r.mid||(r.mid=new THREE.Vector3());mid.copy(q[0]).lerp(q[1],0.5);mid.y-=0.035*(1-Math.min(1,(hm.reinT||0)*2+0.3)); /* très légère flèche quand on rend */
@@ -4248,10 +4252,18 @@ function buzz(p){try{navigator.vibrate&&navigator.vibrate(p);}catch(e){}}
 function initPhys(h){Object.assign(h,{E:100,F:0,hr:SIM.hrRest+30,stab:80,dem:0.5,eff:0.45,sprint:false,sprintT:0,wT:null,wS:0,whipCd:0,whips:0,plugs:false,plugT:0,plugD:null,faults:0,galops:0,galopTime:0,recover:0,stabMin:100,warnT:0,sprintD:null,strain:0,pull:0,sol:0.5,P:0,dEff:0,recIn:0});
   if(h.temp==null)h.temp='calme';}
 // ---- one physics step for a horse (player or AI). Inputs: h.dem (0..1), h.recIn (0..1), h.sprint, h.steer (0..1)
+/* aucun attelage ne peut en traverser un autre : on écarte latéralement (ou on recale derrière) deux attelages qui se chevauchent (sulky = 1,6 m de large, attelage = 4,6 m de long) */
+function sepHorses(){const H=G.horses,LMIN=0.86,DMIN=4.6;for(let it=0;it<2;it++)for(let i=0;i<H.length;i++){const a=H[i];if(a.dq)continue;for(let j=i+1;j<H.length;j++){const b=H[j];if(b.dq)continue;
+  const dd=a.d-b.d,dl=a.laneY-b.laneY,ad=Math.abs(dd),al=Math.abs(dl);if(ad>=DMIN||al>=LMIN)continue;const ma=!a.net,mb=!b.net;if(!ma&&!mb)continue;
+  if((LMIN-al)*LW<(DMIN-ad)){let s=dl>0?1:dl<0?-1:(a.d>=b.d?1:-1),need=LMIN-al;
+    const ca=ma?Math.max(0,Math.min(LANES-1,a.laneY+s*need*(mb?0.5:1)))-a.laneY:0;let rest=need-Math.abs(ca);a.laneY+=ca;
+    if(mb){const cb=Math.max(0,Math.min(LANES-1,b.laneY-s*rest))-b.laneY;b.laneY+=cb;rest-=Math.abs(cb);}
+    if(rest>0.02&&ma){a.laneY=Math.max(0,Math.min(LANES-1,a.laneY+s*rest));}}
+  else{const back=dd>=0?b:a,front=dd>=0?a:b;if(!back.net){back.d=front.d-DMIN;back.speed=Math.min(back.speed||0,front.speed||back.speed||0);}else if(!front.net){front.d=back.d+DMIN;}}}}}
 function step(h,dt){
   if(G.vj&&G.t<1.5&&mode==='run'&&!h.dq&&!h.finished){h.speed=Math.min(14.2,(h.speed||12)+0.7*dt);h.d+=h.speed*dt;h.latV=0;h.blocked=false;h.drafting=false;return;} // 1,5 s après l'élastique : tout le peloton part ensemble, chacun dans sa ligne, puis on rend la main
   if(h.dq){h.speed=Math.max(5,h.speed-3*dt);h.d+=h.speed*dt;const ny=h.laneY+(LANES-1-h.laneY)*Math.min(1,dt);h.latV=(ny-h.laneY)/dt;h.laneY=ny;h.hr+=(110-h.hr)*Math.min(1,dt/6);return;}
-  if(h.finished){h.speed=Math.max(7,h.speed-1.2*dt);h.d+=h.speed*dt;h.latV=0;h.hr+=(120-h.hr)*Math.min(1,dt/6);h.sprint=false;return;}
+  if(h.finished){h.speed=Math.max(7,h.speed-1.2*dt);{const a=aheadOf(h);if(a){const g=a.d-h.d;if(g<9)h.speed=Math.min(h.speed,Math.max(0,(a.speed||7)+(g-5.2)*0.8));}}h.d+=h.speed*dt;h.latV=0;h.hr+=(120-h.hr)*Math.min(1,dt/6);h.sprint=false;return;} /* après le poteau, on ralentit derrière celui de devant au lieu de lui rentrer dedans */
   const T=TEMPS[h.temp]||TEMPS.calme,S=SIM,vTop=vTopOf(h),rem=G.D-h.d;
   if(G.essai){h.sprint=!!(h.spr&&h.SR>1&&!h.galop);h.hiT=h.eff>0.9?(h.hiT||0)+dt:Math.max(0,(h.hiT||0)-2*dt);}
   // 1) the horse turns the driver's demand into an effort, through its character
@@ -4779,12 +4791,12 @@ function update(dt){
   if(G.wingFold<1)G.wingFold=Math.min(1,G.wingFold+dt/1.1);
   G.carV=Math.min(26,G.carV+dt*5);G.carD+=G.carV*dt;
   if(mode==='replay'){replayTick(dt);return;}
-  if(mode==='end'){for(const h of G.horses)step(h,dt);return;}
+  if(mode==='end'){for(const h of G.horses)step(h,dt);sepHorses();return;}
   G.t+=dt;const p=G.player;
   if(G.essai)essaiControl(dt);else playerControl(dt);
   for(const h of G.horses)if(!h.player&&!h.net)aiThink(h,dt);
   if(G.volte&&!G.training)for(const h of G.horses)if(!h.player&&!h.net&&!h.dq&&!h.galop&&h.d<150)h.dem=Math.max(h.dem,0.8);
-  const order=G.horses.slice().sort((a,b)=>b.d-a.d);for(const h of order)if(!h.net)step(h,dt);
+  const order=G.horses.slice().sort((a,b)=>b.d-a.d);for(const h of order)if(!h.net)step(h,dt);if(mode==='run')sepHorses();
   if(G.field&&G.field.mode==='net')netTick(dt);
   if(G.training)trainingTick(dt);
   if(G.essai)essaiTick(dt,false);
