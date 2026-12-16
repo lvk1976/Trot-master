@@ -3742,7 +3742,7 @@ function addSulkyDriver(o,root){
   const HND=DRV_HAND();
   if(!o.dynReins)for(const s of [-1,1]){const pts=(o.reinPts||[[-2.31,1.26,0.16],[-1.3,1.5,0.14],[-0.5,1.72,0.1],[0.3,1.98,0.1],[0.81,1.65,0.077]]).slice();pts[0]=HND;const g=new THREE.BufferGeometry().setFromPoints(pts.map(q=>new THREE.Vector3(q[0],q[1],s*q[2])));root.add(new THREE.Line(g,rm));}
   /* cravache : tenue dans la main droite, couchée le long de la rêne droite, pointe vers l'arrière-main du cheval */
-  const whip=new THREE.Group();whip.position.set(HND[0]-drv.position.x,HND[1]-drv.position.y,HND[2]+0.01-drv.position.z);drv.add(whip);
+  const whip=new THREE.Group();if(drv.userData.hands){const wr=DRV_RIG.heads[DRV_RIG.names.indexOf('handR')],wm=new THREE.Object3D();wm.position.set(HND[0]-drv.position.x-wr[0],HND[1]-drv.position.y-wr[1],HND[2]+0.01-drv.position.z-wr[2]);drv.userData.hands.R.add(wm);wm.add(whip);drv.userData.whipM=wm;}else{whip.position.set(HND[0]-drv.position.x,HND[1]-drv.position.y,HND[2]+0.01-drv.position.z);drv.add(whip);}
   {const wm=std(0x111111,.45);whip.add(cylBetween([0,0,0],[0.86,0.2,0.05],0.016,0.009,wm,6));whip.add(cylBetween([0.86,0.2,0.05],[1.25,0.31,0.07],0.008,0.003,std(0x3a3a3a,.6),5));whip.add(cylBetween([1.22,0.3,0.07],[1.32,0.33,0.075],0.012,0.004,std(0xd8d0c0,.7),5));
    whip.add(M(new THREE.CylinderGeometry(0.016,0.016,0.12,8),std(0x5a3a22,.6),[0.03,0.025,0.008],null,[0,0,-0.9]));}
   return {wheels,drv,whip};
@@ -3827,7 +3827,7 @@ function animHorse(hm,h,dt){
     const pull=Math.max(0,h.anT),give=Math.max(0,-h.anT),gv=v>3?give:0;
     if(hm.neck){hm.neck.rotation.z+=0.10*pull-0.24*gv;hm.head.rotation.z+=0.12*gv-0.12*pull;}else{hm.head.rotation.z+=0.12*gv-0.14*pull;} /* rendue : encolure tendue vers l'avant ; tirée : il se redresse, nez rentré */
     hm.reinT=pull;    if(hm.drv&&!hm.monte&&!hm._pod&&!(hm.joyK>0.01)){const D=hm.drv;if(!D.userData.p0)D.userData.p0=D.position.clone();const p0=D.userData.p0,th=0.30*pull-0.09*give,py=0.06,c=Math.cos(th),s_=Math.sin(th);
-      D.rotation.z=th;D.position.set(p0.x+py*s_,p0.y+py-py*c,p0.z);}
+      if(D.userData.sk)D.userData.rig.pl=th;else{D.rotation.z=th;D.position.set(p0.x+py*s_,p0.y+py-py*c,p0.z);}}
     if(hm.dyn)dynHarnessTick(hm);} /* le driver bascule en arrière autour des hanches quand il tire ; les rênes suivent */
   const t=performance.now()/1000;
   if(v<0.5){hm.head.rotation.z=0.05*Math.sin(t*0.7);hm.tail.rotation.x=0.22*Math.sin(t*1.3);hm.tail.rotation.z=0.05*Math.sin(t*0.9);}
@@ -3841,9 +3841,9 @@ function animHorse(hm,h,dt){
   // victoire : le driver lève le bras, cravache au poing, et l'agite
   if(hm.drv&&hm.drv.userData.joy&&G){const won=h.finished&&!h.dq&&G.horses.every(o=>o===h||!o.finished||o.dq||o.finishTime>=h.finishTime),J=hm.drv.userData.joy;
     hm.joyK=(hm.joyK||0)+((won?1:0)-(hm.joyK||0))*Math.min(1,dt*(won?2.2:4));hm.joyT=(hm.joyT||0)+dt;const k=hm.joyK*(1+0.1*Math.sin(hm.joyT*7)*hm.joyK);J.value=k;
-    if(hm.whip&&hm.joyK>0.01){if(!hm.whip.userData.p0)hm.whip.userData.p0=hm.whip.position.clone();const p0=hm.whip.userData.p0,dp=hm.whip.parent===hm.drv?(window._ZV||(window._ZV=new THREE.Vector3())):hm.drv.position,a=k*1.9,qx=p0.x-dp.x-DRV_PIV[0],qy=p0.y-dp.y-DRV_PIV[1];
+    if(hm.whip&&hm.joyK>0.01&&!hm.drv.userData.sk){if(!hm.whip.userData.p0)hm.whip.userData.p0=hm.whip.position.clone();const p0=hm.whip.userData.p0,dp=hm.whip.parent===hm.drv?(window._ZV||(window._ZV=new THREE.Vector3())):hm.drv.position,a=k*1.9,qx=p0.x-dp.x-DRV_PIV[0],qy=p0.y-dp.y-DRV_PIV[1];
       hm.whip.position.set(dp.x+DRV_PIV[0]+Math.cos(a)*qx-Math.sin(a)*qy,dp.y+DRV_PIV[1]+Math.sin(a)*qx+Math.cos(a)*qy,p0.z+0.07*k);hm.whip.rotation.z=a*0.9+0.25*Math.sin(hm.joyT*7)*k;hm.whip.rotation.x=0;}
-    else if(hm.whip&&hm.whip.userData.p0&&hm.joyK<=0.01){hm.whip.position.copy(hm.whip.userData.p0);}}
+    else if(hm.whip&&hm.whip.userData.p0&&hm.joyK<=0.01&&!hm.drv.userData.sk){hm.whip.position.copy(hm.whip.userData.p0);}}
   /* driver articulé : bras qui suivent les rênes et la cadence, coup de cravache visible, tête qui bouge (regarde autour, suit le trot) */
   if(hm.drv&&hm.drv.userData.rig&&!hm.monte&&!(hm.joyK>0.01)){const Rg=hm.drv.userData.rig,cy=h.cyc||0,pl=hm.reinT||0,ph=hm._ph??(hm._ph=Math.random()*6.28);
     if(hm._wn==null)hm._wn=h.whips||0;if((h.whips||0)!==hm._wn){hm._wk=0.0001;hm._wn=h.whips||0;}
@@ -3853,7 +3853,7 @@ function animHorse(hm,h,dt){
     Rg.aR.value=0.16*pl+0.045*mv*Math.sin(4*Math.PI*cy)+a+0.35*kR;Rg.aL.value=0.16*pl+0.045*mv*Math.sin(4*Math.PI*cy+0.7)+0.35*kL;Rg.tR.value=0.16*kR;Rg.tL.value=0.16*kL;
     let yaw=0.17*Math.sin(t*0.41+ph)+0.07*Math.sin(t*1.27+ph*1.7);if(G&&h===G.player&&typeof sideS==='number')yaw+=Math.max(-0.8,Math.min(0.8,sideS*0.28));
     Rg.hy.value=yaw+(inL?1:-1)*0.45*kp;Rg.hp.value=0.04*mv*Math.sin(4*Math.PI*cy+1.2)-0.06*pl;
-    if(hm.whip){const W=hm.whip;if(!W.userData.p0)W.userData.p0=W.position.clone();if(W.userData.r0==null)W.userData.r0=W.rotation.z;
+    if(hm.whip&&!hm.drv.userData.sk){const W=hm.whip;if(!W.userData.p0)W.userData.p0=W.position.clone();if(W.userData.r0==null)W.userData.r0=W.rotation.z;
       if(a>0.001){const p0=W.userData.p0,dp=W.parent===hm.drv?(window._ZV||(window._ZV=new THREE.Vector3())):hm.drv.position,qx=p0.x-dp.x-DRV_PIV[0],qy=p0.y-dp.y-DRV_PIV[1];
         W.position.set(dp.x+DRV_PIV[0]+Math.cos(a)*qx-Math.sin(a)*qy,dp.y+DRV_PIV[1]+Math.sin(a)*qx+Math.cos(a)*qy,p0.z);W.userData.mv=1;}
       else if(W.userData.mv){W.userData.mv=0;W.position.copy(W.userData.p0);}}}
@@ -4019,6 +4019,7 @@ function buildDriverTextured(o){
   const key=o.c1+o.c2+(o.design||'unie');let tex=DK.tex[key];
   if(!tex){const si=JK.img,sm=JK.mask,st=JK.tex;JK.img=DK.img;JK.mask=DK.mask;JK.tex={};tex=DK.tex[key]=jockeyTex(o.c1,o.c2,o.design||'unie',DK.geo,'dr');JK.img=si;JK.mask=sm;JK.tex=st;}
   if(!DK.nmap)DK.nmap=new THREE.TextureLoader().load('assets/dr_n.jpg?v=4');
+  if(window.DRV_RIG&&DRV_RIG.n===DK.geo.attributes.position.count)return buildDriverRigged(o,tex);
   if(!DK.geo.attributes.aArm){const P=DK.geo.attributes.position,W=new Float32Array(P.count),ss=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t);};
     const E=[0.05,0.33,0.29],H=[0.46,0.39,0.12],v=[H[0]-E[0],H[1]-E[1],H[2]-E[2]],vv=v[0]*v[0]+v[1]*v[1]+v[2]*v[2];
     for(let i=0;i<P.count;i++){const x=P.getX(i),y=P.getY(i),z=P.getZ(i);if(z<0.08||y<0.22||y>0.64)continue; // bras droit (côté cravache) : haut du bras le long du flanc + avant-bras et main
@@ -4041,6 +4042,45 @@ function buildDriverTextured(o){
   const m=new THREE.Mesh(DK.geo,mat);m.castShadow=true;
   const g=new THREE.Group();g.add(m);g.userData.joy=joy;g.userData.rig=rig;return g;
 }
+/* driver articulé (dev) : vrai squelette (bassin, colonne, cou, tête, épaules, bras, mains, jambes, pieds) avec poids de peau calculés sur le modèle.
+   Il obéit aux mêmes commandes que l'ancien (aR/aL bras, tR/tL volte, hy/hp tête, st debout, joy victoire, pl bascule quand il tire), mais par les os :
+   les mains vont chercher leur cible (coude qui plie), le buste bascule sur le bassin, les pieds restent sur les repose-pieds du sulky. */
+let DRG=null;const _ax={x:new THREE.Vector3(1,0,0),y:new THREE.Vector3(0,1,0),z:new THREE.Vector3(0,0,1)};
+const _dq=[0,1,2,3].map(()=>new THREE.Quaternion()),_dw=[0,1,2,3,4,5,6,7,8,9].map(()=>new THREE.Vector3()),_dm=new THREE.Matrix4(),_dm2=new THREE.Matrix4();
+function drvRigGeo(){if(DRG)return DRG;const R=window.DRV_RIG,u=b=>Uint8Array.from(atob(b),c=>c.charCodeAt(0)),g=DK.geo.clone(),si=u(R.si),sw=u(R.sw),n=g.attributes.position.count,I=new Uint16Array(n*4),W=new Float32Array(n*4);
+  for(let i=0;i<n*4;i++){I[i]=si[i];W[i]=sw[i]/255;}g.setAttribute('skinIndex',new THREE.BufferAttribute(I,4));g.setAttribute('skinWeight',new THREE.BufferAttribute(W,4));return DRG=g;}
+function buildDriverRigged(o,tex){const R=window.DRV_RIG,bones=[],by={};
+  R.names.forEach((nm,i)=>{const b=new THREE.Bone();b.name=nm;const h=R.heads[i],p=R.parents[i];if(p<0)b.position.fromArray(h);else{const ph=R.heads[p];b.position.set(h[0]-ph[0],h[1]-ph[1],h[2]-ph[2]);bones[p].add(b);}bones.push(b);by[nm]=b;});
+  const m=new THREE.SkinnedMesh(drvRigGeo(),new THREE.MeshStandardMaterial({map:tex,normalMap:DK.nmap,roughness:.6,metalness:.03,skinning:true}));m.castShadow=true;m.frustumCulled=false;m.add(bones[0]);m.updateMatrixWorld(true);m.bind(new THREE.Skeleton(bones));
+  const g=new THREE.Group();g.add(m);const V=a=>new THREE.Vector3().fromArray(a),Hd=nm=>V(R.heads[R.names.indexOf(nm)]);
+  const sk={by,bones,m,rest:{}};for(const s of ['R','L'])sk.rest[s]={sh:Hd('upper'+s),el:Hd('fore'+s),wr:Hd('hand'+s),hip:Hd('thigh'+s),kn:Hd('shin'+s),an:Hd('foot'+s)};
+  sk.sp2=Hd('spine2');
+  if(window.ATTEL)for(const s of ['R','L']){const f=ATTEL.pts[s==='R'?'footD':'footG'];sk.rest[s].foot=new THREE.Vector3(f[0]-SEAT[0]-0.03,f[1]-SEAT[1]+0.08,f[2]);}
+  g.userData.sk=sk;g.userData.joy={value:0};g.userData.rig={aR:{value:0},aL:{value:0},hy:{value:0},hp:{value:0},tR:{value:0},tL:{value:0},st:{value:0},pl:0};g.userData.hands={R:by.handR,L:by.handL};
+  drvPose(g);return g;}
+function drvRel(b,out){_dm.identity();const ch=[];for(let x=b;x&&x.isBone;x=x.parent)ch.push(x);for(let i=ch.length-1;i>=0;i--){ch[i].updateMatrix();_dm.multiply(ch[i].matrix);}return out?out.copy(_dm):_dm;}
+function drvRot(b,out){out.identity();const ch=[];for(let x=b;x&&x.isBone;x=x.parent)ch.push(x);for(let i=ch.length-1;i>=0;i--)out.multiply(ch[i].quaternion);return out;}
+function drvIK(S,T,a,b,pole,out){const d=_dw[6].subVectors(T,S),L=Math.min(Math.max(d.length(),Math.abs(a-b)+1e-3),a+b-1e-3),u=d.normalize(),x=(a*a-b*b+L*L)/(2*L),y=Math.sqrt(Math.max(a*a-x*x,0));
+  const pv=_dw[7].subVectors(pole,S);pv.addScaledVector(u,-pv.dot(u));if(pv.lengthSq()<1e-8)pv.set(0,-1,0);pv.normalize();return out.copy(S).addScaledVector(u,x).addScaledVector(pv,y);}
+function drvAim(upper,lower,S0,E0,T0,S,E,T){ /* deux os : le premier va de S vers E, le second de E vers T (repos S0,E0,T0) */
+  const q=_dq[0].setFromUnitVectors(_dw[8].subVectors(E0,S0).normalize(),_dw[9].subVectors(E,S).normalize());
+  upper.quaternion.copy(drvRot(upper.parent,_dq[1]).invert().multiply(q));
+  const q2=_dq[2].setFromUnitVectors(_dw[8].subVectors(T0,E0).normalize(),_dw[9].subVectors(T,E).normalize());lower.quaternion.copy(q.clone().invert().multiply(q2));}
+function drvPose(g){const S=g.userData.sk,B=S.by,R=g.userData.rig,J=g.userData.joy.value,st=R.st.value,pl=R.pl||0;
+  for(const b of S.bones)b.quaternion.identity();
+  B.spine1.quaternion.setFromAxisAngle(_ax.z,0.55*pl);B.spine2.quaternion.setFromAxisAngle(_ax.z,0.45*pl);   /* il se renverse en arrière sur le bassin quand il tire */
+  B.neck.quaternion.setFromAxisAngle(_ax.y,0.4*R.hy.value);
+  _dq[3].setFromAxisAngle(_ax.z,R.hp.value-0.8*pl);B.head.quaternion.setFromAxisAngle(_ax.y,0.6*R.hy.value).multiply(_dq[3]);   /* la tête reste face à la piste */
+  const D2=drvRel(B.spine2,_dm2).multiply(_dm.makeTranslation(-S.sp2.x,-S.sp2.y,-S.sp2.z));                                      /* déplacement du buste depuis la pose de repos */
+  for(const s of ['R','L']){const sg=s==='R'?1:-1,r=S.rest[s],ang=s==='R'?R.aR.value+1.9*J:R.aL.value,tt=s==='R'?R.tR.value:R.tL.value;
+    const dx=r.wr.x-r.sh.x,dy=r.wr.y-r.sh.y,c=Math.cos(ang),sn=Math.sin(ang);
+    const T=_dw[0].set(r.sh.x+c*dx-sn*dy-tt-0.10*pl,r.sh.y+sn*dx+c*dy-0.3*tt+0.03*pl,r.wr.z-sg*0.35*tt).applyMatrix4(D2),pole=_dw[1].copy(r.el).add(_dw[2].set(-0.05,-0.05,0.06*sg)).applyMatrix4(D2);
+    const Sh=_dw[3].setFromMatrixPosition(drvRel(B['upper'+s])),a=r.el.distanceTo(r.sh),b=r.wr.distanceTo(r.el),E=drvIK(Sh,T,a,b,pole,_dw[4]);
+    drvAim(B['upper'+s],B['fore'+s],r.sh,r.el,r.wr,Sh,E,_dw[5].copy(Sh).add(_dw[6].subVectors(T,Sh).clampLength(0,a+b-1e-3)));
+    if(st>0.001)B['thigh'+s].quaternion.setFromAxisAngle(_ax.z,-1.45*st);
+    else if(r.foot){const a2=r.kn.distanceTo(r.hip),b2=r.an.distanceTo(r.kn),K=drvIK(r.hip,r.foot,a2,b2,_dw[1].copy(r.kn).add(_dw[2].set(0,0.4,0.05*sg)),_dw[4]);drvAim(B['thigh'+s],B['shin'+s],r.hip,r.kn,r.an,r.hip,K,r.foot);}}
+  if(g.userData.whipM){drvRot(B.handR,g.userData.whipM.quaternion).invert();g.userData.whipM.quaternion.slerp(_dq[3].identity(),0.25);}   /* la cravache garde son orientation (le long des rênes) quand le poignet monte */
+  S.bones[0].updateMatrixWorld(true);}
 window.__jt=(which,c1,c2,des,geo)=>{const si=JK.img,sm=JK.mask,st=JK.tex;if(which==='dr'){JK.img=DK.img;JK.mask=DK.mask;}JK.tex={};try{return jockeyTex(c1,c2,des,geo,which);}finally{JK.img=si;JK.mask=sm;JK.tex=st;}};
 const DRV_PIV=[-0.02,0.6,0.22]; // épaule droite du driver (repère du modèle), pivot du bras levé à la victoire
 const SEAT=window.SULKY_DATA?[SULKY_DATA.seat[0],SULKY_DATA.seat[1]+0.01]:[-2.76,0.83],SEATDX=SEAT[0]+2.76,SEATDY=SEAT[1]-0.83;
@@ -4080,7 +4120,7 @@ const ROBE_TINT=[{c:0xffffff,map:'bai'},{c:0xffffff,map:'alezan'},{c:0xffffff,ma
 function loadHorseAsset(){
   const old=()=>new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='assets/horse_data.js?v=9';sc.onload=()=>{try{const s=atob(window.HORSE_B64);const u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);window.HORSE_B64=null;res(u.buffer);}catch(e){rej(e);}};sc.onerror=()=>rej(new Error('no asset'));document.head.appendChild(sc);});
   const neu=()=>new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='assets/horse2_data.js?v=1';sc.onload=()=>{try{const s=atob(window.HORSE2_B64);const u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);window.HORSE2_B64=null;HMETA=window.HMETA2;HPFX='hb2_';res(u.buffer);}catch(e){rej(e);}};sc.onerror=()=>rej(new Error('no asset 2'));document.head.appendChild(sc);});
-  const v5=()=>new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='assets/horse3_data.js?v=3';sc.onload=()=>{try{const s=atob(window.HORSE3_B64);const u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);window.HORSE3_B64=null;HMETA=window.HMETA3;HPFX='hb3_';const tc=document.createElement('script');tc.src=(/\/dev\//.test(location.pathname)?'dev/':'assets/')+'trotc.js?v=1';const go=()=>{const at=document.createElement('script');at.src=(/\/dev\//.test(location.pathname)?'dev/':'assets/')+'attel.js?v=1';const fin=()=>{if(window.ATTEL){SEAT[0]=ATTEL.pts.seat[0];SEAT[1]=ATTEL.pts.seat[1]+0.01;}res(u.buffer);};at.onload=fin;at.onerror=fin;document.head.appendChild(at);};tc.onload=go;tc.onerror=go;document.head.appendChild(tc);}catch(e){rej(e);}};sc.onerror=()=>rej(new Error('no asset 3'));document.head.appendChild(sc);});
+  const v5=()=>new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='assets/horse3_data.js?v=3';sc.onload=()=>{try{const s=atob(window.HORSE3_B64);const u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);window.HORSE3_B64=null;HMETA=window.HMETA3;HPFX='hb3_';const tc=document.createElement('script');tc.src=(/\/dev\//.test(location.pathname)?'dev/':'assets/')+'trotc.js?v=1';const go=()=>{const at=document.createElement('script');at.src=(/\/dev\//.test(location.pathname)?'dev/':'assets/')+'attel.js?v=1';const fin=()=>{if(window.ATTEL){SEAT[0]=ATTEL.pts.seat[0];SEAT[1]=ATTEL.pts.seat[1]+0.01;}const dr=document.createElement('script');dr.src=(/\/dev\//.test(location.pathname)?'dev/':'assets/')+'driver_rig.js?v=1';const end=()=>res(u.buffer);dr.onload=end;dr.onerror=end;document.head.appendChild(dr);};at.onload=fin;at.onerror=fin;document.head.appendChild(at);};tc.onload=go;tc.onerror=go;document.head.appendChild(tc);}catch(e){rej(e);}};sc.onerror=()=>rej(new Error('no asset 3'));document.head.appendChild(sc);});
   let useV5=false;try{useV5=!/cheval=ancien/.test(location.search)&&(/cheval=v5/.test(location.search)||(localStorage.getItem('tmV5off')!=='1'&&!(navigator.deviceMemory&&navigator.deviceMemory<=2)));}catch(e){}
   return (useV5?v5().catch(e=>{console.warn('cheval V5 indisponible',e);return neu();}):neu()).catch(e=>{console.warn('trotteur v2 indisponible',e);return old();}).then(buf=>{
     const mk=(name)=>{const p=HMETA.parts[name],g=new THREE.BufferGeometry();
@@ -4260,11 +4300,12 @@ function dynHarness(hm,ms,pad){const root=hm.root,neck=hm.neck||hm.body,head=hm.
   for(const s of [-1,1]){const m=dynTube(40,0.0085,mat);root.add(m);const lp=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];const n1=lp(wi,cr,0.45),n2=lp(cr,ms.mouth,0.45);
     /* rênes : main du driver → passe-rênes de la sellette → mors, en ligne droite le long de l'encolure (comme en vrai : elles ne suivent pas la crête) */
     const AS=root.userData.att,tp=AS?ATTEL.pts[s<0?'terG':'terD']:null;
-    D.reins.push({m,pts:HMETA.fbx?[[drv,L(drv,[HND[0],HND[1],s*Math.abs(HND[2])])],AS?[AS.bn,L(AS.bn,[tp[0],tp[1]+0.02,tp[2]])]:[body,L(body,[-0.55,pad.top+0.04,s*0.12])],[head,L(head,[ms.mouth[0]-0.02,ms.mouth[1],s*0.07])]]
+    const hb=drv.userData.hands?drv.userData.hands[s>0?'R':'L']:drv;
+    D.reins.push({m,pts:HMETA.fbx?[[hb,L(hb,[HND[0],HND[1],s*Math.abs(HND[2])])],AS?[AS.bn,L(AS.bn,[tp[0],tp[1]+0.02,tp[2]])]:[body,L(body,[-0.55,pad.top+0.04,s*0.12])],[head,L(head,[ms.mouth[0]-0.02,ms.mouth[1],s*0.07])]]
       :[[drv,L(drv,[HND[0],HND[1],s*Math.abs(HND[2])])],[body,L(body,[-0.55,pad.top+0.04,s*0.12])],[body,L(body,[wi[0]-0.05,wi[1]-0.04,s*0.12])],[neck,L(neck,[n1[0],n1[1]-0.07,s*0.115])],[neck,L(neck,[cr[0],cr[1]-0.08,s*0.1])],[head,L(head,[n2[0],n2[1]-0.06,s*0.085])],[head,L(head,[ms.mouth[0]-0.02,ms.mouth[1],s*0.07])]]});}
   {const m=dynTube(14,0.011,mat);root.add(m);D.chk={m,pts:[[head,L(head,[pl[0],pl[1]+0.02,0])],[neck,L(neck,[cr[0],cr[1]+0.02,0])],[body,L(body,[wi[0],wi[1],0])],root.userData.att?[root.userData.att.bn,L(root.userData.att.bn,ATTEL.pts.crochet)]:[body,L(body,[-0.5,pad.top+0.07,0])]]};}
   hm.dyn=D;dynHarnessTick(hm,true);}
-function dynHarnessTick(hm,force){const D=hm.dyn;if(!D)return;if(hm.root&&hm.root.userData.fb){for(const k of ['head','neck','tail'])if(hm[k])hm[k].rotation.set(0,0,0);}const root=hm.root;if(!force&&typeof camera!=='undefined'&&camera.position.distanceToSquared(root.position)>90*90)return;root.updateMatrixWorld(true);if(root.userData.sk)attelTick(hm);
+function dynHarnessTick(hm,force){const D=hm.dyn;if(!D)return;if(hm.root&&hm.root.userData.fb){for(const k of ['head','neck','tail'])if(hm[k])hm[k].rotation.set(0,0,0);}const root=hm.root;if(!force&&typeof camera!=='undefined'&&camera.position.distanceToSquared(root.position)>90*90)return;root.updateMatrixWorld(true);if(root.userData.sk)attelTick(hm);if(hm.drv&&hm.drv.userData.sk)drvPose(hm.drv);
   const W=(o,v,out)=>root.worldToLocal(o.localToWorld(out.copy(v)));
   for(const r of D.reins){const q=r.q||(r.q=r.pts.map(()=>new THREE.Vector3()));r.pts.forEach((e,i)=>W(e[0],e[1],q[i]));
     const mid=r.mid||(r.mid=new THREE.Vector3());mid.copy(q[0]).lerp(q[1],0.5);mid.y-=0.035*(1-Math.min(1,(hm.reinT||0)*2+0.3)); /* très légère flèche quand on rend */
