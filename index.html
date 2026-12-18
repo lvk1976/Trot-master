@@ -14,7 +14,7 @@
 <script src="assets/legends.js?v=2"></script>
 <script src="assets/pda_history.js?v=9"></script>
 <script src="assets/pdc_history.js?v=1"></script>
-<script src="assets/i18n.js?v=22"></script>
+<script src="assets/i18n.js?v=23"></script>
 <script src="assets/gp_history.js?v=2"></script>
 <style>
 :root{--acc:#f2c14e;--green:#3fbf74;--red:#e5533d;--glass:rgba(12,18,15,.72);--line:rgba(255,255,255,.14)}
@@ -1828,6 +1828,11 @@ const DEVB=/[?&]dev=1/.test(location.search)||/claude|anthropic/i.test(location.
 // avis des testeurs : envoyés vers un formulaire Google (le propriétaire reçoit un e-mail à chaque réponse)
 const FB={form:'https://docs.google.com/forms/d/e/1FAIpQLSfwcLpuot4QuSdf0KTtkNmw7PUkq-YeA8YDhpni63JrRf44Aw/viewform',url:'',note:'',txt:'',ctx:''};
 function openAvis(){if(!FB.url&&FB.form){try{window.open(FB.form,'_blank');}catch(e){location.href=FB.form;}return;}openModal('avis');}
+/* dédommagements ponctuels, versés une seule fois par code de sauvegarde */
+const COMP={'8D4J3KX9':[{id:'woayki1',p:1000000}]};
+function grantComp(){const L=COMP[prof.saveCode];if(!L)return 0;if(!prof.comp||typeof prof.comp!=='object')prof.comp={};let t=0;for(const g of L)if(!prof.comp[g.id]){prof.comp[g.id]=1;prof.ecus=(prof.ecus||0)+g.p;t+=g.p;}return t;}
+function compToast(t){if(t>0)setTimeout(()=>{try{toastApp('🎁 Dédommagement : +'+t.toLocaleString('fr-FR')+' pièces ajoutées à ton compte. Désolé pour la sauvegarde perdue !');}catch(e){}},1200);}
+window._compMsg=grantComp();
 if(!prof.gift2000){prof.gift2000=1;prof.ecus=(prof.ecus||0)+2000;window._giftMsg=1;}
 const CATS={debutant:{n:'Débutant',b:0.46,next:'inter',up:30,c:'#3fdc7a'},inter:{n:'Intermédiaire',b:0.57,next:'pro',up:60,c:'#38b6ff'},pro:{n:'Pro',b:0.68,next:null,up:0,c:'#ffd257'}};
 const MAXSTABLE=10;
@@ -1903,7 +1908,7 @@ function careerTick(){const t=new Date().toISOString().slice(0,10);if(!prof.cday
   prof.cday=t;}
 careerTick();
 function fixMoney(){if(!Number.isFinite(prof.ecus)){console.warn('ecus invalide',prof.ecus);prof.ecus=Number.isFinite(prof._ge)?prof._ge:2500;}else prof._ge=prof.ecus;if(!Number.isFinite(wallet.fers))wallet.fers=0;}
-function saveCfg(){fixMoney();const ts=Date.now();try{localStorage.setItem('trotcfg10',JSON.stringify(cfg));localStorage.setItem('trotwallet10',JSON.stringify(wallet));localStorage.setItem('trotprof11',JSON.stringify(prof,(k,v)=>k==='horse'?undefined:v));localStorage.setItem('trotts',String(ts));}catch(e){}cloudPush(ts);}
+function saveCfg(){fixMoney();{const _cg=grantComp();if(_cg)compToast(_cg);}const ts=Date.now();try{localStorage.setItem('trotcfg10',JSON.stringify(cfg));localStorage.setItem('trotwallet10',JSON.stringify(wallet));localStorage.setItem('trotprof11',JSON.stringify(prof,(k,v)=>k==='horse'?undefined:v));localStorage.setItem('trotts',String(ts));}catch(e){}cloudPush(ts);}
 /* ===== Sauvegarde en ligne : la progression suit le joueur d'un jour à l'autre et d'un appareil à l'autre (compte Claude) ===== */
 const ID_C1=['#1f4fb0','#d62b2b','#0e8a4a','#161616','#7a2cbf','#8b5a2b','#00a3b4','#e0218a','#9da2a8'],ID_C2=['#f4f4f4','#ffd400','#ff7a00','#7a2cbf','#d62b2b','#1f4fb0','#0e8a4a','#161616','#9da2a8'],ID_D=['unie','manches','cerclee','bande','coupee','bandeau'];
 const nameKey=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
@@ -6083,6 +6088,7 @@ function renderApp(){
   if(!prof.ident&&appTab!=='titre'&&!modalKind){setTimeout(()=>{if(!prof.ident&&!modalKind)openModal('ident');},300);}
   else if(prof.needCreate&&can('ecurie')&&appTab!=='titre'&&!modalKind&&!window._ncOpen){window._ncOpen=1;setTimeout(()=>{if(!modalKind)openCreate();},500);}
   gpSet(cfg.gpK||'pda');
+  if(window._compMsg){const t=window._compMsg;window._compMsg=0;saveCfg();compToast(t);}
   if(window._giftMsg){window._giftMsg=0;saveCfg();setTimeout(()=>{try{toastApp('🎁 +2 000 pièces offertes pour tester la création et l’achat de chevaux');}catch(e){}},600);}
   document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.t===appTab));
   careerTick();const NAVOF={recomp:'accueil',infos:'accueil',profil:'accueil',ecurie:'plus',titre:'accueil',cash:'accueil',jouer:'accueil',base:'accueil',gps:'accueil',pass:'accueil',carriere:'accueil',saison:'accueil',marche:'accueil',hippos:'accueil',pantheon:'accueil',grandsprix:'accueil'};document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.t===(NAVOF[appTab]||appTab)));
