@@ -14,7 +14,7 @@
 <script src="assets/legends.js?v=2"></script>
 <script src="assets/pda_history.js?v=9"></script>
 <script src="assets/pdc_history.js?v=1"></script>
-<script src="assets/i18n.js?v=23"></script>
+<script src="assets/i18n.js?v=24"></script>
 <script src="assets/gp_history.js?v=2"></script>
 <style>
 :root{--acc:#f2c14e;--green:#3fbf74;--red:#e5533d;--glass:rgba(12,18,15,.72);--line:rgba(255,255,255,.14)}
@@ -1814,6 +1814,7 @@ let cfg={name:'Mon Crack',robe:0,starter:'equilibre',disc:'attele',venue:'paris'
 let wallet={fers:300,designs:['unie','manches','cerclee'],sulkys:['noir','blanc']};
 let TESTM=false;try{TESTM=localStorage.getItem('trottest')==='1';}catch(e){}
 const SAVEK=['trotcfg10','trotwallet10','trotprof11','trotts'];
+let LTS0=0;try{LTS0=+(localStorage.getItem('trotts')||0);}catch(e){}
 let FRESH=true;try{FRESH=!localStorage.getItem('trotts')&&!localStorage.getItem('trotprof11');}catch(e){}
 try{const s=JSON.parse(localStorage.getItem('trotcfg10')||'null');if(s)cfg=Object.assign(cfg,s);const w=JSON.parse(localStorage.getItem('trotwallet10')||'null');if(w)wallet=Object.assign(wallet,w);}catch(e){}
 let prof={ecus:500,rating:1500,races:0,wins:0,dRaces:0,gpPts:0,gpWon:[],xp:0,premium:false,claimed:{f:[],p:[]},horse:null,skills:[],equip:[],ses:{day:'',n:0},extra:0};
@@ -1828,12 +1829,9 @@ const DEVB=/[?&]dev=1/.test(location.search)||/claude|anthropic/i.test(location.
 // avis des testeurs : envoyés vers un formulaire Google (le propriétaire reçoit un e-mail à chaque réponse)
 const FB={form:'https://docs.google.com/forms/d/e/1FAIpQLSfwcLpuot4QuSdf0KTtkNmw7PUkq-YeA8YDhpni63JrRf44Aw/viewform',url:'',note:'',txt:'',ctx:''};
 function openAvis(){if(!FB.url&&FB.form){try{window.open(FB.form,'_blank');}catch(e){location.href=FB.form;}return;}openModal('avis');}
-/* dédommagements ponctuels, versés une seule fois par code de sauvegarde */
 const COMP={'8D4J3KX9':[{id:'woayki1',p:1000000}]};
-function grantComp(){const L=COMP[prof.saveCode];if(!L)return 0;if(!prof.comp||typeof prof.comp!=='object')prof.comp={};let t=0;for(const g of L)if(!prof.comp[g.id]){prof.comp[g.id]=1;prof.ecus=(prof.ecus||0)+g.p;t+=g.p;}return t;}
-function compToast(t){if(t>0)setTimeout(()=>{try{toastApp('🎁 Dédommagement : +'+t.toLocaleString('fr-FR')+' pièces ajoutées à ton compte. Désolé pour la sauvegarde perdue !');}catch(e){}},1200);}
-window._compMsg=grantComp();
 if(!prof.gift2000){prof.gift2000=1;prof.ecus=(prof.ecus||0)+2000;window._giftMsg=1;}
+window._compMsg=grantComp();if(prof.pendFee&&prof.pendFee.f>0){prof.ecus=(prof.ecus||0)+prof.pendFee.f;window._refundMsg=prof.pendFee.f;delete prof.pendFee;}
 const CATS={debutant:{n:'Débutant',b:0.46,next:'inter',up:30,c:'#3fdc7a'},inter:{n:'Intermédiaire',b:0.57,next:'pro',up:60,c:'#38b6ff'},pro:{n:'Pro',b:0.68,next:null,up:0,c:'#ffd257'}};
 const MAXSTABLE=10;
 // Lettre de l’année de naissance (trotteurs français) : cycle de 22 lettres A→V (W à Z non utilisées). 2010=A … 2024=O, 2025=P, 2026=Q.
@@ -1908,6 +1906,9 @@ function careerTick(){const t=new Date().toISOString().slice(0,10);if(!prof.cday
   prof.cday=t;}
 careerTick();
 function fixMoney(){if(!Number.isFinite(prof.ecus)){console.warn('ecus invalide',prof.ecus);prof.ecus=Number.isFinite(prof._ge)?prof._ge:2500;}else prof._ge=prof.ecus;if(!Number.isFinite(wallet.fers))wallet.fers=0;}
+/* dédommagements ponctuels, versés une seule fois par code de sauvegarde */
+function grantComp(){const L=COMP[prof.saveCode];if(!L)return 0;if(!prof.comp||typeof prof.comp!=='object')prof.comp={};let t=0;for(const g of L)if(!prof.comp[g.id]){prof.comp[g.id]=1;prof.ecus=(prof.ecus||0)+g.p;t+=g.p;}return t;}
+function compToast(t){if(t>0)setTimeout(()=>{try{toastApp('🎁 Dédommagement : +'+t.toLocaleString('fr-FR')+' pièces ajoutées à ton compte. Désolé pour la sauvegarde perdue !');}catch(e){}},1200);}
 function saveCfg(){fixMoney();{const _cg=grantComp();if(_cg)compToast(_cg);}const ts=Date.now();try{localStorage.setItem('trotcfg10',JSON.stringify(cfg));localStorage.setItem('trotwallet10',JSON.stringify(wallet));localStorage.setItem('trotprof11',JSON.stringify(prof,(k,v)=>k==='horse'?undefined:v));localStorage.setItem('trotts',String(ts));}catch(e){}cloudPush(ts);}
 /* ===== Sauvegarde en ligne : la progression suit le joueur d'un jour à l'autre et d'un appareil à l'autre (compte Claude) ===== */
 const ID_C1=['#1f4fb0','#d62b2b','#0e8a4a','#161616','#7a2cbf','#8b5a2b','#00a3b4','#e0218a','#9da2a8'],ID_C2=['#f4f4f4','#ffd400','#ff7a00','#7a2cbf','#d62b2b','#1f4fb0','#0e8a4a','#161616','#9da2a8'],ID_D=['unie','manches','cerclee','bande','coupee','bandeau'];
@@ -1925,7 +1926,7 @@ function cloudPush(ts){try{sbPush(ts);}catch(e){}if(TESTM||!CLOUD.ready||!CLOUD.
     try{await CLOUD.doc.set(packSave(CLOUD.last));}catch(e){if(e&&e.code==='unavailable'){setTimeout(()=>cloudPush(CLOUD.last),3000+Math.random()*2000);}}
     CLOUD.busy=false;if(CLOUD.again){CLOUD.again=false;go();}},2500);}
 /* ===== Sauvegarde en ligne par code (lien public) : chaque joueur a un code à 8 caractères qui permet de retrouver sa progression sur n'importe quel appareil ===== */
-const SBS={u:'https://qnuqnuhitjivjofqjawb.supabase.co/rest/v1/rpc/',t:null,busy:false,again:false,last:0,ok:0,fail:0};
+const SBS={gate:true,u:'https://qnuqnuhitjivjofqjawb.supabase.co/rest/v1/rpc/',t:null,busy:false,again:false,last:0,ok:0,fail:0};
 const SB_ALPH='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 function saveCode(){if(!prof.saveCode||!/^[A-Z2-9]{8}$/.test(prof.saveCode)){let c='';const a=new Uint32Array(8);try{crypto.getRandomValues(a);}catch(e){for(let i=0;i<8;i++)a[i]=Math.floor(Math.random()*1e9);}for(const x of a)c+=SB_ALPH[x%32];prof.saveCode=c;}return prof.saveCode;}
 const fmtCode=c=>c?c.slice(0,4)+'-'+c.slice(4):'';
@@ -1935,9 +1936,13 @@ function sbSend(keep){if(TESTM||!prof.ident)return Promise.resolve(false);const 
   if(keep&&JSON.stringify(body).length>60000)keep=false;
   return sbCall('tm_save_put',body,keep).then(r=>{if(r===true){SBS.ok=Date.now();SBS.fail=0;}return r===true;}).catch(e=>{SBS.fail++;return false;});}
 function sbPush(ts){if(TESTM||!prof.ident)return;saveCode();SBS.last=ts||Date.now();clearTimeout(SBS.t);
-  SBS.t=setTimeout(async function go(){if(SBS.busy){SBS.again=true;return;}SBS.busy=true;const ok=await sbSend(false);SBS.busy=false;
+  SBS.t=setTimeout(async function go(){if(SBS.gate){SBS.t=setTimeout(go,1500);return;}if(SBS.busy){SBS.again=true;return;}SBS.busy=true;const ok=await sbSend(false);SBS.busy=false;
     if(!ok&&SBS.fail<6)SBS.t=setTimeout(go,4000*SBS.fail);else if(SBS.again){SBS.again=false;go();}},3500);}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&SBS.t&&!SBS.busy&&prof&&prof.ident){clearTimeout(SBS.t);SBS.t=null;sbSend(true);}});
+function sbStartCheck(){if(TESTM||!prof.ident||!prof.saveCode){SBS.gate=false;return;}const code=prof.saveCode;setTimeout(()=>{SBS.gate=false;},9000);
+  sbRecover(code).then(c=>{if(c&&c.prof&&(c.ts||0)>LTS0+5000&&((c.prof.races||0)>(prof.races||0)||(c.prof.stable||[]).length>(prof.stable||[]).length)){window._newerSave=c;try{openModal('newer');}catch(e){}}else SBS.gate=false;}).catch(()=>{SBS.gate=false;});}
+setTimeout(()=>{try{sbStartCheck();}catch(e){SBS.gate=false;}},2500);
+function saveSum(p,ts){p=p||{};const st=(p.stable||[]).length,d=ts?new Date(ts).toLocaleString('fr-FR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'?';return `${(p.races||0).toLocaleString('fr-FR')} courses · ${st} cheva${st>1?'ux':'l'} · ${Math.round(p.ecus||0).toLocaleString('fr-FR')} pièces · sauvegardée le ${d}`;}
 async function sbRecover(code){const r=await sbCall('tm_save_get',{p_code:code});return r&&r.prof?r:null;}
 function applySave(c){if(!c||!c.prof)return false;for(const k of Object.keys(prof))delete prof[k];Object.assign(prof,c.prof);if(c.cfg)Object.assign(cfg,c.cfg);if(c.wallet)Object.assign(wallet,c.wallet);
   try{normProf();careerTick();}catch(e){return false;}
@@ -5107,7 +5112,7 @@ function update(dt){
   G.carV=Math.min(26,G.carV+dt*5);G.carD+=G.carV*dt;if(G.race&&G.race.start==='auto'&&G.carOff<TRACK_W+6)G.carOff+=dt*2.4; /* la voiture replie ses ailes et s'écarte vers l'extérieur */
   if(mode==='replay'){replayTick(dt);return;}
   if(mode==='end'){for(const h of G.horses)step(h,dt);sepHorses();return;}
-  G.t+=dt;const p=G.player;
+  G.t+=dt;if(prof.pendFee&&G.t>2){delete prof.pendFee;saveCfg();}const p=G.player;
   if(G.essai)essaiControl(dt);else playerControl(dt);
   for(const h of G.horses)if(!h.player&&!h.net)aiThink(h,dt);
   if(G.volte&&!G.training)for(const h of G.horses)if(!h.player&&!h.net&&!h.dq&&!h.galop&&h.d<150)h.dem=Math.max(h.dem,0.8);
@@ -5708,10 +5713,13 @@ function renderModal(){
     <div class="note" style="font-size:11px">On joint automatiquement la version du jeu, l’écran utilisé et ta progression (aucune donnée personnelle).</div>
     <div class="row"><button class="sec-btn" data-closem="1">Annuler</button><button class="big-btn" data-avsend="1">ENVOYER</button></div>`;}
   else if(k==='resetq'){h=`<h2>↺ Recommencer ma partie ?</h2><div class="sub">Ton écurie, ton driver, tes pièces et ta progression seront effacés de ce téléphone. C’est définitif.</div><div class="row"><button class="sec-btn" data-closem="1">Annuler</button><button class="big-btn" data-resetgo="1" style="background:#d84a3a">TOUT EFFACER</button></div>`;}
-  else if(k==='recover'){h=`<h2>🔑 Récupérer ma progression</h2><div class="sub">Entre le code de sauvegarde affiché dans ton <b>Profil</b> (⚙️) sur ton ancien appareil ou navigateur.</div>
+  else if(k==='newer'){const c=window._newerSave||{};h=`<h2>☁️ Une sauvegarde plus récente existe</h2><div class="sub">Tu as joué plus récemment sur un autre appareil ou navigateur avec le même code.</div>
+     <div class="note"><span>☁️ En ligne :</span> <span>${saveSum(c.prof,c.ts)}</span><br><span>📱 Ici :</span> <span>${saveSum(prof,LTS0)}</span></div>
+     <button class="gbtn" data-newerok="1">CHARGER LA PLUS RÉCENTE</button><button class="sec-btn" style="width:100%;padding:12px;margin-top:8px" data-newerno="1">Garder celle de cet appareil</button>`;}
+   else if(k==='recover'){h=`<h2>🔑 Récupérer ma progression</h2><div class="sub">Entre le code de sauvegarde affiché dans ton <b>Profil</b> (⚙️) sur ton ancien appareil ou navigateur.</div>
     <input id="rcvCode" type="text" maxlength="9" autocapitalize="characters" autocomplete="off" placeholder="ABCD-EFGH" style="width:100%;font-size:22px;text-align:center;letter-spacing:3px;padding:12px;margin:10px 0;text-transform:uppercase">
     <div class="note" style="margin:0 0 8px">⚠️ La progression de cet appareil sera remplacée par celle du code.</div>
-    <div class="iderr" id="rcvErr"></div><button class="gbtn" data-rcvok="1">RÉCUPÉRER</button><button class="sec-btn" style="width:100%;padding:12px;margin-top:8px" data-rcvback="1">Retour</button>`;}
+    <div class="iderr" id="rcvErr"></div><button class="gbtn" data-rcvok="1">RÉCUPÉRER</button>${(()=>{let B=null;try{B=JSON.parse(localStorage.getItem('trotbak1')||'null');}catch(e){}return B&&B.prof?`<button class="sec-btn" style="width:100%;padding:12px;margin-top:8px" data-rcvundo="1"><span>↩️ Revenir à ma progression d’avant</span><br><small>${saveSum(B.prof,B.ts)}</small></button>`:'';})()}<button class="sec-btn" style="width:100%;padding:12px;margin-top:8px" data-rcvback="1">Retour</button>`;}
   else if(k==='ident'){const I=window._idDraft||(window._idDraft={ec:'',drv:'',design:'manches',c1:ID_C1[0],c2:ID_C2[0]});h=`<h2>🏇 Crée ton profil</h2><div class="sub">Ton nom de driver, ton écurie et ta casaque te suivront pendant tout le jeu. <b>Ils ne pourront plus être changés.</b></div>
     <div class="idw"><img class="idcas" src="${casaquePreview(I.design,I.c1,I.c2)}" alt="">
     <label>Nom de ton écurie</label><input id="idEc" type="text" maxlength="24" placeholder="Ex. Écurie du Bocage" value="${esc(I.ec)}">
@@ -5750,10 +5758,21 @@ function startAd(){if(prof.noads){modalArg='adok';renderModal();return;}adPhase=
 function modalClick(e){const b=e.target.closest('button');if(e.target===$('#modal')){if(modalKind!=='ident')closeModal();return;}if(!b)return;const d=b.dataset;
   if(d.essp){cfg.essaiP=d.essp;saveCfg();renderModal();return;}if(d.essd){cfg.diff=d.essd;saveCfg();renderModal();return;}if(d.essgo){modalKind=null;$('#modal').classList.add('hidden');startEssai();return;}
   if(d.rcv){openModal('recover');return;}
+  if(d.rcvundo){let B=null;try{B=JSON.parse(localStorage.getItem('trotbak1')||'null');}catch(e){}if(!B||!B.prof)return;
+    try{localStorage.setItem('trotbak1',JSON.stringify({ts:+(localStorage.getItem('trotts')||Date.now()),code:prof.saveCode||null,cfg,wallet,prof:JSON.parse(JSON.stringify(prof,(k,v)=>k==='horse'?undefined:v))}));}catch(e){}
+    if(!applySave({prof:B.prof,cfg:B.cfg,wallet:B.wallet,ts:B.ts}))return;if(B.code)prof.saveCode=B.code;saveCfg();closeModal();try{renderApp();}catch(e){}toastApp('↩️ Progression d’avant restaurée');return;}
+  if(d.newerok){const c=window._newerSave;window._newerSave=null;try{localStorage.setItem('trotbak1',JSON.stringify({ts:LTS0||Date.now(),code:prof.saveCode||null,cfg,wallet,prof:JSON.parse(JSON.stringify(prof,(k,v)=>k==='horse'?undefined:v))}));}catch(e){}
+    const code=prof.saveCode;if(c&&applySave(c)){prof.saveCode=code;}SBS.gate=false;saveCfg();closeModal();try{renderApp();}catch(e){}toastApp('✅ Progression la plus récente chargée');return;}
+  if(d.newerno){window._newerSave=null;SBS.gate=false;closeModal();return;}
   if(d.rcvback){if(prof.ident)closeModal();else openModal('ident');return;}
   if(d.rcvok){const inp=$('#rcvCode'),er=$('#rcvErr'),code=normCode(inp&&inp.value);if(code.length!==8){er.textContent='Le code fait 8 caractères (lettres et chiffres)';return;}
     b.disabled=true;b.textContent='Recherche…';er.textContent='';
     sbRecover(code).then(c=>{b.disabled=false;b.textContent='RÉCUPÉRER';if(!c){er.textContent='Aucune progression trouvée avec ce code : vérifie-le';return;}
+      let lts=0;try{lts=+(localStorage.getItem('trotts')||0);}catch(e){}
+      if(prof.ident&&window._rcvForce!==code&&((prof.races||0)>(c.prof.races||0)||lts>(c.ts||0))){window._rcvForce=code;b.textContent='REMPLACER QUAND MÊME';
+        er.innerHTML=`<span>⚠️ Attention : la progression de cet appareil semble plus avancée ou plus récente.</span><br><span>📱 Ici :</span> <span>${saveSum(prof,lts)}</span><br><span>☁️ Avec le code</span> <b class="notr">${fmtCode(code)}</b> <span>${saveSum(c.prof,c.ts)}</span><br><span>Vérifie que c’est le bon code. Si tu remplaces, une copie de secours de cet appareil est gardée.</span>`;return;}
+      window._rcvForce=null;
+      try{localStorage.setItem('trotbak1',JSON.stringify({ts:lts||Date.now(),code:prof.saveCode||null,cfg,wallet,prof:JSON.parse(JSON.stringify(prof,(k,v)=>k==='horse'?undefined:v))}));}catch(e){}
       if(!applySave(c)){er.textContent='Cette sauvegarde n’a pas pu être chargée';return;}prof.saveCode=code;saveCfg();closeModal();try{renderApp();}catch(e){}toastApp('✅ Progression récupérée : bon retour '+((prof.ident&&prof.ident.drv)||'')+' !');})
       .catch(()=>{b.disabled=false;b.textContent='RÉCUPÉRER';er.textContent='Connexion impossible : réessaie dans un instant';});return;}
   if(d.legrace){const l=legById(d.legrace);if(!l)return;if(prof.ecus<LEG_FEE){toastApp(`Engagement : ${LEG_FEE} pièces nécessaires`);return;}prof.ecus-=LEG_FEE;
@@ -6088,6 +6107,7 @@ function renderApp(){
   if(!prof.ident&&appTab!=='titre'&&!modalKind){setTimeout(()=>{if(!prof.ident&&!modalKind)openModal('ident');},300);}
   else if(prof.needCreate&&can('ecurie')&&appTab!=='titre'&&!modalKind&&!window._ncOpen){window._ncOpen=1;setTimeout(()=>{if(!modalKind)openCreate();},500);}
   gpSet(cfg.gpK||'pda');
+  if(window._refundMsg){const f=window._refundMsg;window._refundMsg=0;saveCfg();setTimeout(()=>{try{toastApp('💰 Ta dernière course n’a pas pu partir : engagement remboursé (+'+f.toLocaleString('fr-FR')+' pièces)');}catch(e){}},900);}
   if(window._compMsg){const t=window._compMsg;window._compMsg=0;saveCfg();compToast(t);}
   if(window._giftMsg){window._giftMsg=0;saveCfg();setTimeout(()=>{try{toastApp('🎁 +2 000 pièces offertes pour tester la création et l’achat de chevaux');}catch(e){}},600);}
   document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.t===appTab));
@@ -6292,7 +6312,7 @@ function renderApp(){
     <h4>Statistiques</h4>
     <div class="rowst"><div><b>${prof.races||0}</b><span>Courses</span></div><div><b>${prof.wins||0}</b><span>Victoires</span></div><div><b>${prof.cashWins||0}</b><span>Victoires Cash</span></div></div>
     <div class="rowst"><div><b>${prof.ecus.toLocaleString('fr-FR')}</b><span>Crédits</span></div><div><b>${wallet.fers}</b><span>Fers d’or</span></div><div><b>${prof.gpPts}</b><span>Points GP</span></div></div>
-    <h4>Sauvegarde en ligne</h4>${prof.ident&&!TESTM?`<div class="note" style="margin:0 0 8px">Ton code de sauvegarde : <b class="notr" style="font-size:20px;letter-spacing:2px">${fmtCode(saveCode())}</b><br>Note-le bien : il te permet de retrouver ta progression sur un autre téléphone ou navigateur.${SBS.ok?`<br><small>✅ Sauvegardé à ${new Date(SBS.ok).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}</small>`:''}</div>
+    <h4>Sauvegarde en ligne</h4>${prof.ident&&!TESTM?`<div class="note" style="margin:0 0 8px">Ton code de sauvegarde : <b class="notr" style="font-size:20px;letter-spacing:2px">${fmtCode(saveCode())}</b><br>Note-le bien : il te permet de retrouver ta progression sur un autre téléphone ou navigateur.${SBS.ok?`<br><small>✅ Sauvegardé à ${new Date(SBS.ok).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}</small>`:''}${SBS.fail>=2?`<br><small style="color:#ff8a7a">⚠️ La sauvegarde en ligne n’a pas pu être envoyée : vérifie ta connexion</small>`:''}</div>
     <button class="sec-btn" style="width:100%;padding:12px;margin-bottom:8px" data-copycode="1">📋 Copier mon code</button>`:''}
     <button class="sec-btn" style="width:100%;padding:12px;margin-bottom:8px" data-rcv="1">🔑 Récupérer une progression avec un code</button>
     <h4>Réglages</h4>
@@ -6595,7 +6615,7 @@ function netConnect(){if(NET.ws||NET.bc)return;
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&NET.on&&!NET.bc&&(!NET.ws||NET.ws.readyState>1))netConnect();}); // retour au premier plan (iPhone) : reconnexion tout de suite
 function netMe(){return {id:NET.id,n:(cfg.pseudo||'Joueur').slice(0,18),c1:cfg.c1||'#d62b2b',c2:cfg.c2||'#ffffff',de:cfg.design||'unie',ts:NET.ts,busy:NET.inRace,v:2,h:NET.tour?NET.tour.h:undefined};}
 function netHi(){if(NET.on)netSend('hi',netMe());}
-function netPeers(){const now=Date.now(),L=[netMe()];for(const k in NET.peers){const p=NET.peers[k];if(now-p.seen<13000)L.push(p);else delete NET.peers[k];}return L;}
+function netPeers(){const now=Date.now(),L=[netMe()];for(const k in NET.peers){const p=NET.peers[k];if(now-p.seen<26000)L.push(p);else delete NET.peers[k];}return L;}
 function netStarters(){return netPeers().filter(p=>!p.busy&&(p.v|0)>=2).sort((a,b)=>a.ts-b.ts||(a.id<b.id?-1:1));}
 function netHost(){const L=netStarters();return L[0]&&L[0].id;}
 function netRecv(m){if(!m||m.from===NET.id)return;if(NET.bc&&m.room!=null&&m.room!==NET.room&&m.ev!=='s')return;const pl=m.pl||{};
@@ -6607,7 +6627,7 @@ function netRecv(m){if(!m||m.from===NET.id)return;if(NET.bc&&m.room!=null&&m.roo
       const st=pl.t!=null?pl.t:G.t,F=G.field,o=F.nOff||(F.nOff={}),W=F.nOffW||(F.nOffW={}),ns_=now/1000,smp=ns_-st,w=W[m.from]||(W[m.from]=[]);w.push([ns_,smp]);while(w.length&&ns_-w[0][0]>2.5)w.shift();o[m.from]=Math.min(...w.map(x=>x[1])); // décalage horloge réelle ↔ horloge de l'expéditeur (minimum glissant sur 2,5 s = le paquet le plus rapide)
       const sn={t:st,d:a[1],y:a[2],v:a[3],f:a[4],ft:a[5],rt:now,src:m.from},b=h.nb||(h.nb=[]);if(!b.length||st>b[b.length-1].t){b.push(sn);if(b.length>12)b.shift();}h.ns=sn;}}}
 // ---- salon ----
-function netOpen(){NET.on=true;if(!NET.ts)NET.ts=Date.now();netConnect();netLobbyEnsure();$('#netL').classList.remove('hidden');netHi();clearInterval(NET.hiT);NET.hiK=0;NET.hiT=setInterval(()=>{if(++NET.hiK%5===0)netHi();netAuto();netLobbyRender();},1000);netLobbyRender();}
+function netOpen(){NET.on=true;if(!NET.ts)NET.ts=Date.now();netConnect();netLobbyEnsure();$('#netL').classList.remove('hidden');netHi();clearInterval(NET.hiT);NET.hiK=0;NET.hiT=setInterval(()=>{if(++NET.hiK%10===0)netHi();netAuto();netLobbyRender();},1000);netLobbyRender();}
 function netClose(){netSend('bye',{});netRaceTopic(null);NET.on=false;NET.inRace=false;clearInterval(NET.hiT);clearInterval(NET.hb);const w=NET.ws;NET.ws=null;NET.ok=false;try{w&&w.close();}catch(e){}try{NET.bc&&NET.bc.close();}catch(e){}NET.bc=null;NET.peers={};NET.ts=0;const l=$('#netL');if(l)l.classList.add('hidden');if(NET.tour){NET.tour=null;NET.V=null;try{netSetRoom(+localStorage.getItem('tmnetroom')||0);}catch(e){netSetRoom(0);}}}
 function netDeadline(){const F=netPeers().filter(p=>!p.busy);if(!F.length)return null;return Math.min(...F.map(p=>p.ts||Date.now()))+NET.AUTO;}
 function netAuto(){if(!NET.on||NET.inRace||!NET.ok||$('#netL').classList.contains('hidden'))return;const dl=netDeadline();if(dl==null)return;const r=netStarters().findIndex(p=>p.id===NET.id);if(r<0)return;
@@ -6660,11 +6680,11 @@ function netTick(dt){if(!G||!G.field||G.field.mode!=='net')return;const F=G.fiel
   for(const h of G.horses){if(!h.net)continue;const s=h.ns;
     /* plus de nouvelles de ce cheval (joueur parti, appli en veille, réseau coupé, hôte des chevaux du jeu déconnecté) : on ne le laisse jamais figé sur la piste,
        le jeu le reprend et le fait courir normalement jusqu'au bout (s'il était disqualifié, il s'écarte comme d'habitude) */
-    if((!s&&G.t>4)||(s&&(now-s.rt)/1000>2.5)){h.net=false;h.netLost=true;h.nAge=0;if(h.speed<6&&!h.dq&&!h.finished)h.speed=Math.max(h.speed,h.vRep||12);continue;}
+    if((!s&&G.t>4)||(s&&(now-s.rt)/1000>3.5)){h.net=false;h.netLost=true;h.nAge=0;if(h.speed<6&&!h.dq&&!h.finished)h.speed=Math.max(h.speed,h.vRep||12);continue;}
     if(!s){h.speed=Math.max(h.speed,11);h.d+=h.speed*dt;continue;}
     /* lissage : on affiche chaque cheval distant avec ~0,45 s de retard, entre deux positions reçues ; au-delà de la dernière, on prolonge à sa vitesse.
        Les paquets qui arrivent par à-coups (4G/5G) ne font plus sauter les chevaux. */
-    const off=(F.nOff&&F.nOff[s.src])||0,rT=now/1000-off-0.45,b=h.nb||[s];let tD,tY,tV;
+    const off=(F.nOff&&F.nOff[s.src])||0,rT=now/1000-off-0.75,b=h.nb||[s];let tD,tY,tV;
     let j=b.length-1;while(j>0&&b[j-1].t>rT)j--;
     if(rT<=b[0].t){tD=b[0].d;tY=b[0].y;tV=b[0].v;}
     else if(j>0&&b[j].t>=rT){const a=b[j-1],c=b[j],u=(rT-a.t)/Math.max(1e-3,c.t-a.t);tD=a.d+(c.d-a.d)*u;tY=a.y+(c.y-a.y)*u;tV=a.v+(c.v-a.v)*u;}
@@ -6674,7 +6694,7 @@ function netTick(dt){if(!G||!G.field||G.field.mode!=='net')return;const F=G.fiel
     h.speed=Math.max(0,tV+err*0.25);h.vRep=s.v;h.nAge=age;if(G.t<8&&!h.galop&&!h.dq&&!h.finished)h.speed=Math.max(h.speed,Math.min(s.v,10));
     const ny=h.laneY+(tY-h.laneY)*Math.min(1,dt*6);h.latV=(ny-h.laneY)/Math.max(dt,1e-3);h.laneY=ny;h.lane=Math.round(ny);
     h.galop=!!(s.f&1);if((s.f&2)&&!h.dq){h.dq=true;h.galop=false;}if((s.f&4)&&!h.finished){h.finished=true;h.finishTime=s.ft;}}
-  F.sendT=(F.sendT||0)-dt;if(F.sendT<=0){F.sendT=0.34;const a=[];
+  F.sendT=(F.sendT||0)-dt;if(F.sendT<=0){F.sendT=(G.player&&G.player.finished)?1.5:0.55;const a=[];
     for(const h of G.horses){if(h.net)continue;if(!h.player&&!F.netHost)continue;a.push([h.num,+h.d.toFixed(1),+h.laneY.toFixed(2),+h.speed.toFixed(1),(h.galop?1:0)|(h.dq?2:0)|(h.finished?4:0),h.finished?+h.finishTime.toFixed(2):0]);}
     netSend('s',{r:F.rid,t:+G.t.toFixed(2),a});}}
 // ---- statistiques de test (anonymes) : un identifiant d'appareil aléatoire, aucun nom ni donnée personnelle ----
@@ -6752,7 +6772,7 @@ function netAllDone(){const now=performance.now();return G.horses.every(h=>h.fin
 function netFinalize(){for(const h of G.horses)if(!h.finished&&!h.dq){h.finished=true;h.finishTime=G.t+Math.max(0,G.D-h.d)/Math.max(8,h.speed||8);}}
 
 function startRace(){
-  saveCfg();if(!FIELD){openPartants();return;}const F=FIELD;FIELD=null;$('#partants').classList.add('hidden');
+  saveCfg();if(!FIELD){openPartants();return;}const F=FIELD;FIELD=null;$('#partants').classList.add('hidden');const e0Fee=prof.ecus;
   if(F.mode==='driver'&&!F.tuto&&F.pathI!=null&&!prof.film){const fee=pathFee(F.pathI);F.fee=0;F.free=false;
     if(prof.ecus>=fee){prof.ecus-=fee;F.fee=fee;saveCfg();}
     else if(fee<=PATH_FEES[0]){F.free=true;toastApp('Course d’entraînement offerte : gains divisés par 2');}
@@ -6760,6 +6780,7 @@ function startRace(){
   if(F.mode==='driver'&&!F.tuto&&F.pathI==null){const CL=CASH_LEVELS[F.lv];if(prof.ecus<CL.mise){toastApp('Pas assez de pièces pour l’engagement');appTab='cash';goSetup();return;}cashLeft();prof.cash.n++;prof.ecus-=CL.mise;saveCfg();}
   if(F.mode==='gp'){const g=GPS.find(x=>x.id===F.gp);if(prof.ecus<g.fee){toastApp('Pas assez de pièces');goSetup();return;}prof.ecus-=g.fee;saveCfg();}
   if(F.cRace&&!F.cRace.eng){if(prof.ecus<F.cRace.fee){toastApp('Pas assez de pièces pour l’engagement');appTab='carriere';goSetup();return;}prof.ecus-=F.cRace.fee;saveCfg();}
+  if(prof.ecus<e0Fee){prof.pendFee={f:e0Fee-prof.ecus,t:Date.now()};saveCfg();}
   try{const de=document.documentElement;if(!document.fullscreenElement&&de.requestFullscreen&&matchMedia('(pointer:coarse)').matches)de.requestFullscreen().catch(()=>{});}catch(e){}
   audioInit();annWarm();newRace(F);if(F.tuto){prof.tutoDone=1;saveCfg();}camInit=false;releaseAll();setReinColors(cfg.design==='manches'?cfg.c2:cfg.c1,cfg.c2);show('race');
 }
@@ -6854,7 +6875,7 @@ $('#bSpr').addEventListener('pointerdown',e=>{e.preventDefault();playerSprint();
  bv.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();camView=camView?0:1;try{localStorage.setItem('trotview',camView);}catch(_){}lab();buzz(8);});
  const bl=$('#bLook');bl.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();lookBack=true;bl.classList.add('act');try{bl.setPointerCapture(e.pointerId);}catch(_){}});
  ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>bl.addEventListener(ev,()=>{lookBack=false;bl.classList.remove('act');}));}
-$('#bQuit').addEventListener('click',()=>{if(G&&G.field&&G.field.mode==='net'&&G.player&&!G.player.finished){G.player.dq=true;netTick(0.3);NET.inRace=false;NET.ts=Date.now();netHi();}goSetup();});
+$('#bQuit').addEventListener('click',()=>{if(G&&G.field&&G.field.mode==='net'&&G.player&&!G.player.finished){G.player.dq=true;netTick(0.3);NET.inRace=false;NET.ts=Date.now();netHi();}if(prof.pendFee&&prof.pendFee.f>0){const f=prof.pendFee.f;prof.ecus+=f;delete prof.pendFee;saveCfg();setTimeout(()=>{try{toastApp('💰 Course quittée avant le départ : engagement remboursé (+'+f.toLocaleString('fr-FR')+' pièces)');}catch(e){}},400);}goSetup();});
 // ---------- piste d'essai : boutons Impulsion / Sprint / caméra / classement ----------
 for(const [id,k] of [['#eImp','eImp'],['#eSpr','eSpr'],['#eCrv','eCrv']]){const b=$(id);
   b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(k==='eSpr'&&mode==='count'&&G&&G.iv){ivVolter();buzz(20);return;}if(k==='eSpr'){bouchons();return;}if(k==='eImp'){oeilleres();return;}if(k==='eCrv'){cravache();return;}input[k]=1;try{b.setPointerCapture(e.pointerId);}catch(_){}buzz(8);});
