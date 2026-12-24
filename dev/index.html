@@ -10,5 +10,6 @@ const D=JSON.parse(await new Response(new Blob([raw]).stream().pipeThrough(new D
 if(s.length!==D.b)throw new Error('base inattendue');
 for(let i=D.p.length-1;i>=0;i--){const[o,d,x]=D.p[i];s=s.slice(0,o)+x+s.slice(o+d);}
 if(s.length!==D.n)throw new Error('assemblage incomplet');
+const rs=await fetch('son.js?v=1'),fin=s.lastIndexOf('requestAnimationFrame(loop);');if(!rs.ok||fin<0)throw new Error('sons');s=s.slice(0,fin)+await rs.text()+s.slice(fin); /* sons du jeu */
 document.open();document.write(s);document.close();}catch(e){say('La version de test n’a pas pu se charger ('+e.message+'). Recharge la page.');}})();
 </script></body></html>
