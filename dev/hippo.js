@@ -80,11 +80,11 @@ function hipMat(kind,w,off,o){o=o||{};const m=new THREE.MeshLambertMaterial({pol
  float path=uP*exp(-pow((o-2.6-n*1.6)/2.1,2.));                 /* le passage des chevaux, plus foncé et plus marqué */
  vec2 c=vec2(vS.x*2.3,o*3.1),ci=floor(c),cf=fract(c)-.5;float h=hH(ci+3.);
  vec2 e=(cf-vec2(hH(ci+11.)-.5,hH(ci+29.)-.5)*.55)*vec2(1.9,1.75);e+=(g-.45)*.16;float dd=length(e);
- float hf=step(1.-(.10+.55*path),h)*near;                    /* empreintes : un creux ombré d'un côté, un bourrelet de l'autre */
- float pr=hf*smoothstep(.30,.12,dd)*(.16+e.y*1.1);
+ float hf=step(1.-(HOOFD+.45*path),h)*near;                    /* empreintes : un creux ombré d'un côté, un bourrelet de l'autre */
+ float pr=hf*smoothstep(.30,.12,dd)*(.16+e.y*1.1)*HOOFK;
  vec3 col=mix(uA,uB,n*.42+.29);
  float gc=clamp((g-.45)*(1.75+1.5*near)+.5,-.1,1.45);col*=.42+1.16*gc;col*=1.+hr*.20*hf0*(.55+.45*n2);WHEELcol*=(1.-.20*path)*(.90+.2*n2);col*=1.-pr;
- diffuseColor.rgb=col;}`.replace('WHEEL',kind==='sable'?WHEEL:''):`{
+ diffuseColor.rgb=col;}`.replace('WHEEL',kind==='sable'?WHEEL+'col*=1.+near*.55*smoothstep(.60,.80,a);':'').replace('HOOFD',kind==='sable'?'.34':'.12').replace('HOOFK',kind==='sable'?'1.9':'1.2'):`{
  vec2 q=vWp.xz;float o=vS.y*uW,ds=length(vWp-cameraPosition);
  vec3 a=texture2D(tH,q*.23).rgb,b=texture2D(tH,vec2(q.y,-q.x)*.61+.37).rgb;
  float near=1.-smoothstep(10.,60.,ds),la=dot(a,vec3(.3,.59,.11));
@@ -105,7 +105,7 @@ function hipMat(kind,w,off,o){o=o||{};const m=new THREE.MeshLambertMaterial({pol
  float dv=step(1.-(.05+.30*ww),h)*(1.-smoothstep(18.,42.,ds));
  g=mix(g,vec3(.085,.058,.030)*(.7+1.4*la*3.),dv*smoothstep(.2,.05,dd)*.6);
  diffuseColor.rgb=g;}`));};
-  m.customProgramCacheKey=()=>'hip3_'+kind;return m;}
+  m.customProgramCacheKey=()=>'hip4_'+kind;return m;}
 
 /* ================= Brins d'herbe en relief autour de la caméra =================
    Un seul objet dessiné : des touffes posées le long de la piste, par tronçons de 6 m, qui suivent la caméra. */
@@ -314,7 +314,7 @@ function hipAround(K,w){const T=w.split(' '),h=x=>T.includes(x),a=Math.min(K.X(-
   if(h('pinland')){const n=MOBILE?110:180;for(let i=0;i<n;i++){const q=trackPos(Math.random()*LAP,TRACK_W+rnd(22,60));if(q.z>R0&&Math.abs(q.x-K.X(K.t))<200)continue;if(K.free(q.x,q.z,20))K.abs('pinland',q.x,q.z,rnd(0,360),rnd(.9,1.35),-.3);}}}
 /* pistes : même matière partout où le jeu avait mis la sienne (piste, dégagement, petite piste, aire de volte) */
 function trotTrack(V){const trk=VG.children.find(o=>o.isMesh&&o.material&&o.material.userData&&o.material.userData.trk&&!o.material.userData.hipT);if(!trk)return;const old=trk.material,map=old.map,S=SURF[V.surf]||SURF.sable,kind=S.grass?'herbe':'sable',C={},dead=new Set();
-  for(const o of VG.children){const m=o.material;if(!o.isMesh||!m||m.map!==map)continue;const P=o.geometry.attributes.position,ap=m.polygonOffsetFactor===-3,w=ap?17:Math.round(Math.hypot(P.getX(1)-P.getX(0),P.getZ(1)-P.getZ(0))*10)/10,k=w+'|'+m.polygonOffsetFactor+'|'+m.side;if(!C[k])C[k]=hipMat(kind,w,m.polygonOffsetFactor,{c:S.d,k:V.surf==='machefer'?.30:.30,side:m.side,path:V.track||ap||w<8?0:1});if(V.night)C[k].color.setHex(0xffffff);dead.add(m);o.material=C[k];}
+  for(const o of VG.children){const m=o.material;if(!o.isMesh||!m||m.map!==map)continue;const P=o.geometry.attributes.position,ap=m.polygonOffsetFactor===-3,w=ap?17:Math.round(Math.hypot(P.getX(1)-P.getX(0),P.getZ(1)-P.getZ(0))*10)/10,k=w+'|'+m.polygonOffsetFactor+'|'+m.side;if(!C[k])C[k]=hipMat(kind,w,m.polygonOffsetFactor,{c:V.surf==='rouge'?[178,86,62]:S.d,k:V.surf==='machefer'?.30:.30,side:m.side,path:V.track||ap||w<8?0:1});if(V.night)C[k].color.setHex(0xffffff);dead.add(m);o.material=C[k];}
   for(const m of dead)m.dispose();if(map&&!(map.userData&&map.userData.keep))map.dispose();}
 const MOODC={golden:0xffe7cb,overcast:0xc3c9ce,night:0x26304c,sunny:0xffffff};
 function trotDress(V){if(!HTV(V)||!VG||VG.userData.hipTr)return;VG.userData.hipTr=1;trotTrack(V);const T=TV[V.id];
