@@ -312,12 +312,15 @@ function hipAround(K,w){const T=w.split(' '),h=x=>T.includes(x),a=Math.min(K.X(-
   if(h('chenes'))OAKB(K);
   if(h('pins')){hipTrees(K,MOBILE?26:50,'pin',[a,b,K.zs+74,K.zs+118],9,14);hipTrees(K,MOBILE?20:36,'pin',[a,b,-(R0+TRACK_W+150),-(R0+TRACK_W+36),20],9,13);}
   if(h('pinland')){const n=MOBILE?110:180;for(let i=0;i<n;i++){const q=trackPos(Math.random()*LAP,TRACK_W+rnd(22,60));if(q.z>R0&&Math.abs(q.x-K.X(K.t))<200)continue;if(K.free(q.x,q.z,20))K.abs('pinland',q.x,q.z,rnd(0,360),rnd(.9,1.35),-.3);}}}
+/* au trot, la route de la voiture ne se confond pas avec la piste : stabilisé clair à côté d'une piste sombre ou grise, goudron foncé ailleurs */
+const DARKS={machefer:1,cendree:1,gravier:1,sablegris:1};
+function trotRoad(V){const rd=carRoad();if(!rd||!DARKS[V.surf])return;const m=hipMat('sable',4.8,-1,{c:[206,184,146],k:.34,path:0});rd.material=m;}
 /* pistes : même matière partout où le jeu avait mis la sienne (piste, dégagement, petite piste, aire de volte) */
 function trotTrack(V){const trk=VG.children.find(o=>o.isMesh&&o.material&&o.material.userData&&o.material.userData.trk&&!o.material.userData.hipT);if(!trk)return;const old=trk.material,map=old.map,S=SURF[V.surf]||SURF.sable,kind=S.grass?'herbe':'sable',C={},dead=new Set();
   for(const o of VG.children){const m=o.material;if(!o.isMesh||!m||m.map!==map)continue;const P=o.geometry.attributes.position,ap=m.polygonOffsetFactor===-3,w=ap?17:Math.round(Math.hypot(P.getX(1)-P.getX(0),P.getZ(1)-P.getZ(0))*10)/10,k=w+'|'+m.polygonOffsetFactor+'|'+m.side;if(!C[k])C[k]=hipMat(kind,w,m.polygonOffsetFactor,{c:V.surf==='rouge'?[178,86,62]:S.d,k:V.surf==='machefer'?.30:.30,side:m.side,path:V.track||ap||w<8?0:1});if(V.night)C[k].color.setHex(0xffffff);dead.add(m);o.material=C[k];}
   for(const m of dead)m.dispose();if(map&&!(map.userData&&map.userData.keep))map.dispose();}
 const MOODC={golden:0xffe7cb,overcast:0xc3c9ce,night:0x26304c,sunny:0xffffff};
-function trotDress(V){if(!HTV(V)||!VG||VG.userData.hipTr)return;VG.userData.hipTr=1;trotTrack(V);const T=TV[V.id];
+function trotDress(V){if(!HTV(V)||!VG||VG.userData.hipTr)return;VG.userData.hipTr=1;trotRoad(V);trotTrack(V);const T=TV[V.id];
   /* boules pâles derrière la tribune (Montmirail) : de vrais arbres à la place */
   if(RT.ok&&RT.geo.oak){const B=[],tr=[];VG.traverse(o=>{if(o.type==='Group'&&o.children.length>5&&o.children.filter(c=>c.geometry&&c.geometry.type==='IcosahedronGeometry').length>5)B.push(o);});for(const o of B){o.visible=false;o.updateWorldMatrix(true,false);const p=new THREE.Vector3().setFromMatrixPosition(o.matrixWorld);tr.push([p.x,p.y,p.z]);}
     if(tr.length){const im=new THREE.InstancedMesh(hipLeaf('oak'),RT.mat,tr.length),M=new THREE.Matrix4();tr.forEach((p,i)=>{const h=15+i*1.7;M.makeRotationY(i*2.1);M.scale(new THREE.Vector3(h,h,h));M.setPosition(p[0],p[1]-.3,p[2]);im.setMatrixAt(i,M);});im.userData.graded=1;im.computeBoundingSphere();VG.add(im);}}
@@ -345,7 +348,12 @@ function hipStrip(o0,o1,y,step,uLen){const n=Math.round(LAP/step),st=LAP/n,P=[],
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.setIndex(I);return g;}
 /* deuxième piste, à l'intérieur : on voit l'autre surface depuis celle où l'on court */
 const IN0=-13,IN1=-31;
-function hipInner(V){const psf=V.surf!=='psf',m=hipMat(psf?'psf':'herbe',IN0-IN1,-1),g=hipStrip(IN0,IN1,.07,3,14);const s=new THREE.Mesh(g,m);s.receiveShadow=true;VG.add(s);
+function hipInner(V){
+  /* bosquets du jeu tombés sur cette deuxième piste : retirés (un arbre = deux panneaux croisés, 12 indices) */
+  for(const o of VG.children){const m=o.material,g=o.geometry;if(!o.isMesh||!m||!m.isMeshLambertMaterial||m.alphaTest!==.5||!m.map||!g.index||o.isInstancedMesh||g.attributes.position.count%8)continue;
+    const C=[];for(let p=0;p<LAP;p+=8){const t=trackPos(p,(IN0+IN1)/2);C.push(t.x,t.z);}
+    const P=g.attributes.position,A=g.index.array,K=[];for(let i=0;i+11<A.length;i+=12){const a=A[i],x=(P.getX(a)+P.getX(a+1))/2,z=(P.getZ(a)+P.getZ(a+1))/2;let ok=true;for(let c=0;c<C.length;c+=2)if(Math.hypot(C[c]-x,C[c+1]-z)<17){ok=false;break;}if(ok)for(let k=0;k<12;k++)K.push(A[i+k]);}g.setIndex(K);}
+  const psf=V.surf!=='psf',m=hipMat(psf?'psf':'herbe',IN0-IN1,-1),g=hipStrip(IN0,IN1,.07,3,14);const s=new THREE.Mesh(g,m);s.receiveShadow=true;VG.add(s);
   const vg=VG.children.find(o=>o.material&&o.material.polygonOffsetFactor===-1&&o.material.map&&!o.material.userData.hipT);
   if(vg){const e=new THREE.Mesh(hipStrip(IN0+.1,-6.3,.06,4,10),vg.material);VG.add(e);}
   const wm=SM({color:0xf7f7f3,roughness:.4}),M=new THREE.Matrix4();for(const off of [IN0+.9,IN1-.6]){const pts=[];for(let p=0;p<LAP;p+=9){const t=trackPos(p,off);pts.push(new THREE.Vector3(t.x,t.y+1.02,t.z));}
@@ -354,11 +362,13 @@ function hipInner(V){const psf=V.surf!=='psf',m=hipMat(psf?'psf':'herbe',IN0-IN1
   {const n=Math.round(LAP/6),P=[],I=[];for(let i=0;i<=n;i++){const p=i*LAP/n,a=trackPos(p,IN1),b=trackPos(p,IN1-9);P.push(a.x,a.y+.06,a.z,b.x,terrainH(b.x,b.z)+.02,b.z);if(i<n){const k=i*2;I.push(k,k+1,k+2,k+1,k+3,k+2);}}const q=new THREE.BufferGeometry();q.setAttribute('position',new THREE.Float32BufferAttribute(P,3));q.setIndex(I);q.computeVertexNormals();
    const sl=VG.children.find(o=>o.material&&o.material.userData.slope);if(sl){const o=new THREE.Mesh(q,sl.material);o.renderOrder=-3;o.receiveShadow=true;VG.add(o);}}}
 
-function hipTrack(V){const psf=V.surf==='psf';let trk=null,vg=null,road=null;
-  for(const o of VG.children){const m=o.material;if(!o.isMesh||!m||o.isInstancedMesh)continue;if(m.userData&&m.userData.trk&&!trk)trk=o;else if(m.polygonOffsetFactor===-1&&m.map){if(m.roughness===.9)road=o;else if(!vg)vg=o;}}
+/* route intérieure de la voiture suiveuse : bande posée à l'intérieur de la corde, large de 4,8 m */
+function carRoad(){return VG.children.find(o=>{const m=o.material;if(!o.isMesh||o.isInstancedMesh||!m||m.polygonOffsetFactor!==-1||!m.map&&!(m.userData&&m.userData.hipT))return false;const P=o.geometry.attributes.position;if(!P||P.count<100)return false;const t=trackPos(0,-11.2),u=trackPos(0,-6.4);return Math.hypot(P.getX(0)-t.x,P.getZ(0)-t.z)<.3&&Math.hypot(P.getX(1)-u.x,P.getZ(1)-u.z)<.3;});}
+function hipTrack(V){const rd=carRoad();const psf=V.surf==='psf';let trk=null,vg=null,road=null;
+  for(const o of VG.children){const m=o.material;if(!o.isMesh||!m||o.isInstancedMesh)continue;if(m.userData&&m.userData.trk&&!trk)trk=o;else if(m.polygonOffsetFactor===-1&&m.map){if(o===rd)road=o;else if(!vg)vg=o;}}
   if(trk){const old=trk.material;trk.material=hipMat(psf?'psf':'herbe',TRACK_W+1.6);if(old.map)old.map.dispose();old.dispose();}
   /* la petite route noire du trot n'existe pas au galop : herbe à la place */
-  if(road&&vg){const old=road.material;road.material=vg.material;if(old.map)old.map.dispose();old.dispose();}
+  if(road){const old=road.material;VG.remove(road);road.geometry.dispose();if(old.map&&(!vg||old.map!==vg.material.map))old.map.dispose();old.dispose();}
   if(V.dual&&!V.track)hipInner(V);else if(V.obst&&!V.track)hipFences();}
 
 {const b0=buildVenue;buildVenue=function(V){const flat=V&&(V.hip||HTV(V)&&TV[V.id]&&!HTK[V.id])&&(V.sea||V.palms||V.pines),ok=RT.ok;/* sans rideau de bois, le jeu planterait 170 arbres 3D très lourds et des arbres plats : ceux du décor les remplacent */const pt=plantTrees;if(flat){RT.ok=false;plantTrees=(g,c,...a)=>c===3?pt(g,c,...a):null;}let r;try{r=b0(V);}finally{RT.ok=ok;plantTrees=pt;}if(HTV(V)){try{trotDress(V);}catch(e){console.warn('trot',e);}return r;}if(!V||!V.galop||(V.id==='longchamp'&&!HMG))return r;
@@ -368,6 +378,9 @@ function hipTrack(V){const psf=V.surf==='psf';let trk=null,vg=null,road=null;
 /* chaque image : brins d'herbe ; mottes de gazon projetées aussi sur l'herbe */
 {const c0=clodTick;clodTick=function(dt){const h=G&&G.gal&&G.venue&&G.venue.surf==='herbe'&&HMG;if(h){const S=SURF.herbe;S.grass=false;try{c0(dt);}finally{S.grass=true;}if(clod.mesh&&clod.mesh.material.uniforms&&clod.mesh.material.uniforms.col)clod.mesh.material.uniforms.col.value.set(0x3a3a1c);if(dust&&dust.mesh)dust.mesh.visible=false;}else{c0(dt);if(dust&&dust.mesh)dust.mesh.visible=true;if(G&&G.gal&&HMG&&clod.mesh.material.uniforms&&clod.mesh.material.uniforms.col)clod.mesh.material.uniforms.col.value.set(0x9a8c76);}
    try{tuftTick();}catch(e){if(!TF.err){TF.err=1;console.warn('brins',e);}}};}
+
+/* pas de voiture suiveuse au galop (plat, haies, steeple) : ni affichée, ni chargée ; elle reste au trot */
+if(HMG){buildVan=function(){const g=new THREE.Group();g.userData.wings=[];return g;};placeCtrlCar=function(){if(ccar)ccar.visible=false;};if(ccar)ccar.visible=false;}
 
 /* ================= Programme du jour et choix de l'hippodrome ================= */
 const HSURF=V=>V.surf==='psf'?'PSF':'HERBE',HNAME=V=>V.n;
@@ -408,5 +421,5 @@ galLaunch=function(s){galPQ();const x=HR[s],[v,t,D,nP,k]=s.split('|'),V=venueByI
 {const p0=venuePhoto;venuePhoto=function(v){return HGV[v]?hipImg(HLIST.find(i=>i.includes(v))[0]):p0(v);};}
 if(HTV(VENUE)){if((VENUE.sea||VENUE.palms||VENUE.pines)&&TV[VENUE.id]&&!HTK[VENUE.id])buildVenue(VENUE);else try{trotDress(VENUE);}catch(e){console.warn('trot',e);}}
 window.__hip={DC,TV,hipOkD,hipDist,hipMat,hipStrip,hipLeaf};
-try{GAL_VER='v104';}catch(e){}
+try{GAL_VER='v105';}catch(e){}
 }
