@@ -1,5 +1,5 @@
 
-{/* ================= CENTRE D'ENTRAÎNEMENT 3D (v101) =================
+{/* ================= CENTRE D'ENTRAÎNEMENT 3D (v103) =================
    Le centre modélisé par l'utilisateur (Blender) devient l'écurie de Trot Master et de Galop Master.
    Son modèle est aux mêmes coordonnées que le jeu : grande piste en sable (rayon 115 m) et piste fibrée (rayon 77,5 m).
    Les pistes et le sol sont dessinés par le jeu, le reste vient de dev/models/centre.glb.
@@ -101,7 +101,7 @@ const LBL=[['ecurie','Écuries',-42,8.5,187],['piste:g','Grande piste',40,2,122]
 const BX=k=>{const L=k<6;return {x:-42+(L?-2.75:2.75),z:187.1+10.64-3.9*(k%6),r:L?0:Math.PI,L};};/* la porte du box k */
 const real=()=>(prof.stable||[]).filter(h=>!h.ph);
 function clearHorses(){if(CTR.hs.length){for(const o of CTR.hs)scene.remove(o.hm.root);disposeHorses(CTR.hs.map(o=>o.hm));CTR.hs=[];}}
-function addHorse(h,k){const hm=bareHorse(h.robe||0);scene.add(hm.root);const o={hm,h:{speed:0,phase:k,cyc:k*.37%1},k,ph:k*1.7,id:h};CTR.hs.push(o);if(!WK.tab&&hm.root.userData.fb)try{bakeWalk(o);}catch(e){console.warn('marche',e);WK.tab=null;}return o;}
+function addHorse(h,k){const hm=bareHorse(h.robe||0);scene.add(hm.root);const o={hm,h:{speed:0,phase:k,cyc:k*.37%1},k,ph:k*1.7,id:h};CTR.hs.push(o);if(!WK.tab&&hm.root.userData.fb)try{bakeWalk(o);}catch(e){console.warn('marche',e);WK.tab=null;}try{halter(o);}catch(e){console.warn('licol',e);}return o;}
 function setHorses(){clearHorses();if(CTR.lg)CTR.lg.visible=false;if(!HA)return;setMen();const S=prof.stable||[],a=prof.active;
   if(CTR.zone==='ecurie')S.forEach((h,k)=>{if(h.ph||k>11)return;const o=addHorse(h,k),b=BX(k);o.hm.root.position.set(b.x,.06,b.z);o.hm.root.rotation.y=b.r;});
   else if(CTR.zone==='rond'&&S[a]&&!S[a].ph)addHorse(S[a],0);
@@ -140,7 +140,7 @@ CTR.t+=dt;if(!preview)rebuildPreview();
   setFov(S.f,dt,true);
   if(preview&&CTR.zone!=='piste'){preview.root.visible=false;preview.root.position.set(CTR.look.x,0,CTR.look.z);}
   const t=CTR.t;for(const o of CTR.hs){const hm=o.hm,a=o.k===prof.active;
-    if(CTR.zone==='rond'&&WK.tab){tickRond(o,dt);relax(o,dt,0);continue;}if(CTR.zone==='paddock'&&WK.tab){tickPaddock(o,dt,a);const p=CTR.md&&CTR.md.k==='appel'&&CTR.md.ok,g=CTR.game;relax(o,dt,a?(o.gz&&!g&&CTR.md.k==='libre'):Math.sin(t*.22+o.ph)>-.4);if(a&&p&&MEN.lad)o.gz=0;continue;}
+    if(CTR.zone==='rond'&&WK.tab){tickRond(o,dt);relax(o,dt,0);longe(o);continue;}if(CTR.zone==='paddock'&&WK.tab){tickPaddock(o,dt,a);const p=CTR.md&&CTR.md.k==='appel'&&CTR.md.ok,g=CTR.game;relax(o,dt,a?(o.gz&&!g&&CTR.md.k==='libre'):Math.sin(t*.22+o.ph)>-.4);if(a&&p&&MEN.lad)o.gz=0;continue;}
     if(CTR.zone==='rond'){o.h.speed=1.7;const w=t*1.7/12;hm.root.position.set(-102+Math.cos(w)*12,.05,162.5+Math.sin(w)*12);hm.root.rotation.y=-w-Math.PI/2;}
     if(CTR.zone==='ecurie'){const b=BX(o.k),s=b.L?1:-1;o.u=(o.u||0)+((a?1:0)-(o.u||0))*Math.min(1,dt*2.4);hm.root.position.x=b.x+s*.75*o.u;const E=CTR.ecu&&CTR.ecu[0];if(E&&E.doors[o.k])E.doors[o.k].rotation.y=(b.L?1:-1)*1.75*o.u;}
     animHorse(hm,o.h,dt);
@@ -153,49 +153,86 @@ function labels(){const L=CTR.lb;if(!L)return;const v=CTR.zone==='vue'&&CTR.t>2.
   LBL.forEach((l,i)=>{const e=L.children[i];q.set(l[2],l[3],l[4]).project(camera);const x=(q.x*.5+.5)*w,y=(.5-q.y*.5)*h,on=q.z<1&&x>8&&x<w-8&&y>70&&y<h*(por()?.66:.9);e.style.visibility=on?'':'hidden';if(on)e.style.transform=`translate(${x|0}px,${y|0}px) translate(-50%,-100%)`;});}
 
 /* ---------- la marche : quatre temps, un pied après l'autre, sabots posés à plat qui ne glissent pas ----------
-   Le modèle n'a que le trot et le galop : chaque membre est calculé ici une fois pour toutes (angles par image), puis rejoué. */
-const WK={N:48,T:1.12,D:1.72,duty:.63,tab:null,
-  /* segments : [os], côté ; ordre des poser : post. droit, ant. droit, post. gauche, ant. gauche */
-  legs:[{b:[32,33,34,35,36],end:37,off:0},{b:[16,17,18,19,20,21],end:22,off:.25,fr:1},{b:[39,40,41,42,43],end:44,off:.5},{b:[24,25,26,27,28,29],end:30,off:.75,fr:1}]};
-function bakeWalk(o){const F=HMETA.fbx,L=o.hm.root.userData.fb.list,r=o.hm.root,v=new V3(),q=new THREE.Quaternion(),rq=new THREE.Quaternion();
-  F.bones.forEach((b,j)=>{L[j].position.fromArray(b.p);L[j].quaternion.fromArray(b.q);L[j].scale.fromArray(b.s);});r.updateMatrixWorld(true);r.getWorldQuaternion(rq).invert();
-  const P=i=>{v.setFromMatrixPosition(L[i].matrixWorld);r.worldToLocal(v);return [v.x,v.y];},ax=(i,x,y,z)=>{L[i].parent.getWorldQuaternion(q);return new V3(x,y,z).applyQuaternion(q.premultiply(rq).invert()).normalize();};
-  WK.ax={};const sm=x=>x<=0?0:x>=1?1:x*x*(3-2*x),bell=(u,a,p,b)=>u<=a||u>=b?0:u<p?sm((u-a)/(p-a)):sm((b-u)/(b-p));
-  WK.tab=WK.legs.map(g=>{const p=g.b.map(P),e=P(g.end),n=g.b.length,hf=p[n-1],reg=g.fr?[1.6,2.2,1.6,1,.35]:[.8,1,1,.35];for(const i of g.b)WK.ax[i]=ax(i,0,0,1);
-    const S=WK.D*WK.duty/2,x0=hf[0]+(g.fr?.03:.02),out=new Float32Array(WK.N*n);let a=new Array(n-1).fill(0);
-    for(let pass=0;pass<2;pass++)for(let k=0;k<WK.N;k++){const u=k/WK.N;let x,y=hf[1],roll=0;const want=new Array(n-1).fill(0);
-      const hs=[e[0]-hf[0],e[1]-hf[1]];
-      if(u<WK.duty){const s=u/WK.duty;x=x0+S*(1-2*s);const lo=sm((s-.82)/.18);roll=-.62*lo;/* le talon se lève en fin d'appui, la pince reste au sol */
-        const mid=Math.sin(Math.PI*Math.min(1,s/.95));want[n-2]=(g.fr?.1:.08)*mid;}
-      else{const s=(u-WK.duty)/(1-WK.duty),m=s*s*(3-2*s);/* raccord de vitesse avec l'appui */
-        const ve=-2*S/WK.duty*(1-WK.duty),h1=s*(1-s)*(1-s),h2=-s*s*(1-s);x=x0-S+2*S*m+ve*(h1+h2);
-        y+=.115*bell(s,0,g.fr?.38:.42,1)+.02*bell(s,.5,.8,1);roll=-.62*(1-sm(s/.9))-(g.fr?.75:.55)*bell(s,-.1,.33,.85)+.1*bell(s,.7,.9,1);
-        if(g.fr){want[1]=.1*bell(s,0,.5,1);want[2]=.42*bell(s,0,.45,1);want[3]=-1.0*bell(s,-.05,.4,.92);want[4]=-.55*bell(s,-.1,.3,.8);}
-        else{want[0]=.22*bell(s,0,.55,1);want[1]=-.5*bell(s,-.05,.42,.95);want[2]=.52*bell(s,-.05,.42,.95);want[3]=-.5*bell(s,-.1,.35,.85);}}
-      /* place voulue de l'articulation du pied quand le sabot tourne autour de la pince */
-      let tx=x,ty=y;if(roll&&u<WK.duty){const c=Math.cos(roll),q_=Math.sin(roll);tx=x+hs[0]-(c*hs[0]-q_*hs[1]);ty=y+hs[1]-(q_*hs[0]+c*hs[1]);}
-      else if(u>=WK.duty){const r0=-.62*(1-sm((u-WK.duty)/(1-WK.duty)/.5)),c=Math.cos(r0),q_=Math.sin(r0);tx=x+hs[0]-(c*hs[0]-q_*hs[1]);ty=y+hs[1]-(q_*hs[0]+c*hs[1]);}
-      for(let it=0;it<60;it++){/* moindres carrés amortis : atteindre la cible en restant près de l'allure voulue */
-        const J=[p[0].slice()];let A=0;for(let i=0;i<n-1;i++){A+=a[i];const dx=p[i+1][0]-p[i][0],dy=p[i+1][1]-p[i][1],c=Math.cos(A),s_=Math.sin(A);J.push([J[i][0]+c*dx-s_*dy,J[i][1]+s_*dx+c*dy]);}
-        const E=J[n-1],ex=tx-E[0],ey=ty-E[1];let a11=1e-5,a12=0,a22=1e-5;const jc=[],w=[],d=[];
-        for(let i=0;i<n-1;i++){jc[i]=[-(E[1]-J[i][1]),E[0]-J[i][0]];w[i]=1/(reg[i]*(g.fr&&i===3&&u<WK.duty?6:1));d[i]=(want[i]-a[i])*.5;}
-        let rx=ex,ry=ey;for(let i=0;i<n-1;i++){rx-=jc[i][0]*d[i];ry-=jc[i][1]*d[i];a11+=w[i]*jc[i][0]**2;a12+=w[i]*jc[i][0]*jc[i][1];a22+=w[i]*jc[i][1]**2;}
-        const D=a11*a22-a12*a12,lx=(a22*rx-a12*ry)/D,ly=(a11*ry-a12*rx)/D;for(let i=0;i<n-1;i++)a[i]+=Math.max(-.2,Math.min(.2,d[i]+w[i]*(jc[i][0]*lx+jc[i][1]*ly)));}
-      let A=0;for(let i=0;i<n-1;i++){out[k*n+i]=a[i];A+=a[i];}out[k*n+n-1]=roll-A;}
-    return out;});
-  WK.bk=[3,76,77,78,79,48,11,12,13,14];for(const i of WK.bk){WK.ax['y'+i]=ax(i,0,1,0);WK.ax[i]=ax(i,0,0,1);WK.ax['x'+i]=ax(i,1,0,0);}}
-const _wq=new THREE.Quaternion();
+   Le modèle n'a que le trot et le galop : la foulée de pas est calculée ici une fois pour toutes (tous les os, image par image), puis rejouée.
+   Rythme et amplitudes : mesures publiées de chevaux au pas en main (Rhodin et al. 2022, PMC9657284) : foulée 1,2 s, appui 65 % devant et 57 % derrière,
+   tête 12 cm, garrot 3 cm, croupe 8 cm ; la croupe et le garrot montent quand le membre qui porte est à la verticale, la tête monte avec la croupe. */
+const WK={N:48,tab:null,
+  /* os du membre et bout du pied : post. droit, ant. droit, post. gauche, ant. gauche */
+  legs:[{b:[32,33,34,35,36],end:37},{b:[16,17,18,19,20,21],end:22,fr:1},{b:[39,40,41,42,43],end:44},{b:[24,25,26,27,28,29],end:30,fr:1}],
+  /* os accrochés directement au tronc */
+  trunk:[4,5,6,7,8,9,10,15,23,31,38,45,46,47,52,53,54,55,75]};
+const cyc=(c,m)=>Math.cos(2*Math.PI*(c-m));
+/* D : longueur de foulée (m) ; off : moment du poser ; du : part de la foulée au sol ; x0 : place du pied sous le corps ; ff : descente du boulet ; h, fl : hauteur et flexion des pieds en l'air
+   body : c → hauteurs [croupe, garrot], déport, roulis, lacet, encolure [4 os], tête, queue */
+const WALK={D:1.70,off:[0,.25,.5,.75],du:[.575,.645],x0:[.015,-.125],ff:[.26,.30],h:[1,1],fl:1,body(c){const n=cyc(2*c,.60);
+  return {h:[.039*cyc(2*c,.64)-.02,.0165*cyc(2*c,.57)-.026],z:[.012*cyc(c,.285),.012*cyc(c,.575)],x:[-.065*cyc(c,.28),-.028*cyc(c,.575)],y:[.055*cyc(c,0),.03*cyc(c,.25)],nk:[-.09+.052*n,-.08+.04*n,-.06+.028*n,-.04+.012*n],yw:.035*Math.sin(2*Math.PI*c),hd:.10-.085*n,tl:0};}};
+/* petit galop à droite (la main à laquelle il tourne) : post. gauche, puis post. droit avec ant. gauche, puis ant. droit, puis suspension */
+const CANT={D:2.8,off:[.26,.50,0,.28],du:[.38,.38],x0:[-.05,-.11],ff:[.36,.42],h:[2.2,2.9],fl:1.35,body(c){const p=.125*cyc(c,.14),y=.06*cyc(c,.94)-.05;
+  return {h:[y-p*.57,y+p*.57],z:[0,0],x:[-.02*cyc(c,.3),-.015*cyc(c,.4)],y:[.035,.02],nk:[-.05-.35*p,-.05-.25*p,-.05-.1*p,-.05],yw:-.04,hd:-.02-.25*p,tl:-.16-.05*cyc(c,.3)};}};
+function bakeWalk(o){WK.tab=bakeGait(o,WALK);if(HMG)WK.cant=bakeGait(o,CANT);}
+function bakeGait(o,G){const F=HMETA.fbx,L=o.hm.root.userData.fb.list,r=o.hm.root,nb=L.length,N=WK.N,M4=THREE.Matrix4,Qn=THREE.Quaternion,PI=Math.PI,Z=new V3(0,0,1),ONE=new V3(1,1,1);
+  const ri=new M4(),rq=new Qn(),q=new Qn();
+  F.bones.forEach((b,j)=>{L[j].position.fromArray(b.p);L[j].quaternion.fromArray(b.q);L[j].scale.fromArray(b.s);});r.updateMatrixWorld(true);ri.copy(r.matrixWorld).invert();r.getWorldQuaternion(rq).invert();
+  /* pose de repos, dans le repère du cheval */
+  const R0=L.map(b=>new M4().multiplyMatrices(ri,b.matrixWorld)),P0=R0.map(m=>new V3().setFromMatrixPosition(m)),par=L.map(b=>L.indexOf(b.parent)),q0=L.map(b=>b.quaternion.clone().invert()),p0=L.map(b=>b.position.clone());
+  const rootPar=new M4().multiplyMatrices(ri,L[0].parent.matrixWorld);
+  WK.ax={};const ax=(i,x,y,z)=>{L[i].parent.getWorldQuaternion(q);return new V3(x,y,z).applyQuaternion(q.premultiply(rq).invert()).normalize();};
+  for(const i of [3,76,77,78,79,48,11,12,13,14]){WK.ax['y'+i]=ax(i,0,1,0);WK.ax[i]=ax(i,0,0,1);WK.ax['x'+i]=ax(i,1,0,0);}
+  const sm=x=>x<=0?0:x>=1?1:x*x*(3-2*x),bell=(u,a,p,b)=>u<=a||u>=b?0:u<p?sm((u-a)/(p-a)):sm((b-u)/(b-p));
+  /* mouvement rigide autour d'un point : rotation puis déplacement */
+  const rigid=(piv,d,qr)=>new M4().compose(new V3().copy(piv).add(d).sub(new V3().copy(piv).applyQuaternion(qr)),qr,ONE);
+  const eul=(x,y,z)=>new Qn().setFromEuler(new THREE.Euler(x,y,z,'YZX'));
+  const HX=-1.2,WX=-.06,mem=WK.legs.map(g=>new Array(g.b.length-1).fill(0)),raw=[];
+  for(let pass=0;pass<3;pass++)for(let k=0;k<N;k++){const c=k/N,W=R0.map(()=>null);
+    /* tronc : bassin et garrot, puis fondu le long du dos */
+    const B=G.body(c),[hp,hw]=B.h,pit=(hw-hp)/(WX-HX),A=[0,1].map(i=>({d:new V3(0,B.h[i],B.z[i]),x:B.x[i],y:B.y[i]}));
+    const trunk=x=>{const s=sm((x-HX+.1)/(WX-HX)),m=(a,b)=>a+(b-a)*s,l=(x-HX)/(WX-HX),d=new V3(0,A[0].d.y+(A[1].d.y-A[0].d.y)*l,m(A[0].d.z,A[1].d.z));return rigid(new V3(x,1.5,0),d,eul(m(A[0].x,A[1].x),m(A[0].y,A[1].y),pit));};
+    for(const i of WK.trunk)W[i]=new M4().multiplyMatrices(trunk(P0[i].x),R0[i]);
+    /* encolure : plus basse qu'à l'arrêt, elle monte et descend deux fois par foulée ; la tête compense un peu */
+    let T=new M4().multiplyMatrices(W[75],new M4().copy(R0[75]).invert());
+    [76,77,78,79].forEach((i,j)=>{const P=P0[i].clone();T=T.clone().multiply(rigid(P,new V3(),eul(0,j?0:B.yw,B.nk[j])));W[i]=new M4().multiplyMatrices(T,R0[i]);});
+    W[48]=new M4().multiplyMatrices(T.clone().multiply(rigid(P0[48],new V3(),eul(0,-B.yw,B.hd))),R0[48]);
+    /* queue qui balance avec la croupe */
+    {let Q=new M4().multiplyMatrices(W[10],new M4().copy(R0[10]).invert());[11,12,13,14,65,66].forEach((i,j)=>{Q=Q.clone().multiply(rigid(P0[i],new V3(),eul([.03,.045,.05,.05,.04,.03][j]*cyc(c,.42+j*.045),0,B.tl*[1,.9,.5,-.1,-.4,-.5][j]+.012*cyc(2*c,.2+j*.05))));W[i]=new M4().multiplyMatrices(Q,R0[i]);});}
+    /* membres */
+    WK.legs.forEach((g,gi)=>{const n=g.b.length,fi=g.fr?1:0,u=(c-G.off[gi]+1)%1,D=G.du[fi],S=G.D*D/2,a=mem[gi],grp=par[g.b[0]],TG=new M4().multiplyMatrices(W[grp],new M4().copy(R0[grp]).invert());
+      const rest=g.b.map(i=>P0[i]),e=P0[g.end],hf=rest[n-1],hs=[e.x-hf.x,e.y-hf.y],reg=g.fr?[1.5,1.7,1.5,1,.3]:[.8,1,1,.3],want=new Array(n-1).fill(0),x0=hf.x+G.x0[fi];let x,y=hf.y,roll,piv=0;if(g.fr)want[0]=.15*cyc(u,.02);/* l’épaule avance et recule avec le membre */
+      if(u<D){const s=u/D;x=x0+S*(1-2*s);piv=roll=-.75*Math.pow(Math.max(0,(s-(g.fr?.80:.78))/.22),1.6);/* le talon se lève en fin d'appui, la pince reste au sol */
+        want[n-2]=G.ff[fi]*bell(s,-.08,.5,1.02)-.12*sm((s-.85)/.15);/* le boulet descend sous le poids */
+        if(!g.fr){want[1]=-.05*bell(s,0,.3,.8);want[2]=.05*bell(s,0,.3,.8);}}
+      else{const s=(u-D)/(1-D),ve=-2*S/D*(1-D),m=s*s*(3-2*s),h1=s*(1-s)*(1-s),h2=-.6*s*s*(1-s);x=x0-S+2*S*m+ve*(h1+h2);
+        piv=-.75*(1-sm(s/.45));y+=G.h[fi]*(g.fr?.105*bell(s,0,.36,.95)+.022*bell(s,.45,.78,1):.07*bell(s,0,.32,.9)+.022*bell(s,.4,.75,1));
+        roll=-.75*(1-sm(s/.8))-(g.fr?.8:.45)*bell(s,-.12,.3,.82)+.13*bell(s,.62,.9,1);/* pointe vers le bas, puis le pied se présente talon d'abord */
+        if(g.fr){want[1]=.12*bell(s,0,.5,1);want[2]=.45*bell(s,-.05,.42,1);want[3]=-1.05*bell(s,-.08,.38,.9);want[4]=-.55*bell(s,-.15,.28,.75);for(let i=1;i<5;i++)want[i]*=G.fl;}
+        else{want[0]=.2*bell(s,0,.6,1.1);want[1]=-.42*bell(s,-.08,.4,.92);want[2]=.45*bell(s,-.08,.4,.95);want[3]=-.5*bell(s,-.15,.3,.8);for(let i=0;i<4;i++)want[i]*=G.fl;}}
+      const cr=Math.cos(piv),sr=Math.sin(piv),tx=x+hs[0]-(cr*hs[0]-sr*hs[1]),ty=y+hs[1]-(sr*hs[0]+cr*hs[1]);/* place de l'articulation du pied quand le sabot tourne autour de la pince */
+      let lat=0,J,TL=TG;const top=rest[0].clone().applyMatrix4(TG);
+      for(let li=0;li<3;li++){TL=new M4().multiplyMatrices(rigid(top,new V3(),eul(lat,0,0)),TG);const p=rest.map(v=>v.clone().applyMatrix4(TL));
+        for(let it=0;it<(li?60:140);it++){/* moindres carrés amortis : atteindre la cible en restant près de l'allure voulue */
+          J=[[p[0].x,p[0].y]];let s=0;for(let i=0;i<n-1;i++){s+=a[i];const dx=p[i+1].x-p[i].x,dy=p[i+1].y-p[i].y,cs=Math.cos(s),sn=Math.sin(s);J.push([J[i][0]+cs*dx-sn*dy,J[i][1]+sn*dx+cs*dy]);}
+          const E=J[n-1],jc=[],w=[],d=[];let a11=5e-4,a12=0,a22=5e-4,rx=tx-E[0],ry=ty-E[1];
+          for(let i=0;i<n-1;i++){jc[i]=[-(E[1]-J[i][1]),E[0]-J[i][0]];w[i]=1/(reg[i]*(g.fr&&i===3&&u<D?7:1));d[i]=(want[i]-a[i])*.25;rx-=jc[i][0]*d[i];ry-=jc[i][1]*d[i];a11+=w[i]*jc[i][0]**2;a12+=w[i]*jc[i][0]*jc[i][1];a22+=w[i]*jc[i][1]**2;}
+          const De=a11*a22-a12*a12,lx=(a22*rx-a12*ry)/De,ly=(a11*ry-a12*rx)/De;for(let i=0;i<n-1;i++)a[i]+=Math.max(-.12,Math.min(.12,d[i]+w[i]*(jc[i][0]*lx+jc[i][1]*ly)));}
+        J.z=p.map(v=>v.z);lat+=(J.z[n-1]-hf.z*.92)/(top.y-ty);/* le pied reste sur sa ligne quand le bassin se balance */}
+      G.er=Math.max(G.er||0,pass>1?Math.hypot(tx-J[n-1][0],ty-J[n-1][1]):0);
+      let s=0;g.b.forEach((b,i)=>{const lastB=i===n-1;s+=lastB?0:a[i];const rot=new Qn().setFromAxisAngle(Z,lastB?roll:s),m=lastB?R0[b]:new M4().multiplyMatrices(TL,R0[b]),qb=new Qn(),sc=new V3();m.decompose(new V3(),qb,sc);W[b]=new M4().compose(new V3(J[i][0],J[i][1],J.z[i]),rot.multiply(qb),sc);});});
+    if(pass<2)continue;
+    const out=[];for(let i=0;i<nb;i++){const pw=par[i]<0?rootPar:W[par[i]]||(W[par[i]]=new M4().multiplyMatrices(W[par[par[i]]]||R0[par[par[i]]]||rootPar,L[par[i]].matrix));
+      if(!W[i]){W[i]=new M4().multiplyMatrices(pw,L[i].matrix);continue;}const l=new M4().copy(pw).invert().multiply(W[i]),pp=new V3(),qq=new Qn();l.decompose(pp,qq,new V3());out.push([i,qq.multiply(q0[i]).normalize(),pp.sub(p0[i])]);}
+    raw.push(out);}
+  /* écarts à la pose de repos, os par os */
+  return raw[0].map((e,j)=>({i:e[0],q:raw.map((f,k)=>{const x=f[j][1];if(k&&x.dot(raw[k-1][j][1])<0)x.set(-x.x,-x.y,-x.z,-x.w);return x;}),p:raw.map(f=>f[j][2])}));}
+const _wq=new THREE.Quaternion(),_w1=new THREE.Quaternion(),_wp=new THREE.Vector3(),_w0=new THREE.Quaternion();
 const rotB=(b,ax,an)=>{_wq.setFromAxisAngle(ax,an);b.quaternion.premultiply(_wq);};
 /* la tête (os 48, avec mâchoire et yeux) n'est pas attachée à l'encolure dans ce modèle : quand l'encolure bouge, on emmène la tête avec */
 const _n1=new THREE.Matrix4(),_n2=new THREE.Matrix4(),_n3=new THREE.Matrix4();
 function neckMove(o,fn){const L=o.hm.root.userData.fb.list,ne=L[80],hg=L[48],P=hg.parent;ne.updateWorldMatrix(true,false);_n1.copy(ne.matrixWorld).invert();fn(L);ne.updateWorldMatrix(true,false);_n2.copy(ne.matrixWorld).multiply(_n1);
   P.updateWorldMatrix(true,false);_n1.compose(hg.position,hg.quaternion,hg.scale);_n3.copy(P.matrixWorld).invert().multiply(_n2).multiply(P.matrixWorld).multiply(_n1);_n3.decompose(hg.position,hg.quaternion,hg.scale);}
 /* à appeler après animHorse(…, vitesse 0) ; w = 0 à l'arrêt, 1 en pleine marche ; v en m/s */
-function walkPose(o,dt,v,w,nk){if(!WK.tab)return;const L=o.hm.root.userData.fb.list,N=WK.N;o.wc=((o.wc==null?o.k*.31:o.wc)+dt*v/WK.D)%1;if(w<.002)return;
-  WK.legs.forEach((g,m)=>{const n=g.b.length,x=((o.wc-g.off+1)%1)*N,i=Math.floor(x)%N,j=(i+1)%N,t=x-Math.floor(x),T=WK.tab[m];g.b.forEach((b,k)=>rotB(L[b],WK.ax[b],(T[i*n+k]*(1-t)+T[j*n+k]*t)*w));});
-  const c=o.wc*Math.PI*2,no=Math.sin(2*c+1.1);/* encolure en balancier, deux fois par foulée ; dos et queue souples */
-  if(nk!==0){neckMove(o,()=>{for(const [b,k] of [[76,.03],[77,.025],[78,.02],[79,.015]])rotB(L[b],WK.ax[b],k*no*w);rotB(L[76],WK.ax['y76'],.03*Math.sin(c)*w);});rotB(L[48],WK.ax[48],-.05*no*w);}
-  for(const [b,k] of [[11,.05],[12,.06],[13,.07],[14,.07]])rotB(L[b],WK.ax['x'+b],k*Math.sin(c-.6)*w);}
+function walkPose(o,dt,v,w){o.wc=((o.wc==null?o.k*.31:o.wc)+dt*v/WALK.D)%1;if(WK.tab)tabPose(o,WK.tab,o.wc,w);}
+function canterPose(o,dt,v){o.wc=((o.wc||0)+dt*Math.max(1.3,v/CANT.D))%1;tabPose(o,WK.cant,o.wc,1);}
+function tabPose(o,T,c,w){if(w<.002)return;const L=o.hm.root.userData.fb.list,N=WK.N,x=c*N,i=Math.floor(x)%N,j=(i+1)%N,t=x-Math.floor(x);
+  for(const e of T){const b=L[e.i];_w1.copy(e.q[i]).slerp(e.q[j],t);if(w<1)_w1.slerp(_w0,1-w);b.quaternion.premultiply(_w1);b.position.addScaledVector(_wp.lerpVectors(e.p[i],e.p[j],t),w);}}
 
 /* ---------- lad et entraîneur : même personnage que le jockey, retexturé (dev/tex/lad.jpg, coach.jpg) ---------- */
 const MEN=CTR.men={};
@@ -222,13 +259,13 @@ function tickMen(dt){for(const k in MEN){const m=MEN[k];if(!m.root.visible)conti
     m.g=(m.g||0)+((say?.5+.5*Math.sin(m.t*1.3):0)-(m.g||0))*Math.min(1,dt*3);if(k==='lad'&&CTR.zone==='rond'&&!say){R('LeftArm',1,0,0,-.55);R('LeftForeArm',1,0,0,-.75);}else if(m.g>.01){R('RightArm',1,0,0,-.25*m.g);B.RightArm.updateMatrixWorld(true);R('RightForeArm',1,0,0,-1.0*m.g);}}}
 
 /* ---------- déplacements du cheval : pas, trot, arrêt ---------- */
-const PD=[191,195],RD=[-102,162.5],RL=7.6;
+const PD=[191,195],RD=[-102,162.5],RL=7.6,PAS=1.42,VIF=HMG?'galop':'trot';
 function gait(o,dt,vt){/* allure → pose ; un fondu cache les changements d'allure */
-  const v=o.v=(o.v||0)+Math.max(-1.6*dt,Math.min(1.5*dt,vt-(o.v||0))),L=o.hm.root.userData.fb&&o.hm.root.userData.fb.list,tr=o.tr?v>1.9:v>2.3;
+  const v=o.v=(o.v||0)+Math.max(-1.6*dt,Math.min(1.5*dt,vt-(o.v||0))),L=o.hm.root.userData.fb&&o.hm.root.userData.fb.list,tr=o.tr?v>1.9:v>2.3,ga=HMG&&WK.cant;/* allure vive : petit galop à Galop Master, trot à Trot Master */
   if(!L){o.h.speed=v;animHorse(o.hm,o.h,dt);return;}
   if(tr!==!!o.tr){o.tr=tr;o.fx=L.map(b=>[b.quaternion.clone(),b.position.clone()]);o.ft=0;}
-  o.h.speed=tr?Math.max(3.6,v):0;o.h.animTs=tr?1.27*Math.max(.75,v/4):1;animHorse(o.hm,o.h,dt);
-  if(!tr){const w=Math.min(1,v/1.15);o.ww=w*w*(3-2*w);walkPose(o,dt,v,o.ww);}
+  o.h.speed=tr&&!ga?Math.max(3.6,v):0;o.h.animTs=o.h.speed?1.27*Math.max(.75,v/4):1;animHorse(o.hm,o.h,dt);if(tr&&ga)canterPose(o,dt,v);
+  if(!tr){const w=Math.min(1,v/1.05);o.ww=w*w*(3-2*w);walkPose(o,dt,v,o.ww);}
   if(o.fx){o.ft+=dt/.4;if(o.ft>=1)o.fx=null;else{const e=o.ft*o.ft*(3-2*o.ft);L.forEach((b,i)=>{_wq.copy(b.quaternion);b.quaternion.copy(o.fx[i][0]).slerp(_wq,e);b.position.lerpVectors(o.fx[i][1],b.position.clone(),e);});}}}
 function steer(o,dt,tx,tz,vt){/* va vers un point en tournant comme un vrai cheval */const r=o.hm.root,a=Math.atan2(-(tz-r.position.z),tx-r.position.x);let d=a-o.a;d=Math.atan2(Math.sin(d),Math.cos(d));
   const m=Math.min(.75,.25+(o.v||0)*.38)*dt*(o.v>2.3?1.5:1);o.a+=Math.max(-m,Math.min(m,d*Math.min(1,dt*2.5)));gait(o,dt,vt);r.position.x+=Math.cos(o.a)*o.v*dt;r.position.z-=Math.sin(o.a)*o.v*dt;r.rotation.y=o.a;}
@@ -238,15 +275,16 @@ function tickPaddock(o,dt,act){const r=o.hm.root,M=CTR.md||(CTR.md={k:'libre',t:
   if(CTR.game&&CTR.game.k==='panse'){r.position.set(PD[0]-.4,.03,PD[1]);o.a=r.rotation.y=0;gait(o,dt,0);return;}
   M.t+=dt;const lad=MEN.lad&&MEN.lad.root;
   if(M.k==='appel'){const lx=lad?lad.position.x:PD[0],lz=lad?lad.position.z:PD[1],dx=lx-r.position.x,dz=lz-r.position.z,D=Math.hypot(dx,dz);
-    if(!M.ok){if(D<1.95){M.ok=1;M.t=0;if(M.fin)M.fin();}steer(o,dt,lx,lz,D<2.5?.9:1.6);}else{gait(o,dt,0);if(M.t>9)CTR.md={k:'libre',t:0};}return;}
+    if(!M.ok){if(D<1.95){M.ok=1;M.t=0;if(M.fin)M.fin();}steer(o,dt,lx,lz,D<2.5?.9:PAS);}else{gait(o,dt,0);if(M.t>9)CTR.md={k:'libre',t:0};}return;}
   const f=M.k==='fou',a=Math.atan2((r.position.z-PD[1])/8.2,(r.position.x-PD[0])/6.8)+(f?.75:.6),p=loopPt(PD,a,6.8,8.2);
-  if(f){steer(o,dt,p[0],p[1],M.t<22?4.1:1.5);if(M.t>26){CTR.md={k:'libre',t:0};if(M.fin)M.fin();}return;}
+  if(f){steer(o,dt,p[0],p[1],M.t<22?4.1:PAS);if(M.t>26){CTR.md={k:'libre',t:0};if(M.fin)M.fin();}return;}
   /* il marche, s'arrête brouter un moment, repart */
-  const c=M.t%24;o.gz=c>16&&c<23?1:0;steer(o,dt,p[0],p[1],c>15?0:1.55);}
-function tickRond(o,dt){const g=CTR.game,al=g&&g.k==='longe'?g.al:CTR.rg||'pas',vt=al==='trot'?4:al==='pas'?1.55:0;gait(o,dt,vt);o.w0=(o.w0==null?.6:o.w0)+o.v*dt/RL;const w=o.w0,r=o.hm.root;r.position.set(RD[0]+Math.cos(w)*RL,.05,RD[1]+Math.sin(w)*RL);r.rotation.y=-w-Math.PI/2;
-  const m=MEN.lad;if(m&&m.root.visible){m.root.rotation.y=Math.atan2(Math.cos(w+.08),Math.sin(w+.08));
-    if(!CTR.lg){const t=CTR.lg=dynTube(14,.012,new THREE.MeshBasicMaterial({color:0xcdbf9a}));scene.add(t);}CTR.lg.visible=true;
-    const L=r.userData.fb&&r.userData.fb.list;if(L){r.updateMatrixWorld(true);m.root.updateMatrixWorld(true);const A=new V3().setFromMatrixPosition(m.B.LeftHand.matrixWorld),Z=new V3().setFromMatrixPosition(L[73].matrixWorld).lerp(new V3().setFromMatrixPosition(L[74].matrixWorld),.6),P=[];for(let i=0;i<=8;i++){const k=i/8,q=A.clone().lerp(Z,k);q.y-=.55*4*k*(1-k)*.5;P.push(q);}dynTubeSet(CTR.lg,P);}}}
+  const c=M.t%24;o.gz=c>16&&c<23?1:0;steer(o,dt,p[0],p[1],c>15?0:PAS);}
+function tickRond(o,dt){const g=CTR.game,al=g&&g.k==='longe'?g.al:CTR.rg||'pas',vt=al===VIF?(HMG?4.2:4):al==='pas'?PAS:0;gait(o,dt,vt);o.w0=(o.w0==null?.6:o.w0)+o.v*dt/RL;const w=o.w0,r=o.hm.root;r.position.set(RD[0]+Math.cos(w)*RL,.05,RD[1]+Math.sin(w)*RL);r.rotation.y=-w-Math.PI/2;
+  const m=MEN.lad;if(m&&m.root.visible){m.root.rotation.y=Math.atan2(Math.cos(w+.08),Math.sin(w+.08));}}
+/* la longe se place en dernier, quand la tête a pris sa position */
+function longe(o){const m=MEN.lad,r=o.hm.root;if(m&&m.root.visible){if(!CTR.lg){const t=CTR.lg=dynTube(14,.012,new THREE.MeshBasicMaterial({color:0xcdbf9a}));scene.add(t);}CTR.lg.visible=true;
+    const L=r.userData.fb&&r.userData.fb.list;if(L){r.updateMatrixWorld(true);m.root.updateMatrixWorld(true);const A=new V3().setFromMatrixPosition(m.B.LeftHand.matrixWorld),Z=o.lc?o.lc.localToWorld(new V3(0,-.024,0)):new V3().setFromMatrixPosition(L[74].matrixWorld),P=[];for(let i=0;i<=8;i++){const k=i/8,q=A.clone().lerp(Z,k);q.y-=.55*4*k*(1-k)*.5;P.push(q);}dynTubeSet(CTR.lg,P);}}}
 /* encolure basse et souple au pas, tête au sol quand il broute */
 const NK={A:[-.15,-.11,-.07,-.03,-.14],Z:[-1.75,-.35,-.1,0,.6],B:[-.1,-.09,-.06,-.02,-.24]};
 function relax(o,dt,gz,box){const L=o.hm.root.userData.fb&&o.hm.root.userData.fb.list;if(!L)return;o.gk=(o.gk||0)+((gz?1:0)-(o.gk||0))*Math.min(1,dt*1.1);const g=o.gk*o.gk*(3-2*o.gk),k=o.tr?.35:1,t=CTR.t,n=.05*Math.sin(t*1.1+o.ph),S=box?NK.B:NK.A,yw=(box?.07:.035)*Math.sin(t*.45+o.ph*2)*(1-g*.6);
@@ -254,9 +292,30 @@ function relax(o,dt,gz,box){const L=o.hm.root.userData.fb&&o.hm.root.userData.fb
   neckMove(o,()=>[76,77,78,79].forEach((i,j)=>{rotB(L[i],WK.ax[i],an(j));rotB(L[i],WK.ax['y'+i],yw);}));rotB(L[48],WK.ax[48],an(4));rotB(L[48],WK.ax.y48,yw);}
 window.__nk=NK;
 
+/* ---------- licol : sangles posées sur la forme réelle de la tête, anneau sous le menton pour la longe ---------- */
+const LC={};
+function halterGeo(){if(LC.g)return LC;const g=HA.body,P=g.attributes.position,I=g.attributes.skinIndex,W=g.attributes.skinWeight,X=g.index,hd=new Set([48,49,51,57,73,74,79,80]),ok=new Uint8Array(P.count),T=[];
+  for(let i=0;i<P.count;i++){let b=0,w=0;for(let k=0;k<4;k++){const x=W.getComponent(i,k);if(x>w){w=x;b=I.getComponent(i,k);}}ok[i]=hd.has(b)?1:0;}
+  const n=X?X.count:P.count,at=i=>X?X.getX(i):i,V=i=>[P.getX(i),P.getY(i),P.getZ(i)];for(let i=0;i<n;i+=3){const a=at(i),b=at(i+1),c=at(i+2);if(ok[a]&&ok[b]&&ok[c])T.push([V(a),V(b),V(c)]);}
+  const pos=[],idx=[],strip=(C,D,closed)=>{const s=pos.length/3;C.forEach((c,i)=>{for(const k of [-1,1])pos.push(c[0]+D[i][0]*k,c[1]+D[i][1]*k,c[2]+D[i][2]*k);});const m=C.length;for(let i=0;i<(closed?m:m-1);i++){const a=s+i*2,b=s+((i+1)%m)*2;idx.push(a,b,a+1,b,b+1,a+1);}};
+  /* sangle fermée autour de la tête, dans le plan qui passe par p0 (dessus) et p1 (dessous) */
+  const ring=(p0,p1,w)=>{const L=Math.hypot(p1[0]-p0[0],p1[1]-p0[1]),d=[(p1[0]-p0[0])/L,(p1[1]-p0[1])/L],nn=[-d[1],d[0]],N=40,R=new Array(N).fill(0),f=v=>(v[0]-p0[0])*nn[0]+(v[1]-p0[1])*nn[1],put=(s,z)=>{if(s<-.05||s>L+.05)return;const a=Math.atan2(z,s-L/2),r=Math.hypot(z,s-L/2),k=((Math.round(a/(2*Math.PI)*N)%N)+N)%N;R[k]=Math.max(R[k],r);};
+    for(const t of T){const h=t.map(f);for(let i=0;i<3;i++){const j=(i+1)%3;if(h[i]*h[j]<0){const u=h[i]/(h[i]-h[j]),q=[0,1,2].map(k=>t[i][k]+(t[j][k]-t[i][k])*u);put((q[0]-p0[0])*d[0]+(q[1]-p0[1])*d[1],q[2]);}}}
+    for(let q=0;q<N;q++)for(let i=0;i<N;i++)if(!R[i])R[i]=(R[(i+1)%N]&&R[(i+N-1)%N])?(R[(i+1)%N]+R[(i+N-1)%N])/2:R[(i+1)%N]||R[(i+N-1)%N];
+    const S=R.map((r,i)=>Math.max(r,(R[(i+1)%N]+R[(i+N-1)%N])/2)+.007);
+    const C=S.map((r,i)=>{const a=i/N*2*Math.PI,s=L/2+Math.cos(a)*r;return [p0[0]+d[0]*s,p0[1]+d[1]*s,Math.sin(a)*r];});strip(C,C.map(()=>[nn[0]*w,nn[1]*w,0]),true);return C;};
+  const side=(x,y,s)=>{let z=0;for(const [a,b,c] of T){const D=(b[1]-c[1])*(a[0]-c[0])+(c[0]-b[0])*(a[1]-c[1]);if(Math.abs(D)<1e-10)continue;const u=((b[1]-c[1])*(x-c[0])+(c[0]-b[0])*(y-c[1]))/D,v=((c[1]-a[1])*(x-c[0])+(a[0]-c[0])*(y-c[1]))/D,w=1-u-v;if(u<0||v<0||w<0)continue;z=Math.max(z,s*(u*a[2]+v*b[2]+w*c[2]));}return s*(z+.007);};
+  const NB=ring(LC_P.n0,LC_P.n1,.013),CR=ring(LC_P.c0,LC_P.c1,.012),hw=[LC_P.a[0]-LC_P.b[0],LC_P.a[1]-LC_P.b[1]],hl=Math.hypot(...hw);
+  for(const s of [-1,1]){const C=[];for(let i=0;i<=12;i++){const k=i/12,x=LC_P.a[0]+(LC_P.b[0]-LC_P.a[0])*k,y=LC_P.a[1]+(LC_P.b[1]-LC_P.a[1])*k;C.push([x,y,side(x,y,s)]);}strip(C,C.map(()=>[-hw[1]/hl*.012,hw[0]/hl*.012,0]));}
+  const lo=C=>C.reduce((a,b)=>b[1]<a[1]?b:a),b0=lo(CR),b1=lo(NB),U=[];for(let i=0;i<=8;i++){const k=i/8;U.push([b0[0]+(b1[0]-b0[0])*k,b0[1]+(b1[1]-b0[1])*k-.012*Math.sin(Math.PI*k),0]);}strip(U,U.map(()=>[0,0,.011]));
+  const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.BufferAttribute(new Float32Array(pos),3));G.setIndex(idx);G.computeVertexNormals();LC.g=G;LC.p=new V3(b1[0],b1[1]-.03,0);LC.tg=new THREE.TorusGeometry(.024,.005,8,18);LC.m=new THREE.MeshLambertMaterial({color:0x0c2549,side:THREE.DoubleSide});LC.mm=new THREE.MeshLambertMaterial({color:0xc9a54c});return LC;}
+const LC_P={n0:[.955,1.985],n1:[.83,1.785],c0:[.635,2.24],c1:[.665,1.83],a:[.65,2.03],b:[.892,1.885]};
+function halter(o){const hm=o.hm,fb=hm.root.userData.fb;if(!fb)return;const h=halterGeo(),b=fb.list[49];let sk=null;hm.root.traverse(x=>{if(!sk&&x.isSkinnedMesh)sk=x;});if(!sk)return;const g=new THREE.Group();g.matrixAutoUpdate=false;g.matrix.copy(sk.skeleton.boneInverses[49]);
+  const s=new THREE.Mesh(h.g,h.m),r=new THREE.Mesh(h.tg,h.mm);s.castShadow=true;r.position.copy(h.p);g.add(s,r);b.add(g);o.lc=r;}
+
 /* ---------- activités ---------- */
-const ORD={arret:['Arrête-le','À l’arrêt'],pas:['Remets-le au pas','Au pas'],trot:['Fais-le trotter','Au trot']};
-function startLonge(){const s=[];let c='pas';for(let i=0;i<7;i++){const o=['arret','pas','trot'].filter(x=>x!==c&&!(c==='arret'&&x==='trot'&&i<2));c=i===0?'trot':o[Math.floor(Math.random()*o.length)];s.push(c);}
+const ORD={arret:['Arrête-le','À l’arrêt'],pas:['Remets-le au pas','Au pas'],trot:['Fais-le trotter','Au trot'],galop:['Mets-le au petit galop','Au petit galop']};
+function startLonge(){const s=[];let c='pas';for(let i=0;i<7;i++){const o=['arret','pas',VIF].filter(x=>x!==c&&!(c==='arret'&&x===VIF&&i<2));c=i===0?VIF:o[Math.floor(Math.random()*o.length)];s.push(c);}
   CTR.game={k:'longe',al:'pas',s,i:-1,t:0,wait:2.2,ok:0,msg:'Écoute mes indications et donne-lui la bonne allure.'};CTR.talk=null;sheet();}
 function tickLonge(dt){const g=CTR.game;if(g.end)return;if(g.wait>0){g.wait-=dt;if(g.wait<=0){g.i++;if(g.i>=g.s.length){endLonge();return;}g.t=0;g.msg=ORD[g.s[g.i]][0]+' !';if(g.al===g.s[g.i]){hitLonge(g.al);return;}sheet();}return;}
   g.t+=dt;const b=$('#ctr .tm s');if(b)b.style.width=Math.max(0,100-g.t/5*100)+'%';if(g.t>5){g.al=g.s[g.i];g.msg='Trop tard, je l’ai fait moi-même. On continue.';g.wait=2.6;sheet();}}
@@ -296,7 +355,7 @@ function talkHtml(k){const H=prof.horse,ca=careToday(H),n=esc(H.name),q=CTR.q||'
   return bub(k,t)+`<div class="ac">${b}</div>`;}
 function gameHtml(){const g=CTR.game,n=esc(prof.horse.name);
   if(g.k==='longe'){if(g.end)return bub('lad',g.msg)+`<p>${g.res}</p><div class="ac">${btn('data-ctr="fin"','Terminer','','go')}${btn('data-ctr="longe"','Recommencer','pour le plaisir')}</div>`;
-    return bub('lad',`<span class="big">${g.msg}</span>`)+`<div class="tm"><s style="width:${g.wait>0?100:Math.max(0,100-g.t/5*100)}%"></s></div><div class="ac a3">${['arret','pas','trot'].map(a=>btn(`data-ctr="al:${a}"`,ORD[a][1],'',g.al===a?'go':'')).join('')}</div><p class="c">Indication ${Math.min(g.s.length,Math.max(1,g.i+1))} sur ${g.s.length}</p>`;}
+    return bub('lad',`<span class="big">${g.msg}</span>`)+`<div class="tm"><s style="width:${g.wait>0?100:Math.max(0,100-g.t/5*100)}%"></s></div><div class="ac a3">${['arret','pas',VIF].map(a=>btn(`data-ctr="al:${a}"`,ORD[a][1],'',g.al===a?'go':'')).join('')}</div><p class="c">Indication ${Math.min(g.s.length,Math.max(1,g.i+1))} sur ${g.s.length}</p>`;}
   if(g.end)return bub('lad',`Il brille ! ${g.res}`)+`<div class="ac">${btn('data-ctr="fin"','Terminer','','go w2')}</div>`;
   return bub('lad',`Frotte ${n} avec ton doigt pour enlever toute la poussière.`)+`<div class="tm"><s style="width:0"></s></div>`;}
 /* consignes et activités lancées depuis les boutons ; renvoie true si c'est fait ici */
@@ -309,7 +368,7 @@ function vie(k,v){const H=prof.horse;CTR.say='';
   else if(k==='deleg')delegue(v);else if(k==='tournee')tournee();
   else if(k==='panse')startPanse();else if(k==='longe')startLonge();else if(k==='al')hitLonge(v);else if(k==='fin')endGame();
   else if(k==='appel'){const n=esc(H.name);CTR.md={k:'appel',t:0,fin:()=>{const ca=careToday(H);let t=`${n} est venu tout de suite.`;if(!ca.carotte){ca.carotte=1;H.forme=Math.min(100,H.forme+2);saveCfg();t+=' Je lui donne sa carotte du jour : forme +2.';}else t+=' Il a déjà eu sa carotte aujourd’hui.';CTR.pm=t;sheet();}};CTR.pm=`Appelle-le… Il arrive !`;sheet();}
-  else if(k==='fou'){const ca=careToday(H),d=!ca.balade;CTR.md={k:'fou',t:0,fin:()=>{CTR.pm=d?'Il s’est bien dépensé : forme +6, et il récupère mieux.':'Il s’est encore bien amusé.';sheet();}};if(d)sortie(0);CTR.pm='Regarde-le trotter, il en avait envie !';sheet();}
+  else if(k==='fou'){const ca=careToday(H),d=!ca.balade;CTR.md={k:'fou',t:0,fin:()=>{CTR.pm=d?'Il s’est bien dépensé : forme +6, et il récupère mieux.':'Il s’est encore bien amusé.';sheet();}};if(d)sortie(0);CTR.pm='Regarde-le '+(HMG?'galoper':'trotter')+', il en avait envie !';sheet();}
   else return false;return true;}
 
 /* ---------- interface ---------- */
