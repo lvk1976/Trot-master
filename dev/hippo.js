@@ -274,5 +274,5 @@ galLaunch=function(s){galPQ();const x=HR[s],[v,t,D,nP,k]=s.split('|'),V=venueByI
 {const g0=galSub;galSub=function(F){return g0(F)+(VENUE&&VENUE.galop?(VENUE.surf==='psf'?' · PSF':' · herbe'):'');};}
 {const p0=venuePhoto;venuePhoto=function(v){return HGV[v]?hipImg(HLIST.find(i=>i.includes(v))[0]):p0(v);};}
 window.__hip={DC,hipOkD,hipDist,hipMat,hipStrip,hipLeaf};
-try{GAL_VER='v102';}catch(e){}
+try{GAL_VER='v103';}catch(e){}
 }
