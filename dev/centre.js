@@ -1,5 +1,5 @@
 
-{/* ================= CENTRE D'ENTRAÎNEMENT 3D (v100) =================
+{/* ================= CENTRE D'ENTRAÎNEMENT 3D (v101) =================
    Le centre modélisé par l'utilisateur (Blender) devient l'écurie de Trot Master et de Galop Master.
    Son modèle est aux mêmes coordonnées que le jeu : grande piste en sable (rayon 115 m) et piste fibrée (rayon 77,5 m).
    Les pistes et le sol sont dessinés par le jeu, le reste vient de dev/models/centre.glb.
@@ -101,22 +101,28 @@ const LBL=[['ecurie','Écuries',-42,8.5,187],['piste:g','Grande piste',40,2,122]
 const BX=k=>{const L=k<6;return {x:-42+(L?-2.75:2.75),z:187.1+10.64-3.9*(k%6),r:L?0:Math.PI,L};};/* la porte du box k */
 const real=()=>(prof.stable||[]).filter(h=>!h.ph);
 function clearHorses(){if(CTR.hs.length){for(const o of CTR.hs)scene.remove(o.hm.root);disposeHorses(CTR.hs.map(o=>o.hm));CTR.hs=[];}}
-function addHorse(h,k){const hm=bareHorse(h.robe||0);scene.add(hm.root);const o={hm,h:{speed:0,phase:k,cyc:k*.37%1},k,ph:k*1.7,id:h};CTR.hs.push(o);return o;}
-function setHorses(){clearHorses();if(!HA)return;const S=prof.stable||[],a=prof.active;
+function addHorse(h,k){const hm=bareHorse(h.robe||0);scene.add(hm.root);const o={hm,h:{speed:0,phase:k,cyc:k*.37%1},k,ph:k*1.7,id:h};CTR.hs.push(o);if(!WK.tab&&hm.root.userData.fb)try{bakeWalk(o);}catch(e){console.warn('marche',e);WK.tab=null;}return o;}
+function setHorses(){clearHorses();if(CTR.lg)CTR.lg.visible=false;if(!HA)return;setMen();const S=prof.stable||[],a=prof.active;
   if(CTR.zone==='ecurie')S.forEach((h,k)=>{if(h.ph||k>11)return;const o=addHorse(h,k),b=BX(k);o.hm.root.position.set(b.x,.06,b.z);o.hm.root.rotation.y=b.r;});
   else if(CTR.zone==='rond'&&S[a]&&!S[a].ph)addHorse(S[a],0);
-  else if(CTR.zone==='paddock'){let n=0;S.forEach((h,k)=>{if(h.ph||(k!==a&&n>=2))return;const o=addHorse(h,k),i=k===a?0:++n;o.hm.root.position.set([193,215,173][i],.03,[189,186,191][i]);o.hm.root.rotation.y=[2.5,.4,1.2][i];});}
+  else if(CTR.zone==='paddock'){let n=0;S.forEach((h,k)=>{if(h.ph||(k!==a&&n>=2))return;const o=addHorse(h,k),i=k===a?0:++n;o.hm.root.position.set([195,215,173][i],.03,[202,186,191][i]);o.hm.root.rotation.y=[-2.6,.4,1.2][i];});}
   if(CTR.ecu){const E=CTR.ecu[0],in_=CTR.zone==='ecurie';E.all.visible=!in_;for(const d of E.doors)d.visible=in_;for(const m of E.roof.children.length?[E.roof]:[E.roof])m.traverse(x=>{if(x.isMesh)x.castShadow=!in_&&CTR.zone!=='sellerie';});}}
-function goZone(z,trk){const c=CTR.zone!==z||(trk&&trk!==CTR.trk);if(trk)CTR.trk=trk;if(CTR.trk!==(VENUE===TRK.f?'f':'g'))useTrack(TRK[CTR.trk]);CTR.zone=z;CTR.yaw=CTR.pit=CTR.pan=0;if(c)CTR.snap=1;setHorses();sheet();}
+/* chemin parcouru : « Retour » ramène à l'endroit d'avant, sans rejouer l'arrivée */
+const NAV=[];
+function goZone(z,trk,back){if(!back){const p=CTR.zone+':'+CTR.trk,q=z+':'+(trk||CTR.trk);if(z==='vue')NAV.length=0;else if(p!==q){const i=NAV.indexOf(q);if(i>=0)NAV.length=i;else NAV.push(p);}}
+  CTR.game=null;CTR.talk=null;CTR.q='';CTR.say='';CTR.pm='';CTR.md=null;const c=CTR.zone!==z||(trk&&trk!==CTR.trk);if(trk)CTR.trk=trk;if(CTR.trk!==(VENUE===TRK.f?'f':'g'))useTrack(TRK[CTR.trk]);CTR.zone=z;CTR.yaw=CTR.pit=CTR.pan=0;if(c)CTR.snap=1;setHorses();sheet();}
 const por=()=>innerWidth<innerHeight;
 /* place voulue de la caméra pour chaque lieu : position, point visé, champ */
-function shotOf(dt){const z=CTR.zone,P=por(),y=CTR.yaw,c=CTR._c||(CTR._c=new V3()),l=CTR._l||(CTR._l=new V3());let f=P?58:46;
-  if(z==='vue'){const Z=CTR.VU||(P?[-22,146,-.66,146,46]:[-10,140,-.5,125,42]),a=Z[2]+y*.9,r=Z[3],h=Z[4]*(1+CTR.pit);l.set(Z[0],0,Z[1]);c.set(l.x+Math.sin(a)*r,h,l.z+Math.cos(a)*r);const e=Math.max(0,1-CTR.t/3.2),q=e*e*e;c.y+=120*q;c.z+=110*q;}
+function shotOf(dt){const z=CTR.zone,tk=CTR.talk&&MEN[CTR.talk]&&MEN[CTR.talk].root.visible&&MEN[CTR.talk].root,gp=CTR.game&&CTR.game.k==='panse',ho=CTR.hs.find(o=>o.k===prof.active),P=por(),y=CTR.yaw,c=CTR._c||(CTR._c=new V3()),l=CTR._l||(CTR._l=new V3());let f=P?58:46;
+  if(tk){const a=tk.rotation.y+(CTR.zone==='rond'?0:.32)+y,R=P?2.5:2.2;l.set(tk.position.x,1.42,tk.position.z);c.set(l.x+Math.sin(a)*R,1.62,l.z+Math.cos(a)*R);f=P?46:40;}
+  else if(gp){l.set(PD[0]-.6,1.25,PD[1]);c.set(PD[0]-.75+Math.sin(y*.3)*4,1.55,PD[1]+(P?9:5.6));f=P?42:40;}
+  else if(z==='vue'){const Z=CTR.VU||(P?[-22,146,-.66,146,46]:[-10,140,-.5,125,42]),a=Z[2]+y*.9,r=Z[3],h=Z[4]*(1+CTR.pit);l.set(Z[0],0,Z[1]);c.set(l.x+Math.sin(a)*r,h,l.z+Math.cos(a)*r);const e=Math.max(0,1-CTR.t/3.2),q=e*e*e;c.y+=120*q;c.z+=110*q;}
   else if(z==='ecurie'){const k=Math.max(0,prof.active),b=BX(k),s=b.L?1:-1,q=k%6<3?-1:1,zz=b.z+(CTR.pan||0);l.set(b.x+s*.2,1.5,zz);c.set(-42+s*(P?1.5:1.7),1.75,zz+q*(P?3.7:3.2));c.x+=Math.sin(y)*1.2;f=P?66:56;}
   else if(z==='piste'){const h=preview&&preview.root;if(h){const t=trackPos(CTR.d||0,0),a=y+.0,ox=-t.hz*-1,fx=t.hx,fz=t.hz;const nx=t.hz,nz=-t.hx;/* vers la corde */
       const R=P?9.5:7.5,A=2.45+a,ux=fx*Math.cos(A)-nx*-Math.sin(A)*1,uz=fz*Math.cos(A)-nz*-Math.sin(A)*1;l.set(h.position.x-fx*1.2,1.25,h.position.z-fz*1.2);c.set(l.x-ux*R*-1,2.3+CTR.pit*4+(P?.6:0),l.z-uz*R*-1);}f=P?56:46;}
-  else if(z==='rond'){const w=CTR.t*1.7/12+.02,a=w+y;l.set(-102+Math.cos(w)*12,1.15,162.5+Math.sin(w)*12);c.set(l.x-Math.cos(a)*(P?8:6.5),1.9+CTR.pit*5,l.z-Math.sin(a)*(P?8:6.5));f=P?50:42;}
-  else if(z==='paddock'){const a=1.2+y;l.set(193.6,1,189.6);c.set(193.6+Math.cos(a)*(P?11:9),2.1+CTR.pit*5,189.6+Math.sin(a)*(P?11:9));f=P?50:44;}
+  else if(z==='rond'){/* caméra au bord du rond : le cheval tourne autour du lad */
+    const w=(ho&&ho.w0)||0,a=w-.12+y;l.set(RD[0]+Math.cos(w)*RL*.93,1.15,RD[1]+Math.sin(w)*RL*.93);c.set(RD[0]+Math.cos(a)*(RL+(P?10:7)),2.5+CTR.pit*6,RD[1]+Math.sin(a)*(RL+(P?10:7)));f=P?46:40;}
+  else if(z==='paddock'){const la=MEN.lad&&MEN.lad.root.position,ap=CTR.md&&CTR.md.k==='appel'&&ho&&la;if(ap&&CTR.ay==null){const dx=la.x-ho.hm.root.position.x,dz=la.z-ho.hm.root.position.z;CTR.ay=Math.atan2(dz,dx)+Math.PI/2;if(Math.sin(CTR.ay)<0)CTR.ay+=Math.PI;}if(!ap)CTR.ay=null;const hp=ho&&ho.hm.root.position,a=(ap?CTR.ay:hp?Math.atan2(PD[1]-hp.z,PD[0]-hp.x)+.32:1.05)+y,h=ho&&ho.hm.root.position,x=h?ap?(h.x+la.x)/2:h.x*.8+PD[0]*.2:PD[0],zz=h?ap?(h.z+la.z)/2:h.z*.8+PD[1]*.2:PD[1];l.set(x,1,zz);c.set(x+Math.cos(a)*(P?10.5:8.5),2.2+CTR.pit*5,zz+Math.sin(a)*(P?10.5:8.5));f=P?50:44;}
   else{const a=y;l.set(-42+3.7+Math.sin(a)*2,1.35,187.1-15.6);c.set(-42+5.5,2.0,187.1-12.6);f=P?74:62;}
   if(P){/* le panneau couvre le bas de l'écran : on vise plus bas pour remonter le sujet */const d=c.distanceTo(l);CTR.lift=d*Math.tan(f*Math.PI/360)*CTR.sh;}else CTR.lift=0;
   return {c,l,f};}
@@ -128,12 +134,13 @@ function shotOf(dt){const z=CTR.zone,P=por(),y=CTR.yaw,c=CTR._c||(CTR._c=new V3(
   if(preview&&CTR.pv!==preview){CTR.pv=preview;CTR.pf=0;}if(CTR.pf!=null&&++CTR.pf===3){CTR.pf=null;if(preview.glb)preview.glb.cl.traverse(o=>{if(o.isSkinnedMesh&&o.visible)o.material.dispose();});}
 CTR.t+=dt;if(!preview)rebuildPreview();
   if(CTR.zone==='piste'&&preview&&(HA||!window.TM_DEV)){const V=TRK[CTR.trk],v=HMG?13.5:11;CTR.ph=CTR.ph&&CTR.ph.hm===preview?CTR.ph:{hm:preview,num:1,speed:v,phase:0,player:false};CTR.ph.speed=v;CTR.d=((CTR.d||FINISH_P-60)+v*dt)%LAP;const t=trackPos(CTR.d,V.tw*.38);preview.root.visible=true;preview.root.position.set(t.x,.04,t.z);preview.root.rotation.y=Math.atan2(-t.hz,t.hx);try{animHorse(preview,CTR.ph,dt);}catch(e){}}
-  const S=shotOf(dt),k=CTR.snap?1:1-Math.exp(-dt*(CTR.zone==='piste'?14:5));CTR.snap=0;CTR.cam.lerp(S.c,k);CTR.look.lerp(S.l,k);
+  const S=shotOf(dt),k=CTR.snap?1:1-Math.exp(-dt*(CTR.zone==='piste'||CTR.zone==='rond'?14:5));CTR.snap=0;CTR.cam.lerp(S.c,k);CTR.look.lerp(S.l,k);
   camera.position.copy(CTR.cam);CTR._v=CTR._v||new V3();CTR._v.copy(CTR.look);CTR._v.y-=CTR.lift;camera.lookAt(CTR._v);
   if(por()){if(camera.view)camera.clearViewOffset();}else camera.setViewOffset(innerWidth,innerHeight,Math.min(400,innerWidth*.46)/2,0,innerWidth,innerHeight);/* en paysage, le panneau est à droite : on décale la vue */
   setFov(S.f,dt,true);
   if(preview&&CTR.zone!=='piste'){preview.root.visible=false;preview.root.position.set(CTR.look.x,0,CTR.look.z);}
   const t=CTR.t;for(const o of CTR.hs){const hm=o.hm,a=o.k===prof.active;
+    if(CTR.zone==='rond'&&WK.tab){tickRond(o,dt);relax(o,dt,0);continue;}if(CTR.zone==='paddock'&&WK.tab){tickPaddock(o,dt,a);const p=CTR.md&&CTR.md.k==='appel'&&CTR.md.ok,g=CTR.game;relax(o,dt,a?(o.gz&&!g&&CTR.md.k==='libre'):Math.sin(t*.22+o.ph)>-.4);if(a&&p&&MEN.lad)o.gz=0;continue;}
     if(CTR.zone==='rond'){o.h.speed=1.7;const w=t*1.7/12;hm.root.position.set(-102+Math.cos(w)*12,.05,162.5+Math.sin(w)*12);hm.root.rotation.y=-w-Math.PI/2;}
     if(CTR.zone==='ecurie'){const b=BX(o.k),s=b.L?1:-1;o.u=(o.u||0)+((a?1:0)-(o.u||0))*Math.min(1,dt*2.4);hm.root.position.x=b.x+s*.75*o.u;const E=CTR.ecu&&CTR.ecu[0];if(E&&E.doors[o.k])E.doors[o.k].rotation.y=(b.L?1:-1)*1.75*o.u;}
     animHorse(hm,o.h,dt);
@@ -141,12 +148,165 @@ CTR.t+=dt;if(!preview)rebuildPreview();
     if(CTR.zone!=='rond'){if(!o.nk){o.nk=[];hm.root.traverse(b=>{if(b.isBone&&/^bn (neck [1-4]|head)$/.test(b.name))o.nk.push([b,b.quaternion.clone()]);});}
       const gz=CTR.zone==='paddock',up=gz?.5+.5*Math.tanh(4*Math.sin(t*.22+o.ph+(a?2.2:0))):0,Z=[.55,.42,.3,.2,-.25],n=.05*Math.sin(t*1.1+o.ph),q=hm.root.getWorldQuaternion(new THREE.Quaternion());hm.root.updateMatrixWorld(true);
       o.nk.forEach(([b,q0],i)=>{b.quaternion.copy(q0);turn(b,q,0,0,1,gz?-Z[i]*(1-up)+(up?n*.3:0)+(1-up)*.06*Math.sin(t*2.1+o.ph)*(i===4?1:.2):n*(i===4?1.4:.35)-.05);turn(b,q,0,1,0,(gz?.03:.09)*Math.sin(t*.45+o.ph*2)+(a&&!gz?.0:0));b.updateMatrixWorld(true);});}}
-  labels();};}
+  tickMen(dt);if(CTR.game){if(CTR.game.k==='longe')tickLonge(dt);else spots();}labels();};}
 const _ax=new V3(),_qa=new THREE.Quaternion(),_qb=new THREE.Quaternion();
 /* tourne un os autour d'un axe du cheval (x avant, y haut, z côté) */
 function turn(b,qr,x,y,z,an){_ax.set(x,y,z).applyQuaternion(qr);b.parent.getWorldQuaternion(_qa);_qb.setFromAxisAngle(_ax.applyQuaternion(_qa.clone().invert()),an);b.quaternion.premultiply(_qb);}
 function labels(){const L=CTR.lb;if(!L)return;const v=CTR.zone==='vue'&&CTR.t>2.2;L.style.display=v?'':'none';if(!v)return;camera.updateMatrixWorld();const q=CTR._q||(CTR._q=new V3()),w=innerWidth,h=innerHeight;
   LBL.forEach((l,i)=>{const e=L.children[i];q.set(l[2],l[3],l[4]).project(camera);const x=(q.x*.5+.5)*w,y=(.5-q.y*.5)*h,on=q.z<1&&x>8&&x<w-8&&y>70&&y<h*(por()?.66:.9);e.style.visibility=on?'':'hidden';if(on)e.style.transform=`translate(${x|0}px,${y|0}px) translate(-50%,-100%)`;});}
+
+/* ---------- la marche : quatre temps, un pied après l'autre, sabots posés à plat qui ne glissent pas ----------
+   Le modèle n'a que le trot et le galop : chaque membre est calculé ici une fois pour toutes (angles par image), puis rejoué. */
+const WK={N:48,T:1.12,D:1.72,duty:.63,tab:null,
+  /* segments : [os], côté ; ordre des poser : post. droit, ant. droit, post. gauche, ant. gauche */
+  legs:[{b:[32,33,34,35,36],end:37,off:0},{b:[16,17,18,19,20,21],end:22,off:.25,fr:1},{b:[39,40,41,42,43],end:44,off:.5},{b:[24,25,26,27,28,29],end:30,off:.75,fr:1}]};
+function bakeWalk(o){const F=HMETA.fbx,L=o.hm.root.userData.fb.list,r=o.hm.root,v=new V3(),q=new THREE.Quaternion(),rq=new THREE.Quaternion();
+  F.bones.forEach((b,j)=>{L[j].position.fromArray(b.p);L[j].quaternion.fromArray(b.q);L[j].scale.fromArray(b.s);});r.updateMatrixWorld(true);r.getWorldQuaternion(rq).invert();
+  const P=i=>{v.setFromMatrixPosition(L[i].matrixWorld);r.worldToLocal(v);return [v.x,v.y];},ax=(i,x,y,z)=>{L[i].parent.getWorldQuaternion(q);return new V3(x,y,z).applyQuaternion(q.premultiply(rq).invert()).normalize();};
+  WK.ax={};const sm=x=>x<=0?0:x>=1?1:x*x*(3-2*x),bell=(u,a,p,b)=>u<=a||u>=b?0:u<p?sm((u-a)/(p-a)):sm((b-u)/(b-p));
+  WK.tab=WK.legs.map(g=>{const p=g.b.map(P),e=P(g.end),n=g.b.length,hf=p[n-1],reg=g.fr?[1.6,2.2,1.6,1,.35]:[.8,1,1,.35];for(const i of g.b)WK.ax[i]=ax(i,0,0,1);
+    const S=WK.D*WK.duty/2,x0=hf[0]+(g.fr?.03:.02),out=new Float32Array(WK.N*n);let a=new Array(n-1).fill(0);
+    for(let pass=0;pass<2;pass++)for(let k=0;k<WK.N;k++){const u=k/WK.N;let x,y=hf[1],roll=0;const want=new Array(n-1).fill(0);
+      const hs=[e[0]-hf[0],e[1]-hf[1]];
+      if(u<WK.duty){const s=u/WK.duty;x=x0+S*(1-2*s);const lo=sm((s-.82)/.18);roll=-.62*lo;/* le talon se lève en fin d'appui, la pince reste au sol */
+        const mid=Math.sin(Math.PI*Math.min(1,s/.95));want[n-2]=(g.fr?.1:.08)*mid;}
+      else{const s=(u-WK.duty)/(1-WK.duty),m=s*s*(3-2*s);/* raccord de vitesse avec l'appui */
+        const ve=-2*S/WK.duty*(1-WK.duty),h1=s*(1-s)*(1-s),h2=-s*s*(1-s);x=x0-S+2*S*m+ve*(h1+h2);
+        y+=.115*bell(s,0,g.fr?.38:.42,1)+.02*bell(s,.5,.8,1);roll=-.62*(1-sm(s/.9))-(g.fr?.75:.55)*bell(s,-.1,.33,.85)+.1*bell(s,.7,.9,1);
+        if(g.fr){want[1]=.1*bell(s,0,.5,1);want[2]=.42*bell(s,0,.45,1);want[3]=-1.0*bell(s,-.05,.4,.92);want[4]=-.55*bell(s,-.1,.3,.8);}
+        else{want[0]=.22*bell(s,0,.55,1);want[1]=-.5*bell(s,-.05,.42,.95);want[2]=.52*bell(s,-.05,.42,.95);want[3]=-.5*bell(s,-.1,.35,.85);}}
+      /* place voulue de l'articulation du pied quand le sabot tourne autour de la pince */
+      let tx=x,ty=y;if(roll&&u<WK.duty){const c=Math.cos(roll),q_=Math.sin(roll);tx=x+hs[0]-(c*hs[0]-q_*hs[1]);ty=y+hs[1]-(q_*hs[0]+c*hs[1]);}
+      else if(u>=WK.duty){const r0=-.62*(1-sm((u-WK.duty)/(1-WK.duty)/.5)),c=Math.cos(r0),q_=Math.sin(r0);tx=x+hs[0]-(c*hs[0]-q_*hs[1]);ty=y+hs[1]-(q_*hs[0]+c*hs[1]);}
+      for(let it=0;it<60;it++){/* moindres carrés amortis : atteindre la cible en restant près de l'allure voulue */
+        const J=[p[0].slice()];let A=0;for(let i=0;i<n-1;i++){A+=a[i];const dx=p[i+1][0]-p[i][0],dy=p[i+1][1]-p[i][1],c=Math.cos(A),s_=Math.sin(A);J.push([J[i][0]+c*dx-s_*dy,J[i][1]+s_*dx+c*dy]);}
+        const E=J[n-1],ex=tx-E[0],ey=ty-E[1];let a11=1e-5,a12=0,a22=1e-5;const jc=[],w=[],d=[];
+        for(let i=0;i<n-1;i++){jc[i]=[-(E[1]-J[i][1]),E[0]-J[i][0]];w[i]=1/(reg[i]*(g.fr&&i===3&&u<WK.duty?6:1));d[i]=(want[i]-a[i])*.5;}
+        let rx=ex,ry=ey;for(let i=0;i<n-1;i++){rx-=jc[i][0]*d[i];ry-=jc[i][1]*d[i];a11+=w[i]*jc[i][0]**2;a12+=w[i]*jc[i][0]*jc[i][1];a22+=w[i]*jc[i][1]**2;}
+        const D=a11*a22-a12*a12,lx=(a22*rx-a12*ry)/D,ly=(a11*ry-a12*rx)/D;for(let i=0;i<n-1;i++)a[i]+=Math.max(-.2,Math.min(.2,d[i]+w[i]*(jc[i][0]*lx+jc[i][1]*ly)));}
+      let A=0;for(let i=0;i<n-1;i++){out[k*n+i]=a[i];A+=a[i];}out[k*n+n-1]=roll-A;}
+    return out;});
+  WK.bk=[3,76,77,78,79,49,11,12,13,14];for(const i of WK.bk){WK.ax['y'+i]=ax(i,0,1,0);WK.ax[i]=ax(i,0,0,1);WK.ax['x'+i]=ax(i,1,0,0);}}
+const _wq=new THREE.Quaternion();
+const rotB=(b,ax,an)=>{_wq.setFromAxisAngle(ax,an);b.quaternion.premultiply(_wq);};
+/* à appeler après animHorse(…, vitesse 0) ; w = 0 à l'arrêt, 1 en pleine marche ; v en m/s */
+function walkPose(o,dt,v,w,nk){if(!WK.tab)return;const L=o.hm.root.userData.fb.list,N=WK.N;o.wc=((o.wc==null?o.k*.31:o.wc)+dt*v/WK.D)%1;if(w<.002)return;
+  WK.legs.forEach((g,m)=>{const n=g.b.length,x=((o.wc-g.off+1)%1)*N,i=Math.floor(x)%N,j=(i+1)%N,t=x-Math.floor(x),T=WK.tab[m];g.b.forEach((b,k)=>rotB(L[b],WK.ax[b],(T[i*n+k]*(1-t)+T[j*n+k]*t)*w));});
+  const c=o.wc*Math.PI*2,no=Math.sin(2*c+1.1);/* encolure en balancier, deux fois par foulée ; dos et queue souples */
+  if(nk!==0){for(const [b,k] of [[76,.035],[77,.03],[78,.025],[79,.02],[49,-.045]])rotB(L[b],WK.ax[b],k*no*w);rotB(L[76],WK.ax['y76'],.03*Math.sin(c)*w);}
+  for(const [b,k] of [[11,.05],[12,.06],[13,.07],[14,.07]])rotB(L[b],WK.ax['x'+b],k*Math.sin(c-.6)*w);}
+
+/* ---------- lad et entraîneur : même personnage que le jockey, retexturé (dev/tex/lad.jpg, coach.jpg) ---------- */
+const MEN=CTR.men={};
+function loadMen(){if(CTR.mp)return CTR.mp;const one=async(k)=>{const L=new GLTFLoader(),g=await new Promise((y,n)=>L.load('dev/models/jockey_s.glb',y,undefined,n)),t=await new THREE.TextureLoader().loadAsync('dev/tex/'+k+'.jpg?v=1');
+    t.flipY=false;t.colorSpace=THREE.SRGBColorSpace;const s=g.scene,B={};s.traverse(o=>{if(o.isBone)B[o.name.replace(/^mixamorig:?/,'')]=o;if(!o.isMesh)return;const m0=o.material;for(const x of ['map','normalMap','roughnessMap','metalnessMap'])if(m0[x])m0[x].dispose();m0.dispose();
+      o.material=new THREE.MeshLambertMaterial({map:t});o.castShadow=true;o.frustumCulled=false;
+      if(k==='coach'){/* la bombe devient une casquette : dessus aplati, côtés rentrés */const P=o.geometry.attributes.position,q=P.clone();for(let a=0;a<P.count;a++){const X=P.getX(a),y=P.getY(a),z=P.getZ(a);if(y>.86)q.setY(a,.86+(y-.86)*.6);if(y>.72&&Math.abs(X)>.085&&z<.1)q.setX(a,Math.sign(X)*(.085+(Math.abs(X)-.085)*.35));}o.geometry.setAttribute('position',q);}});
+    const r=new THREE.Group();r.add(s);r.visible=false;const M={k,root:r,B,w:0,v:0,t:k==='lad'?0:3,mx:new THREE.AnimationMixer(s)};
+    /* debout, bras le long du corps */
+    r.updateMatrixWorld(true);const rot=(n,x,y,z,a)=>{const b=B[n];if(b){turnW(b,x,y,z,a);b.updateMatrixWorld(true);}};rot('LeftArm',0,0,1,-.36);rot('RightArm',0,0,1,.36);rot('LeftForeArm',1,0,0,-.22);rot('RightForeArm',1,0,0,-.22);rot('LeftUpLeg',0,0,1,-.05);rot('RightUpLeg',0,0,1,.05);
+    M.idle=Object.values(B).map(b=>[b,b.quaternion.clone(),b.position.clone()]);M.mx.clipAction(g.animations.find(a=>a.name==='Walking')).play();MEN[k]=M;};
+  return CTR.mp=Promise.all([one('lad'),one('coach')]).then(()=>{if(CTR.on)setMen();}).catch(e=>{console.warn('lad',e);CTR.mp=null;});}
+function turnW(b,x,y,z,a){const q=b.parent.getWorldQuaternion(new THREE.Quaternion()).invert(),v=new V3(x,y,z).applyQuaternion(q).normalize();b.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(v,a));}
+function setMen(){for(const k in MEN){const m=MEN[k];if(m.root.parent!==scene)scene.add(m.root);m.root.visible=false;m.v=0;}
+  const put=(k,x,z,a)=>{const m=MEN[k];if(!m)return;m.root.position.set(x,.05,z);m.root.rotation.y=a;m.root.visible=true;},z=CTR.zone;
+  if(z==='ecurie'){const j=Math.max(0,prof.active),b=BX(j),s=b.L?1:-1,q=j%6<3?-1:1;put('lad',-42+s*.55,b.z-q*1.15,Math.atan2(s*.5,q));}
+  else if(z==='rond')put('lad',RD[0],RD[1],0);else if(z==='paddock')put('lad',PD[0]+1.2,PD[1],.6);
+  else if(z==='piste'){const V=TRK[CTR.trk],t=trackPos(FINISH_P-42,-1.7),i=trackPos(FINISH_P-42,3);put('coach',t.x,t.z,Math.atan2(i.x-t.x,i.z-t.z));}}
+function hideMen(){for(const k in MEN)MEN[k].root.visible=false;}
+function tickMen(dt){for(const k in MEN){const m=MEN[k];if(!m.root.visible)continue;m.t+=dt;m.w+=((m.v>.1?1:0)-m.w)*Math.min(1,dt*5);m.mx.update(dt*(m.v?m.v/1.25:0));const e=1-m.w;
+    for(const [b,q,p] of m.idle){b.quaternion.slerp(q,e);b.position.lerp(p,e);}
+    const say=CTR.talk===k,br=Math.sin(m.t*1.7),B=m.B,R=(n,x,y,z,a)=>{const q=m.root.quaternion;_ax.set(x,y,z).applyQuaternion(q);turnW(B[n],_ax.x,_ax.y,_ax.z,a);};m.root.updateMatrixWorld(true);
+    R('Spine1',1,0,0,.012*br);R('Spine',0,1,0,.05*Math.sin(m.t*.37));R('Head',0,1,0,.16*Math.sin(m.t*.5)*Math.sin(m.t*.21));R('Head',1,0,0,.03*Math.sin(m.t*.9)+(say?.03*Math.sin(m.t*3.1):0));
+    m.g=(m.g||0)+((say?.5+.5*Math.sin(m.t*1.3):0)-(m.g||0))*Math.min(1,dt*3);if(k==='lad'&&CTR.zone==='rond'&&!say){R('LeftArm',1,0,0,-.55);R('LeftForeArm',1,0,0,-.75);}else if(m.g>.01){R('RightArm',1,0,0,-.25*m.g);B.RightArm.updateMatrixWorld(true);R('RightForeArm',1,0,0,-1.0*m.g);}}}
+
+/* ---------- déplacements du cheval : pas, trot, arrêt ---------- */
+const PD=[191,195],RD=[-102,162.5],RL=7.6;
+function gait(o,dt,vt){/* allure → pose ; un fondu cache les changements d'allure */
+  const v=o.v=(o.v||0)+Math.max(-1.6*dt,Math.min(1.5*dt,vt-(o.v||0))),L=o.hm.root.userData.fb&&o.hm.root.userData.fb.list,tr=o.tr?v>1.9:v>2.3;
+  if(!L){o.h.speed=v;animHorse(o.hm,o.h,dt);return;}
+  if(tr!==!!o.tr){o.tr=tr;o.fx=L.map(b=>[b.quaternion.clone(),b.position.clone()]);o.ft=0;}
+  o.h.speed=tr?Math.max(3.6,v):0;o.h.animTs=tr?1.27*Math.max(.75,v/4):1;animHorse(o.hm,o.h,dt);
+  if(!tr){const w=Math.min(1,v/1.15);o.ww=w*w*(3-2*w);walkPose(o,dt,v,o.ww);}
+  if(o.fx){o.ft+=dt/.4;if(o.ft>=1)o.fx=null;else{const e=o.ft*o.ft*(3-2*o.ft);L.forEach((b,i)=>{_wq.copy(b.quaternion);b.quaternion.copy(o.fx[i][0]).slerp(_wq,e);b.position.lerpVectors(o.fx[i][1],b.position.clone(),e);});}}}
+function steer(o,dt,tx,tz,vt){/* va vers un point en tournant comme un vrai cheval */const r=o.hm.root,a=Math.atan2(-(tz-r.position.z),tx-r.position.x);let d=a-o.a;d=Math.atan2(Math.sin(d),Math.cos(d));
+  const m=Math.min(.75,.25+(o.v||0)*.38)*dt*(o.v>2.3?1.5:1);o.a+=Math.max(-m,Math.min(m,d*Math.min(1,dt*2.5)));gait(o,dt,vt);r.position.x+=Math.cos(o.a)*o.v*dt;r.position.z-=Math.sin(o.a)*o.v*dt;r.rotation.y=o.a;}
+const loopPt=(c,a,rx,rz)=>[c[0]+Math.cos(a)*rx*(1+.12*Math.sin(3*a)),c[1]+Math.sin(a)*rz];
+function tickPaddock(o,dt,act){const r=o.hm.root,M=CTR.md||(CTR.md={k:'libre',t:0});if(o.a==null)o.a=r.rotation.y;
+  if(!act){gait(o,dt,0);return;}
+  if(CTR.game&&CTR.game.k==='panse'){r.position.set(PD[0]-.4,.03,PD[1]);o.a=r.rotation.y=0;gait(o,dt,0);return;}
+  M.t+=dt;const lad=MEN.lad&&MEN.lad.root;
+  if(M.k==='appel'){const lx=lad?lad.position.x:PD[0],lz=lad?lad.position.z:PD[1],dx=lx-r.position.x,dz=lz-r.position.z,D=Math.hypot(dx,dz);
+    if(!M.ok){if(D<1.95){M.ok=1;M.t=0;if(M.fin)M.fin();}steer(o,dt,lx,lz,D<2.5?.9:1.6);}else{gait(o,dt,0);if(M.t>9)CTR.md={k:'libre',t:0};}return;}
+  const f=M.k==='fou',a=Math.atan2((r.position.z-PD[1])/8.2,(r.position.x-PD[0])/6.8)+(f?.75:.6),p=loopPt(PD,a,6.8,8.2);
+  if(f){steer(o,dt,p[0],p[1],M.t<22?4.1:1.5);if(M.t>26){CTR.md={k:'libre',t:0};if(M.fin)M.fin();}return;}
+  /* il marche, s'arrête brouter un moment, repart */
+  const c=M.t%24;o.gz=c>16&&c<23?1:0;steer(o,dt,p[0],p[1],c>15?0:1.55);}
+function tickRond(o,dt){const g=CTR.game,al=g&&g.k==='longe'?g.al:CTR.rg||'pas',vt=al==='trot'?4:al==='pas'?1.55:0;gait(o,dt,vt);o.w0=(o.w0==null?.6:o.w0)+o.v*dt/RL;const w=o.w0,r=o.hm.root;r.position.set(RD[0]+Math.cos(w)*RL,.05,RD[1]+Math.sin(w)*RL);r.rotation.y=-w-Math.PI/2;
+  const m=MEN.lad;if(m&&m.root.visible){m.root.rotation.y=Math.atan2(Math.cos(w+.08),Math.sin(w+.08));
+    if(!CTR.lg){const t=CTR.lg=dynTube(14,.012,new THREE.MeshBasicMaterial({color:0xcdbf9a}));scene.add(t);}CTR.lg.visible=true;
+    const L=r.userData.fb&&r.userData.fb.list;if(L){r.updateMatrixWorld(true);m.root.updateMatrixWorld(true);const A=new V3().setFromMatrixPosition(m.B.LeftHand.matrixWorld),Z=new V3().setFromMatrixPosition(L[73].matrixWorld),P=[];for(let i=0;i<=8;i++){const k=i/8,q=A.clone().lerp(Z,k);q.y-=.55*4*k*(1-k)*.5;P.push(q);}dynTubeSet(CTR.lg,P);}}}
+/* encolure basse et souple au pas, tête au sol quand il broute */
+function relax(o,dt,gz){const L=o.hm.root.userData.fb&&o.hm.root.userData.fb.list;if(!L)return;o.gk=(o.gk||0)+((gz?1:0)-(o.gk||0))*Math.min(1,dt*1.1);const g=o.gk,k=o.tr?.35:1,t=CTR.t,n=.05*Math.sin(t*1.1+o.ph);
+  const A=[-.25,-.2,-.14,-.08,-.22],Z=[-.6,-.47,-.34,-.24,.2];[76,77,78,79,49].forEach((i,j)=>{rotB(L[i],WK.ax[i],A[j]*k*(1-g)+Z[j]*g+(j===4?n*.6:n*.12)*(1-g)+g*.05*Math.sin(t*2.1+o.ph)*(j===4?1:.2));rotB(L[i],WK.ax['y'+i],.035*Math.sin(t*.45+o.ph*2)*(1-g*.6));});}
+
+/* ---------- activités ---------- */
+const ORD={arret:['Arrête-le','À l’arrêt'],pas:['Remets-le au pas','Au pas'],trot:['Fais-le trotter','Au trot']};
+function startLonge(){const s=[];let c='pas';for(let i=0;i<7;i++){const o=['arret','pas','trot'].filter(x=>x!==c&&!(c==='arret'&&x==='trot'&&i<2));c=i===0?'trot':o[Math.floor(Math.random()*o.length)];s.push(c);}
+  CTR.game={k:'longe',al:'pas',s,i:-1,t:0,wait:2.2,ok:0,msg:'Écoute mes indications et donne-lui la bonne allure.'};CTR.talk=null;sheet();}
+function tickLonge(dt){const g=CTR.game;if(g.end)return;if(g.wait>0){g.wait-=dt;if(g.wait<=0){g.i++;if(g.i>=g.s.length){endLonge();return;}g.t=0;g.msg=ORD[g.s[g.i]][0]+' !';if(g.al===g.s[g.i]){hitLonge(g.al);return;}sheet();}return;}
+  g.t+=dt;const b=$('#ctr .tm s');if(b)b.style.width=Math.max(0,100-g.t/5*100)+'%';if(g.t>5){g.al=g.s[g.i];g.msg='Trop tard, je l’ai fait moi-même. On continue.';g.wait=2.6;sheet();}}
+function hitLonge(a){const g=CTR.game;if(!g||g.end)return;g.al=a;if(g.wait>0){sheet();return;}if(a===g.s[g.i]){g.ok+=g.t<2.5?1:.6;g.msg=g.t<2.5?'Parfait, il t’écoute.':'Bien. Un peu plus vite la prochaine fois.';}else{g.msg='Non, ce n’était pas ça.';g.al=g.s[g.i];}g.wait=3;sheet();}
+function endLonge(){const g=CTR.game,H=prof.horse,ca=careToday(H),n=Math.round(g.ok/g.s.length*4);g.end=1;g.al='pas';if(!ca.balade){const f=H.forme;sortie(n);g.res=`Sa sortie du jour est faite : forme ${Math.round(f)} → ${Math.round(H.forme)}, et il récupère mieux.`;}else g.res='Sa sortie du jour était déjà faite : c’était pour le plaisir.';
+  g.msg=n>=4?'Très belle séance, il est souple et attentif.':n>=2?'Bonne séance, il s’est bien détendu.':'Il a surtout pris l’air. On fera mieux demain.';sheet();}
+function sortie(b){const H=prof.horse,ca=careToday(H);if(ca.balade)return;ca.balade=1;H.forme=Math.min(100,H.forme+6+(b||0));H.fat=Math.max(0,H.fat-8);mev('balade');saveCfg();}
+const SPOT=[[-1.25,1.45],[-1.05,1.28],[-1.2,1.05],[-.85,1.5],[-.75,1.3],[-.62,1.12],[-.45,1.45],[-.4,1.22],[-.2,1.05],[-.1,1.42],[.05,1.2],[.18,1.5],[.4,1.72],[.52,1.93]];
+function startPanse(){CTR.talk=null;const go=()=>{CTR.game={k:'panse',d:SPOT.map(()=>1)};CTR.snap=1;sheet();};if(CTR.zone!=='paddock')goZone('paddock');go();const m=MEN.lad;if(m){m.root.position.set(PD[0]+1.35,.05,PD[1]-.75);m.root.rotation.y=.35;}}
+function spots(){const g=CTR.game,L=$('#ctr .dst'),o=CTR.hs.find(o=>o.k===prof.active);if(!L||!o)return;const q=CTR._q||(CTR._q=new V3());camera.updateMatrixWorld();g.xy=SPOT.map(([x,y],i)=>{q.set(x,y,.27);o.hm.root.localToWorld(q);q.project(camera);const X=(q.x*.5+.5)*innerWidth,Y=(.5-q.y*.5)*innerHeight,e=L.children[i];if(e){e.style.transform=`translate(${X|0}px,${Y|0}px)`;e.style.opacity=g.d[i];}return [X,Y];});}
+function rub(x,y,x0,y0){const g=CTR.game;if(!g||g.end||!g.xy)return;const l=Math.hypot(x-x0,y-y0);g.xy.forEach(([a,b],i)=>{if(g.d[i]>0&&Math.hypot(a-x,b-y)<40)g.d[i]=Math.max(0,g.d[i]-l/110);});const n=g.d.filter(d=>d<=.02).length,b=$('#ctr .tm s');if(b)b.style.width=n/SPOT.length*100+'%';
+  if(n===SPOT.length){g.end=1;const H=prof.horse,ca=careToday(H);if(!ca.soins){ca.soins=1;const f=freshOf(H);H.fat=Math.max(0,H.fat-12);H.forme=Math.min(100,H.forme+2);mev('soins');saveCfg();g.res=(freshOf(H)>f?`Fraîcheur ${f} → ${freshOf(H)} %, forme +2.`:'Forme +2.');}else g.res='Ses soins du jour étaient déjà faits, mais il a apprécié.';sheet();}}
+function endGame(){CTR.game=null;CTR.md=null;CTR.rg=null;CTR.snap=1;setHorses();sheet();}
+
+/* ---------- ce que disent le lad et l'entraîneur ---------- */
+const nice=k=>STATN.find(x=>x[1]===k)[0].toLowerCase();
+function conseil(H){const L=SESSIONS.filter(s=>H.st[s.k]<H.cap[s.k]);if(!L.length)return null;const o=H.obj&&L.find(s=>s.k===H.obj);return o||L.slice().sort((a,b)=>H.st[a.k]-H.st[b.k])[0];}
+const bub=(k,t)=>`<div class="bu"><img src="dev/img/ctr_${k}.jpg?v=1" alt="" width="46" height="46"><p><b>${k==='lad'?'Ton lad':'Ton entraîneur'}</b>${t}</p></div>`;
+function coachTxt(H){const fr=freshOf(H),s=conseil(H),n=esc(H.name);if(H.qualif===false)return `${n} n’est pas encore qualifié. C’est la priorité avant de penser aux courses.`;if(fr<35)return `${n} est fatigué, fraîcheur ${fr} %. À ta place, je le laisserais souffler aujourd’hui.`;
+  if(!s)return `${n} a atteint tout son potentiel. Il n’a plus qu’à courir.`;return H.obj&&s.k===H.obj?`Comme tu me l’as demandé, on travaille : ${nice(s.k)}. Je propose « ${s.n} ».`:`Son point à travailler, c’est : ${nice(s.k)} (${Math.round(H.st[s.k])}). Je propose « ${s.n} ».`;}
+function etat(H){const ca=careToday(H),fr=freshOf(H),w=restWeeks(H),f=Math.round(H.forme),t=[];t.push(fr>=80?'Il est frais':fr>=50?'Il a encore un peu de fatigue':'Il est fatigué');t.push(f>=75?'et en grande forme.':f>=50?'et en forme correcte.':'et manque de forme.');
+  const m=[];if(!ca.repas)m.push('manger');if(!ca.soins)m.push('être pansé');if(!ca.balade)m.push('sortir');return t.join(' ')+(m.length?` Aujourd’hui il doit encore ${m.join(', ').replace(/, ([^,]*)$/,' et $1')}.`:' Il a tout eu aujourd’hui.')+(w?` Compte ${w} semaine${w>1?'s':''} de repos avant sa prochaine course.`:'');}
+function delegue(id){const H=prof.horse,s=SESSIONS.find(x=>x.id===id);if(!s||!can('train'))return;if(sessionsLeft()<=0)return toastApp('Plus de séance aujourd’hui');if(prof.ecus<20)return toastApp('Pas assez de pièces');if(H.auction)return toastApp('Ce cheval est en vente aux enchères');
+  prof.ecus-=20;H.ses.n++;H.trained=(H.trained||0)+1;H.trSince=(H.trSince||0)+1;const b=H.st[s.k];H.st[s.k]=Math.min(H.cap[s.k],b+1);prof.xp+=5;mev('train');saveCfg();CTR.say=`C’est fait, je l’ai fait travailler. ${nice(s.k)[0].toUpperCase()+nice(s.k).slice(1)}\u00a0: ${Math.round(b)} → ${Math.round(H.st[s.k])}. Avec toi aux commandes, il peut gagner jusqu’à +5.`;sheet();}
+function tournee(){let n=0;const A=prof.active;for(const h of real()){if(h.auction)continue;const ca=careToday(h);let d=0;if(!ca.repas){ca.repas=1;h.forme=Math.min(100,h.forme+4);d=1;}if(!ca.soins){ca.soins=1;h.fat=Math.max(0,h.fat-12);mev('soins');d=1;}if(!ca.balade){ca.balade=1;h.forme=Math.min(100,h.forme+6);h.fat=Math.max(0,h.fat-8);mev('balade');d=1;}n+=d;}
+  saveCfg();CTR.say=n?`C’est noté : foin, pansage et sortie pour ${n>1?`les ${n} chevaux`:'le cheval'} qui n’avai${n>1?'en':''}t pas tout eu.`:'Tout le monde a déjà eu ses soins aujourd’hui.';sheet();}
+function talkHtml(k){const H=prof.horse,ca=careToday(H),n=esc(H.name),q=CTR.q||'',say=CTR.say,sl=sessionsLeft();let t,b;
+  if(k==='lad'){if(q==='repas'){t=say||`Qu’est-ce que je donne à ${n} ?`;b=btn('data-ctr="feed:1"','Du foin','gratuit, forme +4','go')+btn('data-ctr="feed:2"','Des granulés','60 pièces, forme +9')+btn('data-ctr="feed:3"','Un complément','3 Fers d’or, forme +14','w2');}
+    else if(q==='soin'){t=say||'Tu veux le panser toi-même, ou je m’en occupe ?';b=btn('data-ctr="panse"','Je le panse','fraîcheur +12, forme +2','go')+btn('data-ctr="soin:douche"','Occupe-t’en','gratuit, fraîcheur +12')+btn('data-ctr="soin:massage"','Fais-lui un massage','120 pièces, fraîcheur +25','w2');}
+    else{t=say||`${etat(H)} Qu’est-ce que je fais ?`;b=btn('data-ctr="ask:repas"','Nourris-le',ca.repas?'fait aujourd’hui':'forme +',ca.repas?'':'go',ca.repas)+btn('data-ctr="ask:soin"','Panse-le',ca.soins?'fait aujourd’hui':'fraîcheur +',ca.soins?'':'go',ca.soins)+btn('data-ctr="zone:paddock"','Sors-le au paddock')+btn('data-ctr="zone:rond"','Prépare la longe')+(real().length>1?btn('data-ctr="tournee"','Occupe-toi de tous les chevaux','foin, pansage et sortie, gratuit','w2'):'');}}
+  else{const s=conseil(H),ok=can('train')&&sl>0;
+    if(q==='but'){t=`Sur quoi veux-tu qu’on insiste avec ${n} ?`;b=SESSIONS.map(x=>btn(`data-ctr="but:${x.k}"`,STATN.find(y=>y[1]===x.k)[0],`${Math.round(H.st[x.k])}${H.st[x.k]>=H.cap[x.k]?', potentiel atteint':''}`,H.obj===x.k?'go':'',H.st[x.k]>=H.cap[x.k])).join('')+btn('data-ctr="but:"','Je te laisse choisir','',!H.obj?'go':'');}
+    else{if(q==='pret'){const w=restWeeks(H);t=H.qualif===false?'Pas encore : il doit d’abord réussir sa qualification.':w?`Pas tout de suite. Il lui faut encore ${w} semaine${w>1?'s':''} de repos.`:H.forme<50?'Il peut courir, mais sa forme est basse. Nourris-le et sors-le avant de l’engager.':'Oui, il est prêt. Tu peux l’engager.';}
+      else if(q==='avis'){const S=STATN.map(([a,c])=>[a.toLowerCase(),H.st[c]||0]).sort((a,c)=>c[1]-a[1]);t=`Ses points forts : ${S[0][0]} (${Math.round(S[0][1])}) et ${S[1][0]} (${Math.round(S[1][1])}). Son point faible : ${S[S.length-1][0]} (${Math.round(S[S.length-1][1])}).`;}
+      else t=say||coachTxt(H);
+      b=(H.qualif===false?btn('data-qualif="1"','Tenter la qualification','gratuit','go w2'):s?btn(`data-sess="${s.id}"`,'Je l’entraîne',`${s.n}, 20 pièces`,'go',!ok)+btn(`data-ctr="deleg:${s.id}"`,'Entraîne-le pour moi','+1, 20 pièces','',!ok):'')+btn('data-ctr="ask:but"','Changer d’objectif',H.obj?`actuel : ${nice(H.obj)}`:'')+btn('data-ctr="ask:avis"','Que vaut-il ?')+btn('data-ctr="ask:pret"','Est-il prêt à courir ?')+btn('data-ctr="page:agenda"','Voir les courses');}}
+  return bub(k,t)+`<div class="ac">${b}</div>`;}
+function gameHtml(){const g=CTR.game,n=esc(prof.horse.name);
+  if(g.k==='longe'){if(g.end)return bub('lad',g.msg)+`<p>${g.res}</p><div class="ac">${btn('data-ctr="fin"','Terminer','','go')}${btn('data-ctr="longe"','Recommencer','pour le plaisir')}</div>`;
+    return bub('lad',`<span class="big">${g.msg}</span>`)+`<div class="tm"><s style="width:${g.wait>0?100:Math.max(0,100-g.t/5*100)}%"></s></div><div class="ac a3">${['arret','pas','trot'].map(a=>btn(`data-ctr="al:${a}"`,ORD[a][1],'',g.al===a?'go':'')).join('')}</div><p class="c">Indication ${Math.min(g.s.length,Math.max(1,g.i+1))} sur ${g.s.length}</p>`;}
+  if(g.end)return bub('lad',`Il brille ! ${g.res}`)+`<div class="ac">${btn('data-ctr="fin"','Terminer','','go w2')}</div>`;
+  return bub('lad',`Frotte ${n} avec ton doigt pour enlever toute la poussière.`)+`<div class="tm"><s style="width:0"></s></div>`;}
+/* consignes et activités lancées depuis les boutons ; renvoie true si c'est fait ici */
+function vie(k,v){const H=prof.horse;CTR.say='';
+  if(k==='parler'){if(v==='lad'&&!['ecurie','rond','paddock'].includes(CTR.zone))goZone('ecurie');if(v==='coach'&&CTR.zone!=='piste')goZone('piste');CTR.talk=v;CTR.q='';CTR.yaw=0;CTR.snap=1;sheet();}
+  else if(k==='ask'){CTR.q=v;sheet();}
+  else if(k==='feed'){const ca=careToday(H);careerModalClick({feed:v});CTR.q=ca.repas?'':'repas';CTR.say=ca.repas?`${esc(H.name)} a déjà le nez dans la mangeoire. Autre chose ?`:'';sheet();}
+  else if(k==='soin'){const ca=careToday(H);careerModalClick({soin:v});CTR.q=ca.soins?'':'soin';CTR.say=ca.soins?'Je m’en occupe tout de suite. Autre chose ?':'';sheet();}
+  else if(k==='but'){H.obj=v||null;saveCfg();CTR.q='';CTR.say=v?`Entendu, on insiste là-dessus : ${nice(v)}. ${conseil(H)?`On commence par « ${conseil(H).n} » ?`:''}`:'Très bien, je choisirai selon ses besoins.';sheet();}
+  else if(k==='deleg')delegue(v);else if(k==='tournee')tournee();
+  else if(k==='panse')startPanse();else if(k==='longe')startLonge();else if(k==='al')hitLonge(v);else if(k==='fin')endGame();
+  else if(k==='appel'){const n=esc(H.name);CTR.md={k:'appel',t:0,fin:()=>{const ca=careToday(H);let t=`${n} est venu tout de suite.`;if(!ca.carotte){ca.carotte=1;H.forme=Math.min(100,H.forme+2);saveCfg();t+=' Je lui donne sa carotte du jour : forme +2.';}else t+=' Il a déjà eu sa carotte aujourd’hui.';CTR.pm=t;sheet();}};CTR.pm=`Appelle-le… Il arrive !`;sheet();}
+  else if(k==='fou'){const ca=careToday(H),d=!ca.balade;CTR.md={k:'fou',t:0,fin:()=>{CTR.pm=d?'Il s’est bien dépensé : forme +6, et il récupère mieux.':'Il s’est encore bien amusé.';sheet();}};if(d)sortie(0);CTR.pm='Regarde-le trotter, il en avait envie !';sheet();}
+  else return false;return true;}
 
 /* ---------- interface ---------- */
 {const st=document.createElement('style');st.textContent=`
@@ -168,45 +328,54 @@ function labels(){const L=CTR.lb;if(!L)return;const v=CTR.zone==='vue'&&CTR.t>2.
 #ctr .ac{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:4px}#ctr .bt{min-height:46px;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.12);font-weight:800;font-size:14px;line-height:1.2}#ctr .bt small{display:block;font-size:11.5px;color:#b9cadb;font-weight:700;margin-top:1px}#ctr .bt.go{background:#E0AE4A;color:#1c1405}#ctr .bt.go small{color:#4c3a10}#ctr .bt:disabled{opacity:.45}#ctr .w2{grid-column:1/3}
 #ctr .tk{display:flex;gap:4px;background:rgba(255,255,255,.08);border-radius:11px;padding:3px;margin-bottom:9px}#ctr .tk button{flex:1;background:none;padding:9px 6px;border-radius:9px;font-weight:800;font-size:13px}#ctr .tk .on{background:#fffaf0;color:#14283f}
 #ctr .se{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center;padding:10px 0;border-top:1px solid rgba(255,255,255,.12)}#ctr .se b{font-size:15.5px;font-weight:900}#ctr .se small{grid-column:1;font-size:12.5px;line-height:1.35;color:#b9cadb;font-weight:600}#ctr .se .bt{grid-column:2;grid-row:1/4;min-width:96px}#ctr .se .ob{grid-column:1;font-size:12.5px;font-weight:800;color:#8fd8b0;margin-top:2px}
+#ctr .bk{width:auto;padding:0 15px 0 10px;height:42px;border-radius:21px;gap:4px;font-weight:900;font-size:14px}
+#ctr .bu{display:flex;gap:11px;align-items:flex-start;margin-bottom:11px}#ctr .bu img{flex:none;width:50px;height:50px;border-radius:50%;object-fit:cover;background:#6d8496}#ctr .bu p{margin:0;flex:1;background:#fffaf0;color:#1d2c3d;border-radius:4px 14px 14px 14px;padding:9px 12px;font-size:14px;font-weight:700}#ctr .bu p b{display:block;font-size:12px;font-weight:900;color:#8a5a12;margin-bottom:1px}#ctr .bu .big{font-size:18px;font-weight:900;line-height:1.25}
+#ctr .tm{height:8px;border-radius:4px;background:rgba(255,255,255,.15);overflow:hidden;margin:0 0 11px}#ctr .tm s{display:block;height:100%;background:#E0AE4A;border-radius:4px}#ctr .a3{grid-template-columns:1fr 1fr 1fr}#ctr p.c{text-align:center;margin:8px 0 0;font-size:13px}
+#ctr .dst{position:absolute;inset:0;pointer-events:none;overflow:hidden}#ctr .dst i{position:absolute;left:-23px;top:-23px;width:46px;height:46px;border-radius:50%;background:radial-gradient(circle,rgba(214,192,150,.95),rgba(190,165,120,.55) 45%,rgba(190,165,120,0) 72%)}
+#ctr h3{margin:14px 0 0;font:400 16px 'Lilita One',system-ui}
+#ctrBk{position:fixed;left:12px;bottom:calc(env(safe-area-inset-bottom) + 74px);z-index:30;display:none;align-items:center;gap:6px;height:46px;padding:0 18px 0 12px;border:0;border-radius:23px;background:#E0AE4A;color:#1c1405;font:900 15px Nunito,system-ui;box-shadow:0 4px 14px rgba(0,0,0,.4);cursor:pointer}
 #ctr .ld{position:absolute;inset:0;background:#0F1E3D;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;font:400 21px 'Lilita One',system-ui}#ctr .ld small{font:700 14px Nunito,system-ui;color:#b9cadb}
 @media(orientation:landscape){#ctr .sh{left:auto;top:0;width:min(400px,46vw);border-radius:0;padding-top:calc(env(safe-area-inset-top) + 62px)}#ctr .bd{max-height:none;height:calc(100% - 50px)}#ctr .ct{right:min(400px,46vw)}#ctr .lb{right:min(400px,46vw)}}
 @media(prefers-reduced-motion:no-preference){#ctr .sh{transition:transform .25s ease-out}}`;document.head.appendChild(st);}
 function ui(){let u=$('#ctr');if(u)return u;u=document.createElement('div');u.id='ctr';document.body.insertBefore(u,$('#modal'));
-  u.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.ctr;if(!a){if(b.dataset.sact!=null){setActive(+b.dataset.sact);if(CTR.zone==='piste'){rebuildPreview();}else if(CTR.zone!=='ecurie')setHorses();CTR.pan=0;sheet();return;}appClick(e);return;}
-    const [k,v]=a.split(':');if(k==='zone')goZone(v);else if(k==='piste')goZone('piste',v);else if(k==='go')goZone(v);else if(k==='page'){CTR.pass=1;close(1);appTab=v;show('setup');renderApp();}else if(k==='retour'){if(CTR.zone!=='vue'){goZone('vue');CTR.t=9;}else{close(1);appTab='accueil';show('setup');renderApp();}}
-    else if(k==='balade'){const H=prof.horse,ca=careToday(H);if(!ca.balade)appClick(e);sheet();}});
+  u.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.ctr;if(!a){if(b.dataset.sact!=null){setActive(+b.dataset.sact);CTR.say=CTR.pm='';CTR.md=null;if(CTR.zone==='piste'){rebuildPreview();}else if(CTR.zone!=='ecurie')setHorses();else setMen();CTR.pan=0;sheet();return;}appClick(e);return;}
+    const [k,v]=a.split(':');if(vie(k,v))return;if(k==='zone')goZone(v);else if(k==='piste')goZone('piste',v);else if(k==='go')goZone(v);else if(k==='page'){CTR.from={tab:v,zone:CTR.zone,talk:CTR.talk};CTR.pass=1;close(1);appTab=v;show('setup');renderApp();}else if(k==='retour'){if(CTR.game)endGame();else if(CTR.talk){if(CTR.q){CTR.q='';CTR.say='';}else{CTR.talk=null;CTR.say='';CTR.snap=1;}sheet();}else if(CTR.zone!=='vue'){const p=(NAV.pop()||'vue:'+CTR.trk).split(':');goZone(p[0],p[1],1);CTR.t=9;}else{NAV.length=0;close(1);appTab='accueil';show('setup');renderApp();}}});
   let D=null;u.addEventListener('pointerdown',e=>{if(e.target.closest('.sh,.ct,button'))return;D={x:e.clientX,y:e.clientY};try{u.setPointerCapture(e.pointerId);}catch(_){}});
-  u.addEventListener('pointermove',e=>{if(!D)return;const dx=e.clientX-D.x,dy=e.clientY-D.y;D.x=e.clientX;D.y=e.clientY;if(CTR.zone==='ecurie'){CTR.pan=Math.max(-24,Math.min(24,CTR.pan+dy*.02));const m=BX(Math.max(0,prof.active)).z;CTR.pan=Math.max(178.2-m,Math.min(198-m,CTR.pan));CTR.yaw=Math.max(-1,Math.min(1,CTR.yaw-dx*.005));}
+  u.addEventListener('pointermove',e=>{if(!D)return;const dx=e.clientX-D.x,dy=e.clientY-D.y;if(CTR.game&&CTR.game.k==='panse'){rub(e.clientX,e.clientY,D.x,D.y);D.x=e.clientX;D.y=e.clientY;return;}D.x=e.clientX;D.y=e.clientY;if(CTR.zone==='ecurie'){CTR.pan=Math.max(-24,Math.min(24,CTR.pan+dy*.02));const m=BX(Math.max(0,prof.active)).z;CTR.pan=Math.max(178.2-m,Math.min(198-m,CTR.pan));CTR.yaw=Math.max(-1,Math.min(1,CTR.yaw-dx*.005));}
     else{const lim=CTR.zone==='vue'?.9:CTR.zone==='sellerie'?1.2:9;CTR.yaw=Math.max(-lim,Math.min(lim,CTR.yaw-dx*.006));CTR.pit=Math.max(-.35,Math.min(.9,CTR.pit+dy*.004));}});
   const up=()=>{D=null;};u.addEventListener('pointerup',up);u.addEventListener('pointercancel',up);return u;}
 const btn=(a,t,s,c,d)=>`<button class="bt ${c||''}" ${a}${d?' disabled':''}>${t}${s?`<small>${s}</small>`:''}</button>`;
-function sheet(){const u=ui(),H=prof.horse,S=real(),z=CTR.zone,has=H&&!H.ph&&S.length,sl=has?sessionsLeft():0,ca=has?careToday(H):{},bd0=u.querySelector('.bd'),keep=bd0&&u.dataset.z===z+CTR.trk?bd0.scrollTop:0;u.dataset.z=z+CTR.trk;
+function sheet(){const u=ui(),H=prof.horse,S=real(),z=CTR.zone,has=H&&!H.ph&&S.length,sl=has?sessionsLeft():0,ca=has?careToday(H):{},bd0=u.querySelector('.bd'),keep=bd0&&u.dataset.z===z+CTR.trk+CTR.talk+CTR.q?bd0.scrollTop:0;u.dataset.z=z+CTR.trk+CTR.talk+CTR.q;
   const chips=S.length>1&&z!=='sellerie'?`<div class="hs">${S.map(h=>{const k=prof.stable.indexOf(h);return `<button class="${k===prof.active?'on':''}" data-sact="${k}"><i style="background:${(ROBES[h.robe]||ROBES[0]).c}"></i>${esc(h.name)}</button>`;}).join('')}</div>`:'';
   const hd=(a,b)=>`<div class="hd"><b>${a}</b><span>${b||''}</span></div>`,fr=has?freshOf(H):0,seT=`${Math.max(0,sl)} séance${sl>1?'s':''} aujourd’hui`;let h='';
-  if(!has)h=hd('Ton centre d’entraînement')+`<p>Les boxes sont prêts. Il ne manque que ton premier cheval.</p><div class="ac">${btn('data-create="1"','Créer mon poulain','','go')}${btn('data-ctr="page:marche"','Acheter un cheval')}</div>`;
-  else if(z==='vue')h=chips+hd(esc(H.name),`fraîcheur ${fr} %`)+`<div class="ac">${btn('data-ctr="piste:g"','L’entraîner',seT,'go')}${btn('data-ctr="zone:ecurie"','Voir son box',`${S.length} cheva${S.length>1?'ux':'l'} à l’écurie`)}${btn('data-ctr="page:saison"','Mes résultats')}${btn('data-ctr="page:marche"','Acheter, vendre')}</div>`;
+  if(has&&CTR.game)h=gameHtml();else if(has&&CTR.talk)h=chips+talkHtml(CTR.talk);else if(!has)h=hd('Ton centre d’entraînement')+`<p>Les boxes sont prêts. Il ne manque que ton premier cheval.</p><div class="ac">${btn('data-create="1"','Créer mon poulain','','go')}${btn('data-ctr="page:marche"','Acheter un cheval')}</div>`;
+  else if(z==='vue')h=chips+hd(esc(H.name),`fraîcheur ${fr} %`)+`<div class="ac">${btn('data-ctr="piste:g"','L’entraîner',seT,'go')}${btn('data-ctr="zone:ecurie"','Voir son box',`${S.length} cheva${S.length>1?'ux':'l'} à l’écurie`)}${btn('data-ctr="parler:lad"','Parler au lad','nourrir, panser, sortir')}${btn('data-ctr="parler:coach"','Parler à l’entraîneur','objectif, avis, séances')}${btn('data-ctr="page:saison"','Mes résultats')}${btn('data-ctr="page:marche"','Acheter, vendre')}</div>`;
   else if(z==='ecurie')h=chips+hd(esc(H.name),`${H.sex==='F'?'Jument':H.sex==='M'?'Mâle':'Hongre'} · ${ageTxt(H.ageM)}`)+`<div class="br">${[['Vitesse','vit'],['Endurance','end'],['Accélération','acc'],['Régularité','equ']].map(([n,k])=>`<div>${n}<em>${Math.round(H.st[k]||0)}</em><u><s style="width:${H.st[k]||0}%"></s></u></div>`).join('')}<div>Fraîcheur<em>${fr} %</em><u><s style="width:${fr}%;background:#E0AE4A"></s></u></div><div>Forme<em>${Math.round(H.forme)}</em><u><s style="width:${H.forme}%;background:#E0AE4A"></s></u></div></div>
-    <div class="ac">${btn('data-ctr="piste:g"','L’entraîner',seT,'go')}${btn('data-care="repas"','Le nourrir',ca.repas?'fait aujourd’hui':'forme +')}${btn('data-care="soins"','Le soigner',ca.soins?'fait aujourd’hui':'fraîcheur +')}${btn('data-ctr="page:carriere"','Sa fiche complète')}</div>`;
-  else if(z==='piste'){const ok=can('train');h=chips+`<div class="tk">${[['g','Grande piste, sable'],['f','Piste fibrée']].map(([k,n])=>`<button class="${CTR.trk===k?'on':''}" data-ctr="piste:${k}">${n}</button>`).join('')}</div>`+
+    <div class="ac">${btn('data-ctr="piste:g"','L’entraîner',seT,'go')}${btn('data-ctr="parler:lad"','Parler au lad','nourrir, soigner, sortir')}${btn('data-ctr="panse"','Le panser',ca.soins?'fait aujourd’hui':'fraîcheur +')}${btn('data-ctr="page:carriere"','Sa fiche complète')}</div>`;
+  else if(z==='piste'){const ok=can('train');const cs=conseil(H),cg=ok&&sl>0&&cs&&H.qualif!==false&&fr>=35;h=chips+bub('coach',coachTxt(H))+`<div class="ac" style="margin-bottom:12px">${cg?btn(`data-sess="${cs.id}"`,'Faire cette séance',`${cs.n}, 20 pièces`,'go'):''}${btn('data-ctr="parler:coach"','Lui donner une consigne','',cg?'':'go w2')}</div><h3 style="margin-bottom:8px">Toutes les séances</h3>`+`<div class="tk">${[['g','Grande piste, sable'],['f','Piste fibrée']].map(([k,n])=>`<button class="${CTR.trk===k?'on':''}" data-ctr="piste:${k}">${n}</button>`).join('')}</div>`+
       (HMG?'':`<div class="tk">${[['attele','Attelé'],['monte','Monté']].map(([k,n])=>`<button class="${(cfg.disc==='monte')===(k==='monte')?'on':''}" data-disc="${k}">${n}</button>`).join('')}</div>`)+
       (ok?'':`<p>L’entraînement chronométré se débloque à l’étape ${FEAT.train[0]} du parcours.</p>`)+
       (H.qualif===false&&CTR.trk==='g'?`<div class="se"><b>Qualification</b><small>2 000 m contre le chrono, essais illimités et gratuits.</small><span class="ob">à faire en ${fmt(qualifTime())}</span>${btn('data-qualif="1"','Tenter','gratuit','go')}</div>`:'')+
       (ok&&sl<=0?`<p>${esc(H.name)} a fait ses séances du jour. Il pourra retravailler demain.</p><div class="ac" style="margin-bottom:8px">${btn('data-adses="1"','+1 séance','avec une pub')}${btn('data-extra="1"','+1 séance','15 Fers d’or')}</div>`:'')+
       SESSIONS.filter(s=>SURFT[s.id]===CTR.trk).map(s=>{const t=targets(s),full=H.st[s.k]>=H.cap[s.k],rec=prof.rec&&prof.rec[s.id];return `<div class="se"><b>${s.n}</b><small>${full?'Son potentiel est atteint sur cette qualité.':`Travaille : ${STATN.find(x=>x[1]===s.k)[0].toLowerCase()} (${Math.round(H.st[s.k])}). ${s.d}`}</small><span class="ob">+1 en ${fmt(t.min)} · +3 en ${fmt(t.moy)} · +5 en ${fmt(t.crack)}${rec?` · record ${fmt(rec)}`:''}</span>${btn(`data-sess="${s.id}"`,'S’entraîner','20 pièces','go',!ok||sl<=0)}</div>`;}).join('');}
-  else if(z==='rond')h=chips+hd('Rond de détente',`forme ${Math.round(H.forme)} / 100`)+`<p>${ca.balade?`${esc(H.name)} a fait sa sortie du jour.`:`Une sortie au pas détend ${esc(H.name)} : forme +6, et il récupère mieux.`}</p><div class="ac">${btn('data-ctr="balade" data-care="balade"',ca.balade?'Sortie faite':'Le faire marcher','gratuit, une fois par jour','go w2',!!ca.balade)}</div>`;
-  else if(z==='paddock'){const w=restWeeks(H);h=chips+hd('Au paddock',`fraîcheur ${fr} %`)+`<p>${w?`${esc(H.name)} a encore besoin d’environ ${w} semaine${w>1?'s':''} de repos avant de recourir.`:`${esc(H.name)} est reposé, il peut courir.`} Un jour réel compte pour une semaine de repos.</p><div class="ac">${btn('data-care="soins"','Le soigner',ca.soins?'fait aujourd’hui':'fraîcheur +','go')}${btn('data-care="repas"','Le nourrir',ca.repas?'fait aujourd’hui':'forme +')}</div>`;}
+  else if(z==='rond')h=chips+bub('lad',CTR.pm||(ca.balade?`${esc(H.name)} a fait sa sortie du jour, mais on peut encore travailler pour le plaisir.`:`On le fait travailler à la longe ? Je te donne les indications, tu lui demandes la bonne allure.`))+`<div class="ac">${btn('data-ctr="longe"','Travailler à la longe',ca.balade?'pour le plaisir':'forme +6 à +10, fraîcheur +8','go w2')}${btn('data-ctr="parler:lad"','Parler au lad')}${btn('data-ctr="zone:paddock"','Le mettre au paddock')}</div>`;
+  else if(z==='paddock'){const w=restWeeks(H);h=chips+bub('lad',CTR.pm||(w?`Il lui faut encore environ ${w} semaine${w>1?'s':''} de repos. Ici, il est bien.`:`${esc(H.name)} est reposé. On s’en occupe un peu ?`))+`<div class="ac">${btn('data-ctr="fou"','Le laisser se dépenser',ca.balade?'pour le plaisir':'forme +6, fraîcheur +8',ca.balade?'':'go')}${btn('data-ctr="panse"','Le panser',ca.soins?'fait aujourd’hui':'fraîcheur +12, forme +2',ca.soins?'':'go')}${btn('data-ctr="appel"','L’appeler',ca.carotte?'il viendra te voir':'une carotte, forme +2')}${btn('data-ctr="parler:lad"','Parler au lad')}</div>`;}
   else h=hd('Sellerie')+`<p>${HMG?'La casaque de ton jockey et l’équipement de tête du cheval.':'La casaque, le sulky, la ferrure et les compétences.'}</p><div class="ac">${btn('data-ctr="page:boutique"','Casaque'+(HMG?'':' et sulky'),'','go')}${btn(`data-ctr="page:${HMG?'carriere':'ecurie'}"`,HMG?'Équipement de tête':'Ferrure, compétences')}</div>`;
-  u.innerHTML=`<div class="lb">${LBL.map(l=>`<button data-ctr="${l[0].includes(':')?l[0]:'zone:'+l[0]}">${l[1]}</button>`).join('')}</div><div class="ct"><button class="bk" data-ctr="retour" aria-label="Retour">${mgi('back',18)}</button><div><small>${esc((prof.ident&&prof.ident.ec)||'Mon écurie')}</small><b>${z==='vue'?'Centre d’entraînement':z==='piste'?['Grande piste','Piste fibrée'][+(CTR.trk==='f')]:ZN.find(x=>x[0]===z)[1]}</b></div><span class="co" aria-label="${mgN(prof.ecus)} pièces">🪙 ${mgN(prof.ecus)}</span></div>
-   <div class="sh"><div class="nv">${ZN.map(([k,n])=>`<button class="${k===z?'on':''}" data-ctr="zone:${k}">${n}</button>`).join('')}</div><div class="bd">${h}</div></div>`;
+  u.innerHTML=`<div class="lb">${LBL.map(l=>`<button data-ctr="${l[0].includes(':')?l[0]:'zone:'+l[0]}">${l[1]}</button>`).join('')}</div><div class="ct"><button class="bk" data-ctr="retour" aria-label="Retour">${mgi('back',18)}Retour</button><div><small>${esc((prof.ident&&prof.ident.ec)||'Mon écurie')}</small><b>${CTR.game?(CTR.game.k==='longe'?'Travail à la longe':'Pansage'):z==='vue'?'Centre d’entraînement':z==='piste'?['Grande piste','Piste fibrée'][+(CTR.trk==='f')]:ZN.find(x=>x[0]===z)[1]}</b></div><span class="co" aria-label="${mgN(prof.ecus)} pièces">🪙 ${mgN(prof.ecus)}</span></div>
+   ${CTR.game&&CTR.game.k==='panse'&&!CTR.game.end?`<div class="dst">${SPOT.map(()=>'<i></i>').join('')}</div>`:''}<div class="sh"><div class="nv"${CTR.game?' style="display:none"':''}>${ZN.map(([k,n])=>`<button class="${k===z?'on':''}" data-ctr="zone:${k}">${n}</button>`).join('')}</div><div class="bd">${h}</div></div>`;
   CTR.lb=u.querySelector('.lb');labels();const on=u.querySelector('.nv .on');if(on)on.scrollIntoView({block:'nearest',inline:'center'});const bd=u.querySelector('.bd');bd.scrollTop=keep;CTR.sh=por()?u.querySelector('.sh').offsetHeight/innerHeight:0;}
 
 function open(zone){if(CTR.on||CTR.opening)return;const u=ui();u.classList.add('on');$('#app').classList.add('hidden');
   const go=()=>{CTR.opening=0;if((appTab!=='ecurie5'&&appTab!=='ecurie')||mode!=='setup'){u.classList.remove('on');return;}
-    try{CTR.on=true;CTR.t=zone==='vue'?0:9;buildVenue(TRK[CTR.trk]);while(poleGroup.children.length)poleGroup.remove(poleGroup.children[0]);CTR.zone=zone||'vue';CTR.yaw=CTR.pit=CTR.pan=0;CTR.snap=1;document.body.classList.add('ctr');setHorses();sheet();}catch(e){fail(e);}};
+    try{CTR.on=true;CTR.t=zone==='vue'&&!CTR.seen?0:9;CTR.seen=1;buildVenue(TRK[CTR.trk]);while(poleGroup.children.length)poleGroup.remove(poleGroup.children[0]);CTR.zone=zone||'vue';CTR.game=CTR.md=null;CTR.talk=CTR.wt||null;CTR.wt=null;CTR.q=CTR.say=CTR.pm='';CTR.yaw=CTR.pit=CTR.pan=0;CTR.snap=1;document.body.classList.add('ctr');setHorses();sheet();loadMen();}catch(e){fail(e);}};
   const fail=e=>{console.warn('centre',e);CTR.opening=0;CTR.on=false;u.classList.remove('on');document.body.classList.remove('ctr');CTR.pass=1;$('#app').classList.remove('hidden');renderApp();};/* sans le modèle, l'ancienne page prend le relais */
   if(CTR.m&&HP.hipStrip){go();return;}CTR.opening=1;u.innerHTML='<div class="ld">Ouverture du centre…<small>On prépare les boxes et les pistes</small></div>';load().then(go,fail);}
-function close(back){if(!CTR.on)return;CTR.on=false;camera.clearViewOffset();clearHorses();document.body.classList.remove('ctr');const u=$('#ctr');if(u){u.classList.remove('on');u.innerHTML='';}CTR.lb=null;if(preview)preview.root.visible=true;if(back)rebuildPreview();}
-{const r0=renderApp;renderApp=function(){const t=appTab;if(t!=='ecurie5'&&t!=='ecurie')CTR.pass=0;
+function close(back){if(!CTR.on)return;CTR.on=false;CTR.game=null;camera.clearViewOffset();clearHorses();hideMen();if(CTR.lg)CTR.lg.visible=false;document.body.classList.remove('ctr');const u=$('#ctr');if(u){u.classList.remove('on');u.innerHTML='';}CTR.lb=null;if(preview)preview.root.visible=true;if(back)rebuildPreview();}
+/* sur les pages ouvertes depuis le centre, un bouton ramène à l'endroit exact qu'on a quitté */
+const bkB=document.createElement('button');bkB.id='ctrBk';bkB.innerHTML=mgi('back',18)+'Retour à l’écurie';document.body.appendChild(bkB);
+bkB.onclick=()=>{const f=CTR.from;CTR.from=null;bkB.style.display='none';CTR.pass=0;CTR.wt=f.talk;appTab='ecurie5';if(f.zone==='vue'){renderApp();return;}CTR.n=real().length;open(f.zone);};
+{const s0=show;show=function(x,...a){const r=s0(x,...a);if(x!=='setup')bkB.style.display='none';return r;};}
+{const r0=renderApp;renderApp=function(){const t=appTab;if(CTR.from&&t!==CTR.from.tab)CTR.from=null;bkB.style.display=CTR.from&&mode==='setup'?'flex':'none';if(t!=='ecurie5'&&t!=='ecurie')CTR.pass=0;
   if(mode==='setup'&&window.TM_DEV&&!CTR.pass&&(t==='ecurie5'||t==='ecurie')&&can('ecurie')){if(CTR.on){sheet();if(CTR.zone!=='piste'&&CTR.n!==real().length)setHorses();CTR.n=real().length;return;}CTR.n=real().length;open(t==='ecurie'?'piste':'vue');return;}
   if(CTR.on){close(1);show('setup');}return r0();};}
 /* la courte vidéo de l'ancien haras est remplacée par l'arrivée au centre */
