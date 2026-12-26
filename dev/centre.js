@@ -1,5 +1,5 @@
 
-{/* ================= CENTRE D'ENTRAÎNEMENT 3D (v101) =================
+{/* ================= CENTRE D'ENTRAÎNEMENT 3D (v102) =================
    Le centre modélisé par l'utilisateur (Blender) devient l'écurie de Trot Master et de Galop Master.
    Son modèle est aux mêmes coordonnées que le jeu : grande piste en sable (rayon 115 m) et piste fibrée (rayon 77,5 m).
    Les pistes et le sol sont dessinés par le jeu, le reste vient de dev/models/centre.glb.
@@ -101,7 +101,7 @@ const LBL=[['ecurie','Écuries',-42,8.5,187],['piste:g','Grande piste',40,2,122]
 const BX=k=>{const L=k<6;return {x:-42+(L?-2.75:2.75),z:187.1+10.64-3.9*(k%6),r:L?0:Math.PI,L};};/* la porte du box k */
 const real=()=>(prof.stable||[]).filter(h=>!h.ph);
 function clearHorses(){if(CTR.hs.length){for(const o of CTR.hs)scene.remove(o.hm.root);disposeHorses(CTR.hs.map(o=>o.hm));CTR.hs=[];}}
-function addHorse(h,k){const hm=bareHorse(h.robe||0);scene.add(hm.root);const o={hm,h:{speed:0,phase:k,cyc:k*.37%1},k,ph:k*1.7,id:h};CTR.hs.push(o);if(!WK.tab&&hm.root.userData.fb)try{bakeWalk(o);}catch(e){console.warn('marche',e);WK.tab=null;}return o;}
+function addHorse(h,k){const hm=bareHorse(h.robe||0);scene.add(hm.root);const o={hm,h:{speed:0,phase:k,cyc:k*.37%1},k,ph:k*1.7,id:h};CTR.hs.push(o);if(!WK.tab&&hm.root.userData.fb)try{bakeWalk(o);}catch(e){console.warn('marche',e);WK.tab=null;}try{halter(o);}catch(e){console.warn('licol',e);}return o;}
 function setHorses(){clearHorses();if(CTR.lg)CTR.lg.visible=false;if(!HA)return;setMen();const S=prof.stable||[],a=prof.active;
   if(CTR.zone==='ecurie')S.forEach((h,k)=>{if(h.ph||k>11)return;const o=addHorse(h,k),b=BX(k);o.hm.root.position.set(b.x,.06,b.z);o.hm.root.rotation.y=b.r;});
   else if(CTR.zone==='rond'&&S[a]&&!S[a].ph)addHorse(S[a],0);
@@ -140,7 +140,7 @@ CTR.t+=dt;if(!preview)rebuildPreview();
   setFov(S.f,dt,true);
   if(preview&&CTR.zone!=='piste'){preview.root.visible=false;preview.root.position.set(CTR.look.x,0,CTR.look.z);}
   const t=CTR.t;for(const o of CTR.hs){const hm=o.hm,a=o.k===prof.active;
-    if(CTR.zone==='rond'&&WK.tab){tickRond(o,dt);relax(o,dt,0);continue;}if(CTR.zone==='paddock'&&WK.tab){tickPaddock(o,dt,a);const p=CTR.md&&CTR.md.k==='appel'&&CTR.md.ok,g=CTR.game;relax(o,dt,a?(o.gz&&!g&&CTR.md.k==='libre'):Math.sin(t*.22+o.ph)>-.4);if(a&&p&&MEN.lad)o.gz=0;continue;}
+    if(CTR.zone==='rond'&&WK.tab){tickRond(o,dt);relax(o,dt,0);longe(o);continue;}if(CTR.zone==='paddock'&&WK.tab){tickPaddock(o,dt,a);const p=CTR.md&&CTR.md.k==='appel'&&CTR.md.ok,g=CTR.game;relax(o,dt,a?(o.gz&&!g&&CTR.md.k==='libre'):Math.sin(t*.22+o.ph)>-.4);if(a&&p&&MEN.lad)o.gz=0;continue;}
     if(CTR.zone==='rond'){o.h.speed=1.7;const w=t*1.7/12;hm.root.position.set(-102+Math.cos(w)*12,.05,162.5+Math.sin(w)*12);hm.root.rotation.y=-w-Math.PI/2;}
     if(CTR.zone==='ecurie'){const b=BX(o.k),s=b.L?1:-1;o.u=(o.u||0)+((a?1:0)-(o.u||0))*Math.min(1,dt*2.4);hm.root.position.x=b.x+s*.75*o.u;const E=CTR.ecu&&CTR.ecu[0];if(E&&E.doors[o.k])E.doors[o.k].rotation.y=(b.L?1:-1)*1.75*o.u;}
     animHorse(hm,o.h,dt);
@@ -244,15 +244,37 @@ function tickPaddock(o,dt,act){const r=o.hm.root,M=CTR.md||(CTR.md={k:'libre',t:
   /* il marche, s'arrête brouter un moment, repart */
   const c=M.t%24;o.gz=c>16&&c<23?1:0;steer(o,dt,p[0],p[1],c>15?0:1.55);}
 function tickRond(o,dt){const g=CTR.game,al=g&&g.k==='longe'?g.al:CTR.rg||'pas',vt=al==='trot'?4:al==='pas'?1.55:0;gait(o,dt,vt);o.w0=(o.w0==null?.6:o.w0)+o.v*dt/RL;const w=o.w0,r=o.hm.root;r.position.set(RD[0]+Math.cos(w)*RL,.05,RD[1]+Math.sin(w)*RL);r.rotation.y=-w-Math.PI/2;
-  const m=MEN.lad;if(m&&m.root.visible){m.root.rotation.y=Math.atan2(Math.cos(w+.08),Math.sin(w+.08));
-    if(!CTR.lg){const t=CTR.lg=dynTube(14,.012,new THREE.MeshBasicMaterial({color:0xcdbf9a}));scene.add(t);}CTR.lg.visible=true;
-    const L=r.userData.fb&&r.userData.fb.list;if(L){r.updateMatrixWorld(true);m.root.updateMatrixWorld(true);const A=new V3().setFromMatrixPosition(m.B.LeftHand.matrixWorld),Z=new V3().setFromMatrixPosition(L[73].matrixWorld).lerp(new V3().setFromMatrixPosition(L[74].matrixWorld),.6),P=[];for(let i=0;i<=8;i++){const k=i/8,q=A.clone().lerp(Z,k);q.y-=.55*4*k*(1-k)*.5;P.push(q);}dynTubeSet(CTR.lg,P);}}}
+  const m=MEN.lad;if(m&&m.root.visible){m.root.rotation.y=Math.atan2(Math.cos(w+.08),Math.sin(w+.08));}}
+/* la longe se place en dernier, quand la tête a pris sa position */
+function longe(o){const m=MEN.lad,r=o.hm.root;if(m&&m.root.visible){if(!CTR.lg){const t=CTR.lg=dynTube(14,.012,new THREE.MeshBasicMaterial({color:0xcdbf9a}));scene.add(t);}CTR.lg.visible=true;
+    const L=r.userData.fb&&r.userData.fb.list;if(L){r.updateMatrixWorld(true);m.root.updateMatrixWorld(true);const A=new V3().setFromMatrixPosition(m.B.LeftHand.matrixWorld),Z=o.lc?o.lc.localToWorld(new V3(0,-.024,0)):new V3().setFromMatrixPosition(L[74].matrixWorld),P=[];for(let i=0;i<=8;i++){const k=i/8,q=A.clone().lerp(Z,k);q.y-=.55*4*k*(1-k)*.5;P.push(q);}dynTubeSet(CTR.lg,P);}}}
 /* encolure basse et souple au pas, tête au sol quand il broute */
 const NK={A:[-.15,-.11,-.07,-.03,-.14],Z:[-1.75,-.35,-.1,0,.6],B:[-.1,-.09,-.06,-.02,-.24]};
 function relax(o,dt,gz,box){const L=o.hm.root.userData.fb&&o.hm.root.userData.fb.list;if(!L)return;o.gk=(o.gk||0)+((gz?1:0)-(o.gk||0))*Math.min(1,dt*1.1);const g=o.gk*o.gk*(3-2*o.gk),k=o.tr?.35:1,t=CTR.t,n=.05*Math.sin(t*1.1+o.ph),S=box?NK.B:NK.A,yw=(box?.07:.035)*Math.sin(t*.45+o.ph*2)*(1-g*.6);
   const an=j=>S[j]*k*(1-g)+NK.Z[j]*g+(j===4?n*.6:n*.12)*(1-g)+g*.05*Math.sin(t*2.1+o.ph)*(j===4?1:.1);
   neckMove(o,()=>[76,77,78,79].forEach((i,j)=>{rotB(L[i],WK.ax[i],an(j));rotB(L[i],WK.ax['y'+i],yw);}));rotB(L[48],WK.ax[48],an(4));rotB(L[48],WK.ax.y48,yw);}
 window.__nk=NK;
+
+/* ---------- licol : sangles posées sur la forme réelle de la tête, anneau sous le menton pour la longe ---------- */
+const LC={};
+function halterGeo(){if(LC.g)return LC;const g=HA.body,P=g.attributes.position,I=g.attributes.skinIndex,W=g.attributes.skinWeight,X=g.index,hd=new Set([48,49,51,57,73,74,79,80]),ok=new Uint8Array(P.count),T=[];
+  for(let i=0;i<P.count;i++){let b=0,w=0;for(let k=0;k<4;k++){const x=W.getComponent(i,k);if(x>w){w=x;b=I.getComponent(i,k);}}ok[i]=hd.has(b)?1:0;}
+  const n=X?X.count:P.count,at=i=>X?X.getX(i):i,V=i=>[P.getX(i),P.getY(i),P.getZ(i)];for(let i=0;i<n;i+=3){const a=at(i),b=at(i+1),c=at(i+2);if(ok[a]&&ok[b]&&ok[c])T.push([V(a),V(b),V(c)]);}
+  const pos=[],idx=[],strip=(C,D,closed)=>{const s=pos.length/3;C.forEach((c,i)=>{for(const k of [-1,1])pos.push(c[0]+D[i][0]*k,c[1]+D[i][1]*k,c[2]+D[i][2]*k);});const m=C.length;for(let i=0;i<(closed?m:m-1);i++){const a=s+i*2,b=s+((i+1)%m)*2;idx.push(a,b,a+1,b,b+1,a+1);}};
+  /* sangle fermée autour de la tête, dans le plan qui passe par p0 (dessus) et p1 (dessous) */
+  const ring=(p0,p1,w)=>{const L=Math.hypot(p1[0]-p0[0],p1[1]-p0[1]),d=[(p1[0]-p0[0])/L,(p1[1]-p0[1])/L],nn=[-d[1],d[0]],N=40,R=new Array(N).fill(0),f=v=>(v[0]-p0[0])*nn[0]+(v[1]-p0[1])*nn[1],put=(s,z)=>{if(s<-.05||s>L+.05)return;const a=Math.atan2(z,s-L/2),r=Math.hypot(z,s-L/2),k=((Math.round(a/(2*Math.PI)*N)%N)+N)%N;R[k]=Math.max(R[k],r);};
+    for(const t of T){const h=t.map(f);for(let i=0;i<3;i++){const j=(i+1)%3;if(h[i]*h[j]<0){const u=h[i]/(h[i]-h[j]),q=[0,1,2].map(k=>t[i][k]+(t[j][k]-t[i][k])*u);put((q[0]-p0[0])*d[0]+(q[1]-p0[1])*d[1],q[2]);}}}
+    for(let q=0;q<N;q++)for(let i=0;i<N;i++)if(!R[i])R[i]=(R[(i+1)%N]&&R[(i+N-1)%N])?(R[(i+1)%N]+R[(i+N-1)%N])/2:R[(i+1)%N]||R[(i+N-1)%N];
+    const S=R.map((r,i)=>Math.max(r,(R[(i+1)%N]+R[(i+N-1)%N])/2)+.007);
+    const C=S.map((r,i)=>{const a=i/N*2*Math.PI,s=L/2+Math.cos(a)*r;return [p0[0]+d[0]*s,p0[1]+d[1]*s,Math.sin(a)*r];});strip(C,C.map(()=>[nn[0]*w,nn[1]*w,0]),true);return C;};
+  const side=(x,y,s)=>{let z=0;for(const [a,b,c] of T){const D=(b[1]-c[1])*(a[0]-c[0])+(c[0]-b[0])*(a[1]-c[1]);if(Math.abs(D)<1e-10)continue;const u=((b[1]-c[1])*(x-c[0])+(c[0]-b[0])*(y-c[1]))/D,v=((c[1]-a[1])*(x-c[0])+(a[0]-c[0])*(y-c[1]))/D,w=1-u-v;if(u<0||v<0||w<0)continue;z=Math.max(z,s*(u*a[2]+v*b[2]+w*c[2]));}return s*(z+.007);};
+  const NB=ring(LC_P.n0,LC_P.n1,.013),CR=ring(LC_P.c0,LC_P.c1,.012),hw=[LC_P.a[0]-LC_P.b[0],LC_P.a[1]-LC_P.b[1]],hl=Math.hypot(...hw);
+  for(const s of [-1,1]){const C=[];for(let i=0;i<=12;i++){const k=i/12,x=LC_P.a[0]+(LC_P.b[0]-LC_P.a[0])*k,y=LC_P.a[1]+(LC_P.b[1]-LC_P.a[1])*k;C.push([x,y,side(x,y,s)]);}strip(C,C.map(()=>[-hw[1]/hl*.012,hw[0]/hl*.012,0]));}
+  const lo=C=>C.reduce((a,b)=>b[1]<a[1]?b:a),b0=lo(CR),b1=lo(NB),U=[];for(let i=0;i<=8;i++){const k=i/8;U.push([b0[0]+(b1[0]-b0[0])*k,b0[1]+(b1[1]-b0[1])*k-.012*Math.sin(Math.PI*k),0]);}strip(U,U.map(()=>[0,0,.011]));
+  const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.BufferAttribute(new Float32Array(pos),3));G.setIndex(idx);G.computeVertexNormals();LC.g=G;LC.p=new V3(b1[0],b1[1]-.03,0);LC.tg=new THREE.TorusGeometry(.024,.005,8,18);LC.m=new THREE.MeshLambertMaterial({color:0x0c2549,side:THREE.DoubleSide});LC.mm=new THREE.MeshLambertMaterial({color:0xc9a54c});return LC;}
+const LC_P={n0:[.955,1.985],n1:[.83,1.785],c0:[.635,2.24],c1:[.665,1.83],a:[.65,2.03],b:[.892,1.885]};
+function halter(o){const hm=o.hm,fb=hm.root.userData.fb;if(!fb)return;const h=halterGeo(),b=fb.list[49];let sk=null;hm.root.traverse(x=>{if(!sk&&x.isSkinnedMesh)sk=x;});if(!sk)return;const g=new THREE.Group();g.matrixAutoUpdate=false;g.matrix.copy(sk.skeleton.boneInverses[49]);
+  const s=new THREE.Mesh(h.g,h.m),r=new THREE.Mesh(h.tg,h.mm);s.castShadow=true;r.position.copy(h.p);g.add(s,r);b.add(g);o.lc=r;}
 
 /* ---------- activités ---------- */
 const ORD={arret:['Arrête-le','À l’arrêt'],pas:['Remets-le au pas','Au pas'],trot:['Fais-le trotter','Au trot']};
