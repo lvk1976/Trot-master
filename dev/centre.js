@@ -144,10 +144,7 @@ CTR.t+=dt;if(!preview)rebuildPreview();
     if(CTR.zone==='rond'){o.h.speed=1.7;const w=t*1.7/12;hm.root.position.set(-102+Math.cos(w)*12,.05,162.5+Math.sin(w)*12);hm.root.rotation.y=-w-Math.PI/2;}
     if(CTR.zone==='ecurie'){const b=BX(o.k),s=b.L?1:-1;o.u=(o.u||0)+((a?1:0)-(o.u||0))*Math.min(1,dt*2.4);hm.root.position.x=b.x+s*.75*o.u;const E=CTR.ecu&&CTR.ecu[0];if(E&&E.doors[o.k])E.doors[o.k].rotation.y=(b.L?1:-1)*1.75*o.u;}
     animHorse(hm,o.h,dt);
-    /* encolure : il regarde autour de lui dans son box, il broute au paddock */
-    if(CTR.zone!=='rond'){if(!o.nk){o.nk=[];hm.root.traverse(b=>{if(b.isBone&&/^bn (neck [1-4]|head)$/.test(b.name))o.nk.push([b,b.quaternion.clone()]);});}
-      const gz=CTR.zone==='paddock',up=gz?.5+.5*Math.tanh(4*Math.sin(t*.22+o.ph+(a?2.2:0))):0,Z=[.55,.42,.3,.2,-.25],n=.05*Math.sin(t*1.1+o.ph),q=hm.root.getWorldQuaternion(new THREE.Quaternion());hm.root.updateMatrixWorld(true);
-      o.nk.forEach(([b,q0],i)=>{b.quaternion.copy(q0);turn(b,q,0,0,1,gz?-Z[i]*(1-up)+(up?n*.3:0)+(1-up)*.06*Math.sin(t*2.1+o.ph)*(i===4?1:.2):n*(i===4?1.4:.35)-.05);turn(b,q,0,1,0,(gz?.03:.09)*Math.sin(t*.45+o.ph*2)+(a&&!gz?.0:0));b.updateMatrixWorld(true);});}}
+if(WK.tab)relax(o,dt,0,1);/* au box, il regarde autour de lui */}
   tickMen(dt);if(CTR.game){if(CTR.game.k==='longe')tickLonge(dt);else spots();}labels();};}
 const _ax=new V3(),_qa=new THREE.Quaternion(),_qb=new THREE.Quaternion();
 /* tourne un os autour d'un axe du cheval (x avant, y haut, z côté) */
@@ -186,14 +183,18 @@ function bakeWalk(o){const F=HMETA.fbx,L=o.hm.root.userData.fb.list,r=o.hm.root,
         const D=a11*a22-a12*a12,lx=(a22*rx-a12*ry)/D,ly=(a11*ry-a12*rx)/D;for(let i=0;i<n-1;i++)a[i]+=Math.max(-.2,Math.min(.2,d[i]+w[i]*(jc[i][0]*lx+jc[i][1]*ly)));}
       let A=0;for(let i=0;i<n-1;i++){out[k*n+i]=a[i];A+=a[i];}out[k*n+n-1]=roll-A;}
     return out;});
-  WK.bk=[3,76,77,78,79,49,11,12,13,14];for(const i of WK.bk){WK.ax['y'+i]=ax(i,0,1,0);WK.ax[i]=ax(i,0,0,1);WK.ax['x'+i]=ax(i,1,0,0);}}
+  WK.bk=[3,76,77,78,79,48,11,12,13,14];for(const i of WK.bk){WK.ax['y'+i]=ax(i,0,1,0);WK.ax[i]=ax(i,0,0,1);WK.ax['x'+i]=ax(i,1,0,0);}}
 const _wq=new THREE.Quaternion();
 const rotB=(b,ax,an)=>{_wq.setFromAxisAngle(ax,an);b.quaternion.premultiply(_wq);};
+/* la tête (os 48, avec mâchoire et yeux) n'est pas attachée à l'encolure dans ce modèle : quand l'encolure bouge, on emmène la tête avec */
+const _n1=new THREE.Matrix4(),_n2=new THREE.Matrix4(),_n3=new THREE.Matrix4();
+function neckMove(o,fn){const L=o.hm.root.userData.fb.list,ne=L[80],hg=L[48],P=hg.parent;ne.updateWorldMatrix(true,false);_n1.copy(ne.matrixWorld).invert();fn(L);ne.updateWorldMatrix(true,false);_n2.copy(ne.matrixWorld).multiply(_n1);
+  P.updateWorldMatrix(true,false);_n1.compose(hg.position,hg.quaternion,hg.scale);_n3.copy(P.matrixWorld).invert().multiply(_n2).multiply(P.matrixWorld).multiply(_n1);_n3.decompose(hg.position,hg.quaternion,hg.scale);}
 /* à appeler après animHorse(…, vitesse 0) ; w = 0 à l'arrêt, 1 en pleine marche ; v en m/s */
 function walkPose(o,dt,v,w,nk){if(!WK.tab)return;const L=o.hm.root.userData.fb.list,N=WK.N;o.wc=((o.wc==null?o.k*.31:o.wc)+dt*v/WK.D)%1;if(w<.002)return;
   WK.legs.forEach((g,m)=>{const n=g.b.length,x=((o.wc-g.off+1)%1)*N,i=Math.floor(x)%N,j=(i+1)%N,t=x-Math.floor(x),T=WK.tab[m];g.b.forEach((b,k)=>rotB(L[b],WK.ax[b],(T[i*n+k]*(1-t)+T[j*n+k]*t)*w));});
   const c=o.wc*Math.PI*2,no=Math.sin(2*c+1.1);/* encolure en balancier, deux fois par foulée ; dos et queue souples */
-  if(nk!==0){for(const [b,k] of [[76,.035],[77,.03],[78,.025],[79,.02],[49,-.045]])rotB(L[b],WK.ax[b],k*no*w);rotB(L[76],WK.ax['y76'],.03*Math.sin(c)*w);}
+  if(nk!==0){neckMove(o,()=>{for(const [b,k] of [[76,.03],[77,.025],[78,.02],[79,.015]])rotB(L[b],WK.ax[b],k*no*w);rotB(L[76],WK.ax['y76'],.03*Math.sin(c)*w);});rotB(L[48],WK.ax[48],-.05*no*w);}
   for(const [b,k] of [[11,.05],[12,.06],[13,.07],[14,.07]])rotB(L[b],WK.ax['x'+b],k*Math.sin(c-.6)*w);}
 
 /* ---------- lad et entraîneur : même personnage que le jockey, retexturé (dev/tex/lad.jpg, coach.jpg) ---------- */
@@ -245,10 +246,13 @@ function tickPaddock(o,dt,act){const r=o.hm.root,M=CTR.md||(CTR.md={k:'libre',t:
 function tickRond(o,dt){const g=CTR.game,al=g&&g.k==='longe'?g.al:CTR.rg||'pas',vt=al==='trot'?4:al==='pas'?1.55:0;gait(o,dt,vt);o.w0=(o.w0==null?.6:o.w0)+o.v*dt/RL;const w=o.w0,r=o.hm.root;r.position.set(RD[0]+Math.cos(w)*RL,.05,RD[1]+Math.sin(w)*RL);r.rotation.y=-w-Math.PI/2;
   const m=MEN.lad;if(m&&m.root.visible){m.root.rotation.y=Math.atan2(Math.cos(w+.08),Math.sin(w+.08));
     if(!CTR.lg){const t=CTR.lg=dynTube(14,.012,new THREE.MeshBasicMaterial({color:0xcdbf9a}));scene.add(t);}CTR.lg.visible=true;
-    const L=r.userData.fb&&r.userData.fb.list;if(L){r.updateMatrixWorld(true);m.root.updateMatrixWorld(true);const A=new V3().setFromMatrixPosition(m.B.LeftHand.matrixWorld),Z=new V3().setFromMatrixPosition(L[73].matrixWorld),P=[];for(let i=0;i<=8;i++){const k=i/8,q=A.clone().lerp(Z,k);q.y-=.55*4*k*(1-k)*.5;P.push(q);}dynTubeSet(CTR.lg,P);}}}
+    const L=r.userData.fb&&r.userData.fb.list;if(L){r.updateMatrixWorld(true);m.root.updateMatrixWorld(true);const A=new V3().setFromMatrixPosition(m.B.LeftHand.matrixWorld),Z=new V3().setFromMatrixPosition(L[73].matrixWorld).lerp(new V3().setFromMatrixPosition(L[74].matrixWorld),.6),P=[];for(let i=0;i<=8;i++){const k=i/8,q=A.clone().lerp(Z,k);q.y-=.55*4*k*(1-k)*.5;P.push(q);}dynTubeSet(CTR.lg,P);}}}
 /* encolure basse et souple au pas, tête au sol quand il broute */
-function relax(o,dt,gz){const L=o.hm.root.userData.fb&&o.hm.root.userData.fb.list;if(!L)return;o.gk=(o.gk||0)+((gz?1:0)-(o.gk||0))*Math.min(1,dt*1.1);const g=o.gk,k=o.tr?.35:1,t=CTR.t,n=.05*Math.sin(t*1.1+o.ph);
-  const A=[-.25,-.2,-.14,-.08,-.22],Z=[-.6,-.47,-.34,-.24,.2];[76,77,78,79,49].forEach((i,j)=>{rotB(L[i],WK.ax[i],A[j]*k*(1-g)+Z[j]*g+(j===4?n*.6:n*.12)*(1-g)+g*.05*Math.sin(t*2.1+o.ph)*(j===4?1:.2));rotB(L[i],WK.ax['y'+i],.035*Math.sin(t*.45+o.ph*2)*(1-g*.6));});}
+const NK={A:[-.15,-.11,-.07,-.03,-.14],Z:[-1.75,-.35,-.1,0,.6],B:[-.1,-.09,-.06,-.02,-.24]};
+function relax(o,dt,gz,box){const L=o.hm.root.userData.fb&&o.hm.root.userData.fb.list;if(!L)return;o.gk=(o.gk||0)+((gz?1:0)-(o.gk||0))*Math.min(1,dt*1.1);const g=o.gk*o.gk*(3-2*o.gk),k=o.tr?.35:1,t=CTR.t,n=.05*Math.sin(t*1.1+o.ph),S=box?NK.B:NK.A,yw=(box?.07:.035)*Math.sin(t*.45+o.ph*2)*(1-g*.6);
+  const an=j=>S[j]*k*(1-g)+NK.Z[j]*g+(j===4?n*.6:n*.12)*(1-g)+g*.05*Math.sin(t*2.1+o.ph)*(j===4?1:.1);
+  neckMove(o,()=>[76,77,78,79].forEach((i,j)=>{rotB(L[i],WK.ax[i],an(j));rotB(L[i],WK.ax['y'+i],yw);}));rotB(L[48],WK.ax[48],an(4));rotB(L[48],WK.ax.y48,yw);}
+window.__nk=NK;
 
 /* ---------- activités ---------- */
 const ORD={arret:['Arrête-le','À l’arrêt'],pas:['Remets-le au pas','Au pas'],trot:['Fais-le trotter','Au trot']};
