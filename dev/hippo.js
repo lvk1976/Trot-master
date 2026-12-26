@@ -28,7 +28,7 @@ const HDEF=[
  hv('montdemarsan','Mont-de-Marsan',{st:420,tu:580,run:350,right:true,tw:20,obst:true,gt:['plat','haies','steeple'],pines:150,dist:{plat:[1400,1600,2000,2400],haies:[3500,3600],steeple:[3700,4000]},info:'Les Grands Pins · herbe, corde à droite, 2 000 m'}),
  hv('pau','Pau',{st:620,tu:505,run:400,right:true,dual:1,obst:true,gt:['haies','steeple'],pines:24,dist:{haies:[3500,3800],steeple:[3500,3700,4200]},info:'Pont-Long · obstacle sur herbe, corde à droite, au pied des Pyrénées'}),
  hv('paup','Pau',{st:620,tu:505,run:400,right:true,tw:22,surf:'psf',dual:1,pines:24,hip:'pau',grp:'pau',dist:{plat:[1300,1600,2000,2400]},info:'Pont-Long · PSF, corde à droite, 2 250 m'}),
- hv('pornichet','Pornichet',{st:330,tu:384,run:260,tw:22,surf:'psf',pines:70,dist:{plat:[1100,1700,2100,2400]},info:'Côte d’Amour · PSF, corde à gauche, 1 430 m'}),
+ hv('pornichetg','Pornichet',{hip:'pornichet',grp:'pornichetg',st:330,tu:384,run:260,tw:22,surf:'psf',pines:70,dist:{plat:[1100,1700,2100,2400]},info:'Côte d’Amour · PSF, corde à gauche, 1 430 m'}),
  hv('borely','Marseille-Borély',{st:440,tu:360,run:400,tw:22,sea:true,grass:HM,dist:{plat:[1400,1800,2000,2600]},info:'Herbe · corde à gauche, entre le château et la mer'}),
  hv('vivaux','Marseille-Pont-de-Vivaux',{st:300,tu:288,run:250,tw:20,surf:'psf',pines:26,grass:HM,dist:{plat:[1500,1800,2100,2700]},info:'Pont-de-Vivaux · PSF, corde à gauche, en pleine ville'}),
  hv('compiegne','Compiègne',{st:670,tu:430,run:600,tw:28,obst:true,gt:['plat','haies','steeple'],el:[[0,0],[600,-8],[1300,-6],[2200,0]],dist:{plat:[1400,1600,2000,2400],haies:[3600,3800],steeple:[3800,4100]},info:'Le Putois · herbe, corde à gauche, en lisière de forêt'}),
@@ -38,7 +38,7 @@ const HDEF=[
 const HGV={};for(const v of HDEF)HGV[v.id]=v;
 galVDefs=()=>HGV;
 /* ordre d'affichage : la liste de référence, puis Enghien */
-const HLIST=[['longchamp'],['chantilly','chantillyp'],['deauville','deauvillep'],['auteuil'],['saintcloud'],['cagnesg','cagnesp'],['pau','paup'],['compiegne'],['fontainebleau'],['nantesg'],['bordeauxg'],['montdemarsan'],['pornichet'],['borely'],['vivaux'],['enghieng']];
+const HLIST=[['longchamp'],['chantilly','chantillyp'],['deauville','deauvillep'],['auteuil'],['saintcloud'],['cagnesg','cagnesp'],['pau','paup'],['compiegne'],['fontainebleau'],['nantesg'],['bordeauxg'],['montdemarsan'],['pornichetg'],['borely'],['vivaux'],['enghieng']];
 
 /* poteau à la bonne distance du dernier tournant */
 {const t0=trackInfo;trackInfo=function(V){const had=V&&V._ti,o=t0(V);if(!had&&V&&V.run&&o)o.F=V.right?V.st-V.run:V.run;return o;};}
