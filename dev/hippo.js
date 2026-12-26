@@ -181,7 +181,7 @@ const DECOR={
  chantilly:{b(K){hipBase(K,'belle',{bg:'#efe7d3',flags:['#1d3f7a','#ffffff','#d9b24a']});K.put('ecuries',-430,64,DIR*8,1);OAKB(K);hipTrees(K,MOBILE?8:16,'oak',[Math.min(K.X(-600),K.X(-300)),Math.max(K.X(-600),K.X(-300)),K.zs+100,K.zs+140],16,24);}},
  deauville:{b(K){hipBase(K,'normand',{bg:'#f6efe0',fg:'#4b2f1c',flags:['#c8102e','#ffffff','#1d4f91']});for(let i=0;i<5;i++)K.put('longere',K.e0-120-i*34,34+(i%2)*14,rnd(-12,12),1);K.put('normand',K.e1+190,70,-DIR*12,.62);for(let i=0;i<4;i++)K.put('longere',K.e1+110+i*30,90,180,1.1);OAKB(K);hipTrees(K,MOBILE?10:20,'oak',[-420,420,-R0*.55,R0*.4,34],7,10);}},
  cagnes:{pano:'azur',b(K){hipBase(K,'moderne',{off:24,flags:['#1d6fb8','#ffffff','#e5b53a']});
-   const z=-(R0+TRACK_W+250);K.abs('marina',470,z,-6,1.05,0);hipTown(K,['imm2','imm1','imm3'],[-560,560,K.zs+112,K.zs+215],46,44);hipTown(K,['imm3','bastide'],[-700,-430,-160,K.zs+60],58,58);
+   const z=-(R0+TRACK_W+250);K.abs('marina',500,z,-6,.88,0);hipTown(K,['imm2','imm1','imm3'],[-560,560,K.zs+112,K.zs+215],46,44);hipTown(K,['imm3','bastide'],[-700,-430,-160,K.zs+60],58,58);
    hipTrees(K,MOBILE?16:30,'pin',[-480,480,K.zs+66,K.zs+104],9,14);}},
  auteuil:{b(K){hipBase(K,'belle',{off:19,bg:'#f3ecd9',flags:['#1f5b3a','#ffffff','#a3203a']});K.put('belle',K.e0-80,24,0,.8);K.abs('eiffel',-330,-(R0+TRACK_W+520),20,1.05,-3);OAKB(K);hipTrees(K,MOBILE?10:18,'oak',[-200,200,-R0*.5,R0*.35,40],9,13);}},
  saintcloud:{b(K){hipBase(K,'moderne',{off:22,flags:['#7a1f2b','#ffffff','#1d3f7a']});hipTown(K,['imm3','imm1','imm2'],[-520,520,K.zs+135,K.zs+230],52,46);OAKB(K);hipTrees(K,MOBILE?10:20,'oak',[-260,260,-R0*.5,R0*.35,40],8,13);}},
@@ -240,7 +240,9 @@ function hipTrack(V){const psf=V.surf==='psf';let trk=null,vg=null,road=null;
 const HSURF=V=>V.surf==='psf'?'PSF':'HERBE',HNAME=V=>V.n;
 /* le départ doit tomber dans une ligne droite, avec un peu de place devant */
 function hipOkD(V,D){if(V.track)return true;const L=2*(V.st+V.tu),run=V.run||(V.right?V.st-trackInfo(V).F:trackInfo(V).F),r=((D%L)+L)%L,ro=V.st-run;return (r>60&&r<=run-0)||(r>=run+V.tu+90&&r<=run+V.tu+V.st-8)||(r>=L-ro+90);}
-function hipDist(V,t){const d=(V.dist&&V.dist[t])||(t==='plat'?[1600,2000,2400]:t==='haies'?[3500,3700]:[3700,4100]);const ok=d.filter(D=>hipOkD(V,D));return ok.length>=2||(t!=='plat'&&ok.length)?ok:d;}
+function hipDist(V,t){const d=(V.dist&&V.dist[t])||(t==='plat'?[1600,2000,2400]:t==='haies'?[3500,3700]:[3700,4100]);if(V.track)return d;
+  /* nos pistes n'ont pas les prolongements des vraies : une distance qui ferait partir dans un tournant est remplacée par la distance ronde la plus proche qui part en ligne droite */
+  const o=new Set();for(const D of d){let b=D;for(let k=0;k<=7&&!hipOkD(V,b);k++)b=hipOkD(V,D+k*100)?D+k*100:hipOkD(V,D-k*100)&&D-k*100>=1000?D-k*100:b;o.add(b);}return [...o].sort((a,b)=>a-b);}
 const HOURS=['05','35','15','50','25'];
 /* une réunion : 5 courses, sur les deux pistes quand il y en a deux */
 function hipMeet(ids,dn,ri){const R=seeded(dn*7919+13+ids[0].length*131+ids[0].charCodeAt(0)*17+ids[0].charCodeAt(2)),pick=a=>a[Math.floor(R()*a.length)],V=venueById(ids[0]),opts=[];
@@ -248,9 +250,9 @@ function hipMeet(ids,dn,ri){const R=seeded(dn*7919+13+ids[0].length*131+ids[0].c
   const L=[];for(let i=0;i<5;i++){const [v,t]=opts[i%opts.length],x=venueById(v),D=pick(v==='longchamp'?[1600,2000,2100,2400,2500,3000]:hipDist(x,t)),nP=t==='plat'?pick([8,9,10,11,12,14]):pick([8,9,10,11,12]);
     L.push({v,t,D,nP,n:pick(GAL_PRIX),h:`${13+ri+Math.floor(i*.6)}h${HOURS[i]}`,horse:pick(GAL_NAMES)});}
   return {v:ids[0],V,L,ids};}
-galDay=function(dn){/* trois réunions par jour, une d'obstacle ; tout le monde passe en huit jours */
+galDay=function(dn){/* trois réunions par jour, une d'obstacle ; tout le monde passe en neuf jours */
   const P=HLIST.filter(i=>!venueById(i[0]).obst),O=HLIST.filter(i=>venueById(i[0]).obst);
-  return [hipMeet(P[dn%P.length],dn,0),hipMeet(O[(dn*3+1)%O.length],dn,1),hipMeet(P[(dn+3)%P.length],dn,2)];};
+  return [hipMeet(P[dn%P.length],dn,0),hipMeet(O[(dn*2+1)%O.length],dn,1),hipMeet(P[(dn+3)%P.length],dn,2)];};
 galTodaySub=()=>{try{return galDay(dayNum(today())).map(x=>x.V.n).join(' · ')+' · herbe et PSF';}catch(e){return 'Plat, haies et steeple-chase';}};
 const HR={},HUI={all:false,v:null};
 const hipImg=id=>`dev/img/hip/${id}.jpg?v=1`;
@@ -271,6 +273,6 @@ galLaunch=function(s){galPQ();const x=HR[s],[v,t,D,nP,k]=s.split('|'),V=venueByI
   cfg.v4T=`${x.n} · ${V.n} · ${mgN(+D)} m · ${GAL_TN[t]}`;saveCfg();openPartants();};
 {const g0=galSub;galSub=function(F){return g0(F)+(VENUE&&VENUE.galop?(VENUE.surf==='psf'?' · PSF':' · herbe'):'');};}
 {const p0=venuePhoto;venuePhoto=function(v){return HGV[v]?hipImg(HLIST.find(i=>i.includes(v))[0]):p0(v);};}
-window.__hip={DC,TF,DECOR,HLIST,hipOkD,hipMeet};
+window.__hip={DC,hipOkD,hipDist};
 try{GAL_VER='v97';}catch(e){}
 }
