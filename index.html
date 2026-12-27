@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Trot Master"><meta property="og:type" content="website"><meta property="og:title" content="Trot Master — version de test"><meta property="og:description" content="Course • Stratégie • Passion. Pilote ton trotteur, de Montmirail au Prix d’Amérique. Clique et joue, sans téléchargement."><meta property="og:image" content="https://lvk1976.github.io/Trot-master/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:url" content="https://lvk1976.github.io/Trot-master/"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://lvk1976.github.io/Trot-master/og.jpg"><meta name="description" content="Course • Stratégie • Passion. Le jeu de trot attelé et monté."><title>Trot Master</title><meta http-equiv="Cache-Control" content="no-cache"><script>window.TM_BUILD='20261214151419';(function(){function nv(cb){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(j){if(j&&j.v&&j.v!==window.TM_BUILD)cb(j.v);}).catch(function(){});}catch(e){}}function go(v){var u=new URL(location.href);if(u.searchParams.get('v')===v)return;u.searchParams.set('v',v);location.replace(u.toString());}nv(go);document.addEventListener('visibilitychange',function(){if(document.hidden)return;nv(function(v){if(document.getElementById('tmUpd'))return;var b=document.createElement('button');b.id='tmUpd';b.textContent='🔄 Nouvelle version du jeu : touche pour mettre à jour';b.style.cssText='position:fixed;left:50%;top:calc(8px + env(safe-area-inset-top));transform:translateX(-50%);z-index:9999;background:#f2be3c;color:#1a1205;border:0;border-radius:20px;padding:9px 16px;font:800 13px system-ui;box-shadow:0 4px 14px rgba(0,0,0,.4)';b.onclick=function(){go(v);};document.body.appendChild(b);});});})();</script>
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Trot Master"><meta property="og:type" content="website"><meta property="og:title" content="Trot Master — version de test"><meta property="og:description" content="Course • Stratégie • Passion. Pilote ton trotteur, de Montmirail au Prix d’Amérique. Clique et joue, sans téléchargement."><meta property="og:image" content="https://lvk1976.github.io/Trot-master/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:url" content="https://lvk1976.github.io/Trot-master/"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://lvk1976.github.io/Trot-master/og.jpg"><meta name="description" content="Course • Stratégie • Passion. Le jeu de trot attelé et monté."><title>Trot Master</title><meta http-equiv="Cache-Control" content="no-cache"><script>window.TM_BUILD='20261227163000';(function(){function nv(cb){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(j){if(j&&j.v&&j.v!==window.TM_BUILD)cb(j.v);}).catch(function(){});}catch(e){}}function go(v){var u=new URL(location.href);if(u.searchParams.get('v')===v)return;u.searchParams.set('v',v);location.replace(u.toString());}nv(go);document.addEventListener('visibilitychange',function(){if(document.hidden)return;nv(function(v){if(document.getElementById('tmUpd'))return;var b=document.createElement('button');b.id='tmUpd';b.textContent='🔄 Nouvelle version du jeu : touche pour mettre à jour';b.style.cssText='position:fixed;left:50%;top:calc(8px + env(safe-area-inset-top));transform:translateX(-50%);z-index:9999;background:#f2be3c;color:#1a1205;border:0;border-radius:20px;padding:9px 16px;font:800 13px system-ui;box-shadow:0 4px 14px rgba(0,0,0,.4)';b.onclick=function(){go(v);};document.body.appendChild(b);});});})();</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" crossorigin="anonymous"></script>
 <script src="assets/human_data.js?v=1"></script>
 <script src="assets/jockey_data.js?v=1"></script>
@@ -14,8 +14,8 @@
 <script src="assets/legends.js?v=2"></script>
 <script src="assets/pda_history.js?v=9"></script>
 <script src="assets/pdc_history.js?v=1"></script>
-<script src="assets/i18n.js?v=24"></script>
-<script src="assets/gp_history.js?v=2"></script>
+<script src="assets/i18n.js?v=25"></script>
+<script src="assets/gp_history.js?v=3"></script>
 <style>
 :root{--acc:#f2c14e;--green:#3fbf74;--red:#e5533d;--glass:rgba(12,18,15,.72);--line:rgba(255,255,255,.14)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -1615,9 +1615,16 @@ setInterval(()=>{const e=document.getElementById('wlegT');if(!e)return;const W=w
 const RGP={pda:{n:'Prix d’Amérique',ic:'🎖️',data:window.PDA||[],fee:500,purse:8000,desc:'Vincennes, 2 700 m, départ volté : n° 1 à 9 en première ligne, 10 à 18 en seconde.'},
   pdf:{n:'Prix de France',ic:'⚡',data:window.PDF||[],fee:400,purse:6000,desc:'Vincennes, 2 100 m (la « Speed Race »), départ à l’autostart : n° 1 à 9 en première ligne, les suivants en seconde.'},
   pdc:{n:'Prix de Cornulier',ic:'🏇',disc:'monte',data:window.PDC||[],fee:500,purse:8000,desc:'Vincennes, 2 700 m, trot monté, départ volté : le championnat du monde du trot monté.'},
-  pdp:{n:'Prix de Paris',ic:'🏔️',data:window.PDP||[],fee:400,purse:6000,desc:'Vincennes, 4 150 m (le « Marathon », deux montées), départ volté. Placement exact des lignes à vérifier selon les éditions.'}};
+  pdp:{n:'Prix de Paris',ic:'🏔️',data:window.PDP||[],fee:400,purse:6000,desc:'Vincennes, 4 150 m (le « Marathon », deux montées), départ volté. Placement exact des lignes à vérifier selon les éditions.'},
+  tdb:{n:'Prix Ténor de Baune',ic:'🎁',fete:1,data:window.TDB||[],fee:0,purse:3000,desc:'Vincennes, 2 700 m, départ volté, réservé aux 5 ans.'},
+  bbn:{n:'Prix du Bourbonnais',ic:'🎁',fete:1,data:window.BBN||[],fee:0,purse:3000,desc:'Vincennes, 2 850 m, départ volté.'},
+  bre:{n:'Prix de Bretagne',ic:'🎁',fete:1,data:window.BRE||[],fee:0,purse:3000,desc:'Vincennes, 2 700 m, départ volté.'},
+  bou:{n:'Prix de Bourgogne',ic:'🎁',fete:1,data:window.BOU||[],fee:0,purse:3000,desc:'Vincennes, 2 100 m, départ à l’autostart. Édition 2025 : celle de cet hiver se court le 3 janvier 2027.'}};
+// cadeau de fin d'année : grands prix du meeting d'hiver avec leurs vrais partants, gratuits et ouverts à tous jusqu'au 31 décembre 2026 inclus
+const FETE_K=['tdb','bou','bbn','bre'],FETE_END=new Date(2027,0,1).getTime(),feteOn=()=>Date.now()<FETE_END,gpOk=k=>!!RGP[k]&&(!RGP[k].fete||feteOn());
+const feteCard=()=>feteOn()?`<button class="netcard" data-gp="tdb"><i>🎁</i><div><b>GRANDS PRIX OFFERTS</b><small>Ténor de Baune, Bourgogne, Bourbonnais, Bretagne</small><small>Vrais partants · engagement gratuit · jusqu’au 31 décembre</small></div><em>JOUER</em></button>`:'';
 let PDA=RGP.pda.data,PDA_FEE=500,PDA_PURSE=8000,GPK='pda';const pdaByY=y=>PDA.find(e=>e.y===+y);
-function gpSet(k){GPK=RGP[k]?k:'pda';const g=RGP[GPK];PDA=g.data;PDA_FEE=g.fee;PDA_PURSE=g.purse;}
+function gpSet(k){GPK=gpOk(k)?k:'pda';const g=RGP[GPK];PDA=g.data;PDA_FEE=g.fee;PDA_PURSE=g.purse;}
 const gpName=()=>RGP[GPK].n,gpWK=y=>GPK==='pda'?String(y):GPK+y;
 function pdaRanks(E){ // rang « de valeur » de chaque partant, tiré de l'arrivée réelle (DAI et places inconnues placés au milieu)
   const N=E.r.length,placed=E.r.filter(x=>typeof x[2]==='number').length,unk=E.r.filter(x=>x[2]==null);
@@ -5870,8 +5877,8 @@ function hipMissing(i){if(i===0||prof.film)return [];if(!prof.allUnl){const need
   if(prof.lastUnl===today())out.push('Un seul nouvel hippodrome par jour : reviens demain');
   return out;}
 const hipOpen=i=>prof.unl.includes(HIPPO_PATH[i].v),hipLvl=i=>2*i+1;
-const hipNext=i=>!hipOpen(i)&&(i===0||hipOpen(i-1));
-function checkUnlocks(){const out=[];HIPPO_PATH.forEach((H,i)=>{if(!hipOpen(i)&&(i===0||hipOpen(i-1))&&!hipMissing(i).length){prof.unl.push(H.v);prof.lastUnl=today();out.push(venueById(H.v).n);}});if(out.length)saveCfg();return out;}
+const hipNext=i=>!hipOpen(i)&&(i===0||!prof.allUnl||hipOpen(i-1));
+function checkUnlocks(){const out=[];HIPPO_PATH.forEach((H,i)=>{if(hipNext(i)&&!hipMissing(i).length){prof.unl.push(H.v);prof.lastUnl=today();out.push(venueById(H.v).n);}});if(out.length)saveCfg();return out;}
 function nextGoal(){const i=HIPPO_PATH.findIndex((H,j)=>!hipOpen(j));if(i<0){const n=rankNext();return n?`Rang ${RANKS[n.r]} : ${n.miss.join(' · ')}`:'Tu as tout débloqué !';}
   const m=hipMissing(i);return `${venueById(HIPPO_PATH[i].v).n} : ${m.join(' · ')||'prêt à débloquer'}`;}
 // note de conduite (0-100): récompense la maîtrise, pas seulement la victoire
@@ -5906,9 +5913,15 @@ const AGEC=[['2 et 3 ans',24,47],['3 et 4 ans',36,59],['Tous âges',24,143],['4 
 function ageGroup(m){return m<36?['2 ans',24,35]:m<48?['3 ans',36,47]:m<60?['4 ans',48,59]:m<120?['5 à 9 ans',60,119]:['10 ans et plus',120,143];}
 const YOUNG=h=>h.ageM<60;
 function musique(h){const L=(h.hist||[]).slice(0,10);if(!L.length)return '';let out=[],yr=null;for(const x of L){const y=(x.d||'').slice(2,4);if(yr!==null&&y&&y!==yr)out.push('('+yr+')');yr=y;out.push((x.rk==='DQ'?'D':x.rk>=10?'0':String(x.rk))+(x.di||'a'));}return out.join(' ');}
-function calendarToday(star,H){H=H||prof.horse;const g=ageGroup(H?H.ageM:60),gi=['2 ans','3 ans','4 ans','5 à 9 ans','10 ans et plus'].indexOf(g[0]);const t=today(),R=seeded(dayNum(t)*13+star+gi*101),out=[],pv=prof.unl.slice();
+/* hippodromes du jour pour les chevaux de l'écurie : Vincennes chaque jour pendant le meeting d'hiver, les réunions du calendrier réel, puis ceux débloqués
+   (Carrière et étapes gagnées du parcours, sauf pistes en herbe hors saison). Avant : prof.unl seul, donc Laval uniquement jusqu'à l'étape 38. */
+function dayPool(dn,R){const [m,d]=md(dn),win=inP(m,d,[10,29],[3,6]),ok=v=>{const V=VENUES.find(x=>x.id===v);return V&&(V.surf!=='herbe'||(m>=4&&m<=10));};
+  const o=[...new Set([...dayVenues(dn),...prof.unl,...PATHV.slice(0,pathS().cur).map(P=>P.id)])].filter(v=>v!=='paris'&&ok(v));
+  for(let i=o.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[o[i],o[j]]=[o[j],o[i]];}
+  return win||prof.unl.includes('paris')||dayVenues(dn).includes('paris')?['paris',...o.slice(0,4)]:o.slice(0,5);}
+function calendarToday(star,H){H=H||prof.horse;const g=ageGroup(H?H.ageM:60),gi=['2 ans','3 ans','4 ans','5 à 9 ans','10 ans et plus'].indexOf(g[0]);const t=today(),R=seeded(dayNum(t)*13+star+gi*101),out=[],pv=dayPool(dayNum(t),R);
   const P=[[0,0],[1200,3000],[3500,8000],[9000,20000],[22000,50000],[55000,120000]][star];
-  for(let i=0;i<5;i++){const v=pv[Math.floor(R()*pv.length)],V=venueById(v)||VENUES[0],disc=R()<0.72?'attele':'monte',o0=venueDistances(V,disc),o1=o0.filter(x=>x.D<=(gi===0?2200:gi===1?2700:1e9)),opts=o1.length?o1:o0.slice(0,1),pk=opts[Math.floor(R()*opts.length)];
+  for(let i=0;i<5;i++){const v=pv[i%pv.length],V=venueById(v)||VENUES[0],disc=R()<0.72?'attele':'monte',o0=venueDistances(V,disc),o1=o0.filter(x=>x.D<=(gi===0?2200:gi===1?2700:1e9)),opts=o1.length?o1:o0.slice(0,1),pk=opts[Math.floor(R()*opts.length)];
     const ac=gi>=3&&i===4?['Tous âges',24,143]:g,purse=Math.round((P[0]+R()*(P[1]-P[0]))/100)*100*(gi===0?0.6:gi===1?0.75:gi===2?0.9:1);
     out.push({id:t+'s'+star+'g'+gi+i,n:'Prix '+PRIXN[Math.floor(R()*PRIXN.length)],v,D:pk.D,start:pk.start,disc,star,purse:Math.round(purse/100)*100,fee:Math.round(purse*0.1/10)*10,age:ac});}
   return out;}
@@ -6103,7 +6116,7 @@ function calCard(r){const V2=venueById(r.v),bl=calBlock(prof.horse,r),won=(prof.
    ${won?'<span class="tag">🏆 Gagnée</span>':prof.horse.raced[r.id]?'<span class="tag">Déjà courue</span>':r.days>CAL_OPEN?`<span class="tag">${calWhen(r)}</span>`:`<button class="go${bl?' lock':''}" data-calgo="${r.cal}">${bl||'PARTICIPER'}</button>`}</div>`;}
 function renderApp(){
   fixMoney();
-  {const GATE={cash:'carr',hippos:'carr',courses:'cal',carriere:'ecurie',marche:'ecurie',ecurie:'train',grandsprix:'compet',pantheon:'compet',gps:'compet',pda:'compet'};const g=GATE[appTab];if(g&&!can(g)){toastApp(`🔒 ${FEAT[g][1]} : se débloque après l’étape ${FEAT[g][0]} du parcours`);appTab='accueil';}}
+  {const GATE={cash:'carr',hippos:'carr',courses:'cal',carriere:'ecurie',marche:'ecurie',ecurie:'train',grandsprix:'compet',pantheon:'compet',gps:'compet',pda:'compet'};const g=appTab==='pda'&&gpOk(cfg.gpK)&&RGP[cfg.gpK].fete?null:GATE[appTab];if(g&&!can(g)){toastApp(`🔒 ${FEAT[g][1]} : se débloque après l’étape ${FEAT[g][0]} du parcours`);appTab='accueil';}}
   if(!prof.ident&&appTab!=='titre'&&!modalKind){setTimeout(()=>{if(!prof.ident&&!modalKind)openModal('ident');},300);}
   else if(prof.needCreate&&can('ecurie')&&appTab!=='titre'&&!modalKind&&!window._ncOpen){window._ncOpen=1;setTimeout(()=>{if(!modalKind)openCreate();},500);}
   gpSet(cfg.gpK||'pda');
@@ -6123,6 +6136,7 @@ function renderApp(){
       <b>TROT</b><span>MASTER</span><small>COURSE • STRATÉGIE • PASSION</small></div>
      <div class="ttl-sp"></div>
      ${!prof.tutoSeen&&!prof.ident?`<button class="ttl-play" data-tuto="play">▶ JOUER</button>`:`<button class="ttl-play" data-t="${prof.allUnl?'accueil':'parcours'}">▶ JOUER</button>`}
+     ${feteOn()?'<button class="ttl-tuto" data-gp="tdb" style="background:linear-gradient(120deg,#a3162c,#4a1060);border-color:#ffd257;color:#fff;font-size:15px;padding:11px 18px;margin-bottom:10px">🎁 Grands prix offerts jusqu’au 31 décembre</button>':''}
      <button class="ttl-tuto" data-tuto="1">❓ Découvrir le jeu en 1 minute</button>
      <div class="ttl-bar"><button data-t="classement"><i>🏆</i>Classements</button><button data-t="recomp"><i>🎁</i>Récompenses${dailyN?`<u>${dailyN}</u>`:''}</button><button data-t="boutique"><i>🛒</i>Boutique</button><button data-t="infos"><i>ℹ️</i>Infos</button></div></div>`;
   }else if(appTab==='accueil'){
@@ -6140,6 +6154,7 @@ function renderApp(){
       ${won?'<button class="go lock" data-t="courses">🏆 Gagnée · voir le calendrier</button>':raced?'<button class="go lock" data-t="courses">Déjà courue · calendrier</button>':`<button class="go${bl?' lock':''}" data-calgo="${R.cal}">${bl?bl:'PARTICIPER ›'}</button>`}</div>`}
     ${(()=>{const W=weekLeg();if(!W||!can('wleg'))return '';const ok=prof.wlegW===W.wk;return `<div class="wleg"><div class="wi">🏛️</div><div class="wt"><small>Légende de la semaine</small><b>${esc(W.l.n)}</b><span>${ok?'✅ Défi remporté · nouvelle légende dans ':'⏳ Plus que '}<u id="wlegT">${cdTxt(W.end-Date.now())}</u></span></div><button class="${ok?'done':''}" data-wleg="${W.l.id}">${ok?'REJOUER':'DÉFI ›'}</button></div>`;})()}
     ${TOUR_ON?`<button class="netcard tourcard" data-tourgo="1"><i>🏆</i><div><b>${TOUR.name.toUpperCase()}</b><small>Version test · 10 étapes + finale · une course officielle par étape</small></div><em>OUVRIR</em></button>`:''}
+    ${feteCard()}
     <button class="netcard" data-netgo="1"><i>🏁</i><div><b>MULTIJOUEUR</b><small>Vincennes · 3 salons : 1 609 m, 2 100 m, 2 700 m · départ auto au bout de 40 s</small></div><em>JOUER</em></button>
     <div class="hsec">Modes de jeu</div>
     <div class="hcards">
@@ -6248,7 +6263,7 @@ function renderApp(){
       ${['pda','pdf','pdc','pdp'].map(k=>{const g=RGP[k],ys=g.data.map(e=>e.y).sort(),won=g.data.filter(e=>(prof.pdaW||{})[k==='pda'?String(e.y):k+e.y]).length;return `<button data-gp="${k}"><i>${g.ic}</i><div><b>Revivre le ${g.n}</b><small>Les vrais partants, édition par édition (${ys[0]}–${ys.slice(-1)[0]}). Choisis ton cheval et réécris l’histoire. ${won}/${g.data.length} gagnés.`}).join('</small></div></button>\n')}</small></div></button>
     </div>`;
   }else if(appTab==='pda'){const W=prof.pdaW||{},sel=cfg.pdaY,G0=RGP[GPK];
-    h=`<div class="seg" style="margin-bottom:10px">${['pda','pdf','pdc','pdp'].map(k=>`<button class="${GPK===k?'on':''}" data-gp="${k}">${RGP[k].ic} ${RGP[k].n.replace('Prix d’','').replace('Prix de ','')}</button>`).join('')}</div><h3>${G0.ic} Revivre le ${G0.n}</h3><p class="note">${G0.desc} Choisis une édition, puis le cheval que tu veux mener parmi les vrais partants. Le vrai vainqueur est le favori. Engagement ${PDA_FEE} pièces, allocation ${PDA_PURSE.toLocaleString('fr-FR')}.</p>`+
+    h=`<div class="seg" style="margin-bottom:10px">${(G0.fete?FETE_K:['pda','pdf','pdc','pdp']).map(k=>`<button class="${GPK===k?'on':''}" data-gp="${k}">${G0.fete?'':RGP[k].ic+' '}${RGP[k].n.replace('Prix d’','').replace(/^Prix (de |du )?/,'')}</button>`).join('')}</div><h3>${G0.ic} Revivre le ${G0.n}</h3><p class="note">${G0.desc} Choisis une édition, puis le cheval que tu veux mener parmi les vrais partants. Le vrai vainqueur est le favori. ${G0.fete?'🎁 Engagement offert jusqu’au 31 décembre':`Engagement ${PDA_FEE} pièces`}, allocation ${PDA_PURSE.toLocaleString('fr-FR')}.</p>`+
     PDA.map(E=>{const win=E.r.find(x=>x[2]===1),open=+sel===E.y,rk=pdaRanks(E);
       return `<div class="hcard" style="margin-bottom:8px"><button class="gbtn${open?' y':''}" style="font-size:15px;width:100%" data-pday="${E.y}">${E.y} · vainqueur ${esc(win?win[1]:'?')} · ${E.r.length} partants${W[gpWK(E.y)]?' · ✅ '+esc(W[gpWK(E.y)]):''}</button>
       ${open?`<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px">${E.r.map((x,i)=>{const c=NUMC[x[0]]||NUMC[3],res=x[2]==='DAI'?'DAI':x[2]==null?'—':x[2]+(x[2]===1?'er':'e');
@@ -6263,7 +6278,7 @@ function renderApp(){
   }else if(appTab==='hippos'){checkUnlocks();
     h=`<h3>Hippodromes</h3><p class="note">Un parcours de 10 hippodromes français à débloquer par ton rang de driver, tes courses, tes podiums, tes victoires et ton capital (sans paiement direct). Parcours ludique, pas un classement officiel.</p>
     ${HIPPO_PATH.map((H,i)=>{const V2=venueById(H.v),op=hipOpen(i),miss=op?[]:hipMissing(i);return `<div class="hip${op?'':' lock'}"><img src="assets/hip_${H.v}.jpg" alt="" loading="lazy"><div class="hp1"><b>${i+1}. ${V2.n}</b><small>${V2.info}</small>
-      <small>${op?'✅ Débloqué':(i>0&&!hipOpen(i-1)?'🔒 Débloque d’abord le précédent':'🔒 Il manque : '+miss.join(' · '))}</small></div></div>`;}).join('')}
+      <small>${op?'✅ Débloqué':(i>0&&prof.allUnl&&!hipOpen(i-1)?'🔒 Débloque d’abord le précédent':'🔒 Il manque : '+miss.join(' · '))}</small></div></div>`;}).join('')}
     <p class="note">Le circuit international (Solvalla, Meadowlands, Agnano, Mons, Bjerke) arrivera ensuite pour les meilleurs drivers.</p>`;
   }else if(appTab==='cash'){
     checkUnlocks();const all=pilotTable(),pos=all.findIndex(x=>x&&x.me)+1,aid=prof.ecus<CASH_LEVELS[0].mise&&(prof.aidDay!==today());
@@ -6356,7 +6371,7 @@ function renderApp(){
     <h4>Calendrier du jour · ${ageGroup(H.ageM)[0]} · ${'★'.repeat(SH)} ${STARS[SH]}</h4>${YOUNG(H)?`<p class="note" style="margin:-2px 0 8px">Jusqu’à 4 ans, ${esc(H.name)} court contre des chevaux de son âge et se forge une musique. À 5 ans, il pourra courir en Carrière (courses des 5 à 9 ans). Vise aussi les Critériums de Vincennes de son âge dans l’onglet Courses.</p>`:''}
     ${cal.map(r=>{const V2=venueById(r.v),bl=raceBlock(H,r);return `<div class="crace"><div class="cr1"><b>${r.n}</b><small>${FLAG[V2.cc]} ${V2.n} · ${r.D.toLocaleString('fr-FR')} m · ${r.disc==='monte'?'monté':'attelé'} · ${r.age[0]}</small></div>
       <div class="cr2"><span>Allocation <b>${r.purse.toLocaleString('fr-FR')}</b></span><span>Engagement <b>${r.fee.toLocaleString('fr-FR')}</b></span><button ${bl?'disabled':''} data-crace="${r.id}">${bl||'S’ENGAGER'}</button></div></div>`;}).join('')}
-    <p class="note">Courses de la catégorie de ton cheval, sur les hippodromes que tu as débloqués. Gains répartis sur les 8 places (35 % au 1er … 2 % au 8e). Chaque course coûte 35 à 50 points de fraîcheur selon la distance et l’effort ; il en récupère environ 12 par semaine, plus avec les soins. 1 jour réel = 1 semaine de jeu.</p>
+    <p class="note">Courses de la catégorie de ton cheval, sur les hippodromes du jour et ceux que tu as débloqués. Gains répartis sur les 8 places (35 % au 1er … 2 % au 8e). Chaque course coûte 35 à 50 points de fraîcheur selon la distance et l’effort ; il en récupère environ 12 par semaine, plus avec les soins. 1 jour réel = 1 semaine de jeu.</p>
     ${H.hist&&H.hist.length?`<h4>Dernières courses de ${esc(H.name)}</h4><table class="lb">${H.hist.slice(0,6).map(x=>`<tr><td>${x.rk==='DQ'?'DQ':x.rk+'e'}</td><td>${esc(x.n)} · ${venueById(x.v).n}</td><td>+${x.g}</td></tr>`).join('')}</table>`:''}
     <div class="row2b"><button class="sec-btn" data-go="marche">🏪 Marché aux chevaux</button><button class="sec-btn" data-free="1">🏁 Course libre</button></div>`;
   }else if(appTab==='marche'){
@@ -6469,7 +6484,7 @@ function appClick(e){
   else if(d.pday){cfg.pdaY=+cfg.pdaY===+d.pday?null:+d.pday;}
   else if(d.pdapick){const [y,nm]=d.pdapick.split(':').map(Number);if(!prof.film){if(prof.ecus<PDA_FEE){toastApp(`Engagement : ${PDA_FEE} pièces nécessaires`);return;}prof.ecus-=PDA_FEE;}
     cfg.mode='pda';cfg.pdaY=y;cfg.pdaNum=nm;cfg.cRace=null;saveCfg();renderApp();openPartants();return;}
-  else if(d.gp){cfg.gpK=d.gp;gpSet(d.gp);cfg.pdaY=null;appTab='pda';saveCfg();}
+  else if(d.gp&&RGP[d.gp]){cfg.gpK=d.gp;gpSet(d.gp);cfg.pdaY=PDA.length===1?PDA[0].y:null;appTab='pda';saveCfg();}
 else if(d.go){appTab=d.go;}
   else if(d.mode){cfg.mode=d.mode;appTab='jouer';}
   else if(d.mode2){cfg.mode=d.mode2;}
@@ -6535,7 +6550,7 @@ function openPartants(){if(prof.horse&&prof.horse.ph&&!['driver','pda','legende'
   {const mx=maxRunners(F.V,F.start),cur=F.entries.length,rc=[];$('#pNrun').innerHTML=(F.nSel?`<span>Partants</span>`+NRUN_OPTS.filter(v=>v<=mx).map(v=>`<button class="${v===cur?'on':''}" data-nrun="${v}">${v}</button>`).join(''):'')+(rc.length?`<div style="flex-basis:100%;font-size:12px;font-weight:800;color:#ffd257">⚑ Second échelon : ${rc.map(e=>`n° ${e.num||F.entries.indexOf(e)+1} (${e.recul} m)`).join(', ')}</div>`:'');}
   $('#pSub').textContent=`${F.D.toLocaleString('fr-FR')} m · ${F.start==='volte'?'départ volté':'autostart'} · ${F.disc==='monte'?'trot monté':'trot attelé'}${` · ${F.entries.length} partants (1 joueur, ${F.entries.length-1} IA)`}${F.cRace?` · ${'★'.repeat(F.cRace.star)} · Allocation ${F.cRace.purse.toLocaleString('fr-FR')} · engagement ${F.cRace.fee.toLocaleString('fr-FR')}`:F.mode==='driver'&&F.pathI!=null?` · engagement ${pathFee(F.pathI).toLocaleString('fr-FR')} · 1er ${Math.round(pathFee(F.pathI)*2*nMult(F.entries.length)).toLocaleString('fr-FR')} (×${String(nMult(F.entries.length)).replace('.',',')} pour ${F.entries.length} partants)`:F.mode==='driver'?` · Allocation ${Math.round(CASH_LEVELS[F.lv].prix*CASH_DIFF[F.di==null?1:F.di].k).toLocaleString('fr-FR')} · engagement ${CASH_LEVELS[F.lv].mise.toLocaleString('fr-FR')}`:F.mode==='gp'?` · engagement ${GPS.find(g=>g.id===F.gp).fee} pièces`:''}`;
   $('#pList').innerHTML=F.entries.map((e,i)=>ficheProg(e,i,F)).join('');
-  if(F.mode==='pda'){const me=F.entries[F.pnum-1];$('#pSub').textContent=`${gpName()} · Vincennes · ${F.D.toLocaleString('fr-FR')} m · départ ${F.start==='volte'?'volté':'à l’autostart'} · ${F.entries.length} partants réels · engagement ${PDA_FEE} · allocation ${PDA_PURSE.toLocaleString('fr-FR')} · ton cheval : n° ${me.num}, ${me.fav}e chance`;}
+  if(F.mode==='pda'){const me=F.entries[F.pnum-1];$('#pSub').textContent=`${gpName()} · Vincennes · ${F.D.toLocaleString('fr-FR')} m · départ ${F.start==='volte'?'volté':'à l’autostart'} · ${F.entries.length} partants réels · engagement ${PDA_FEE||'offert'} · allocation ${PDA_PURSE.toLocaleString('fr-FR')} · ton cheval : n° ${me.num}, ${me.fav}e chance`;}
   if(F.mode==='legende'){const me=F.entries[F.pnum-1];$('#pSub').textContent=`Vincennes · ${F.D.toLocaleString('fr-FR')} m · départ volté · ${F.disc==='monte'?'trot monté':'trot attelé'} · 8 légendes · engagement ${LEG_FEE} · allocation ${LEG_PURSE.toLocaleString('fr-FR')} · ta légende : ${me.fav}e chance`;}
   renderStrat();$('#partants').classList.remove('hidden');$('#partants').scrollTop=0;
 }
@@ -6809,7 +6824,7 @@ function showResults(){
       if(pay===0&&(F.fee||0)>0)G.adRefund=F.fee;}
       gain.push(`<span class="${net>=0?'up':'dn'}">${CL.mise?`Engagement −${CL.mise} · `:''}Gain +${pay}${prime?` · Prime de conduite +${prime}`:''} → ${net>=0?'+':''}${net} pièces</span>`,...driverProgress(p,rk,nR,F.lv,fav),`<span class="${dR>=0?'up':'dn'}">Classement pilote ${dR>=0?'+':''}${dR} → ${prof.rating}</span>`,`<span>${fav===1?'Tu avais le favori':`Ton cheval était ${fav}e chance`}</span>`);}
     else if(F.mode==='pda'){const me=F.entries[F.pnum-1],nR=G.horses.length,rk=p.dq?nR+1:rank,pay=p.dq?0:Math.round(PDA_PURSE*payShare(rk,8)),net=pay-PDA_FEE;prof.ecus+=pay;G.adPay=pay;
-      gain.push(`<span class="${net>=0?'up':'dn'}">Engagement −${PDA_FEE} · Gain +${pay} → ${net>=0?'+':''}${net} pièces</span>`,...driverProgress(p,rk,nR,5,me.fav));
+      gain.push(`<span class="${net>=0?'up':'dn'}">${PDA_FEE?`Engagement −${PDA_FEE}`:'Engagement offert'} · Gain +${pay} → ${net>=0?'+':''}${net} pièces</span>`,...driverProgress(p,rk,nR,5,me.fav));
       const real=me.real==='DAI'?'disqualifié':me.real==null?'classé (place à vérifier)':me.real===1?'vainqueur':me.real+'e';
       gain.push(`<span>En ${F.pdaY}, ${esc(me.name)} avait terminé ${real}.</span>`);
       if(!prof.pdaW)prof.pdaW={};const wk=gpWK(F.pdaY);if(rk===1&&!prof.pdaW[wk]){prof.pdaW[wk]=me.name;prof.prestige+=me.real===1?8:15;gain.push(`<span class="up">🏆 ${gpName()} ${F.pdaY} ${me.real===1?'revécu':'réécrit'} avec ${esc(me.name)} · +${me.real===1?8:15} prestige</span>`);}}
