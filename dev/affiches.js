@@ -8,7 +8,8 @@ window.AFF=t=>img({attele:'trot',trot:'trot',monte:HMG?'plat':'monte',plat:'plat
 const jourGalop=()=>{try{const T=galDay(dayNum(today())).flatMap(r=>r.L.map(x=>x.t));return T.includes('steeple')?'steeple':T.includes('haies')?'haies':'plat';}catch(e){return 'plat';}};
 
 const titre0=hmTitle;
-hmTitle=()=>titre0().replace('aria-label="Entrée"','aria-label="Entrée" data-txt="'+tr('Entrée')+'"');
+/* bouton de l'écran titre : le verbe, dans la langue du joueur (sur iPhone plein écran, il est dessiné dans l'affiche titre2027.jpg) */
+hmTitle=()=>{const e={en:'Enter',es:'Entrar',it:'Entra',de:'Start'}[LANG]||'Entrer';return titre0().replace('aria-label="Entrée"',`aria-label="${e}" data-txt="${e}"`);};
 
 const univ0=hmUniv;
 hmUniv=()=>univ0().replace('dev/img/hm/trot_affiche.jpg',img('trot')).replace('dev/img/hm/galop_affiche.jpg',img('haies'));
