@@ -33,7 +33,7 @@ function jGalDay(dn){if(JG[dn])return JG[dn];const out=[],seen=new Set();
   return (JG[dn]=out);}
 if(HMG){
   const ph0=venuePhoto;venuePhoto=v=>v==='longchamp'?'dev/img/hip/longchamp.jpg?v=1':ph0(v);
-  try{GAL_VER='v112';}catch(e){}
+  try{GAL_VER='v113';}catch(e){}
   dayRaces=(dn,only)=>jGalDay(typeof dn==='number'?dn:dayNum(dn)).filter(r=>!only||r.v===only);
   dayVenues=dn=>[...new Set(jGalDay(dn).map(r=>r.v))];
   /* pas de qualification au galop : c'est une règle du trot */
