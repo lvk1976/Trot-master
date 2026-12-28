@@ -33,7 +33,7 @@
   #intro,.hm-t27{--w:max(100vw,46.154vh);--h:calc(var(--w)*2.16667)}
   @supports(height:100dvh){#intro,.hm-t27{--w:max(100vw,46.154dvh)}}
   #intro:before,.hm-t27 .bgb{background:none}
-  #intro:after,.hm-t27 .fr{position:absolute;left:50%;top:50%;width:var(--w);height:var(--h);aspect-ratio:auto;transform:translate(-50%,-50%);background:url(img/hm/titre2027.jpg) center/100% 100% no-repeat;filter:none}
+  #intro:after,.hm-t27 .fr{position:absolute;left:50%;top:50%;width:var(--w);height:var(--h);aspect-ratio:auto;transform:translate(-50%,-50%);background:url(img/hm/titre2027.jpg?v=119) center/100% 100% no-repeat;filter:none}
   .hm-t27 .fr:before{display:none}
   .hm-t27 .go{left:13.5%;top:83.5%;bottom:auto;width:73%;height:7.4%;transform:none;border:0;border-radius:999px;background:transparent;box-shadow:none;animation:hmGlow 2.4s ease-in-out infinite}
   .hm-t27 .go:after{display:none}
