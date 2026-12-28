@@ -1,0 +1,93 @@
+/* Images adaptées à chaque écran (iPhone, iPad, PC, portrait et paysage).
+   Sert à la page de chargement (dev/index.html) et au jeu (ajoutée à la fin du <head>). Les images sont dans dev/img/aff/. */
+
+/* ---------- écran de chargement et écran titre ----------
+   Une composition par format : iPhone plein écran (affiche d'origine), iPhone dans Safari, iPad portrait, iPad paysage, large. */
+#intro,.hm-t27{--art:url(img/aff/titre_tel.webp);--lw:min(76vw,42vh);--lt:4%;--bb:7%;--art-pos:50% 50%;
+  background:#060d1a!important;overflow:hidden}
+#intro{position:fixed;inset:0}
+#intro:before,.hm-t27 .bgb{content:'';position:absolute;inset:0;filter:none;background:var(--art) var(--art-pos)/cover no-repeat}
+#intro:after,.hm-t27 .fr{content:'';position:absolute;left:50%;top:var(--lt);width:var(--lw);height:auto;aspect-ratio:732/485;transform:translateX(-50%);
+  background:url(img/aff/logo.webp) center/contain no-repeat;filter:drop-shadow(0 4px 18px rgba(0,0,0,.6))}
+.hm-t27 .fr{position:static;transform:none;width:auto;aspect-ratio:auto;background:none;filter:none}
+.hm-t27 .fr:before{content:'';position:absolute;left:50%;top:var(--lt);width:var(--lw);aspect-ratio:732/485;transform:translateX(-50%);
+  background:url(img/aff/logo.webp) center/contain no-repeat;filter:drop-shadow(0 4px 18px rgba(0,0,0,.6))}
+#intro .ld,.hm-t27 .go{position:absolute;z-index:2;left:50%;right:auto;top:auto;bottom:calc(var(--bb) + env(safe-area-inset-bottom));transform:translateX(-50%);
+  width:min(72vw,300px);height:58px;margin:0;padding:0 12px;box-sizing:border-box;display:flex!important;align-items:center;justify-content:center;text-align:center;opacity:1!important;
+  border:2px solid #E9C46A;border-radius:14px;background:linear-gradient(180deg,#17305c,#0a1730);box-shadow:0 0 0 3px rgba(6,13,26,.8),0 0 0 4px rgba(233,196,106,.45),0 10px 26px rgba(0,0,0,.5);
+  color:#F3D48A!important;font:900 13px Nunito,system-ui,sans-serif;letter-spacing:3px}
+.hm-t27 .go{font:italic 700 27px Georgia,'Times New Roman',serif;letter-spacing:2px;text-transform:uppercase;animation:affGlow 2.4s ease-in-out infinite}
+.hm-t27 .go:after{content:attr(data-txt)}
+.hm-t27 .go:active{transform:translateX(-50%) scale(.97);background:linear-gradient(180deg,#234480,#10244a)}
+@keyframes affGlow{0%,100%{filter:brightness(1)}50%{filter:brightness(1.25)}}
+/* iPad debout */
+@media (min-aspect-ratio:66/100){#intro,.hm-t27{--art:url(img/aff/titre_p.webp);--lw:min(54vw,42vh);--lt:3%;--bb:6%}}
+/* iPad couché */
+@media (min-aspect-ratio:1/1){#intro,.hm-t27{--art:url(img/aff/titre_ipad.webp);--lw:min(40vw,58vh);--lt:4%;--bb:6%}}
+/* iPhone couché et PC */
+@media (min-aspect-ratio:155/100){#intro,.hm-t27{--art:url(img/aff/titre_l.webp);--lw:min(33vw,84vh);--lt:9%;--bb:13%}
+  #intro .ld,.hm-t27 .go{width:min(26vw,300px)}}
+@media (min-aspect-ratio:155/100) and (max-height:520px){#intro .ld,.hm-t27 .go{height:46px;font-size:12px}.hm-t27 .go{font-size:22px}}
+/* iPhone plein écran, debout : l'affiche Horse Master 2027 d'origine (logo et bouton dessinés dedans) */
+@media (max-aspect-ratio:50/100){
+  #intro,.hm-t27{--w:max(100vw,46.154vh);--h:calc(var(--w)*2.16667)}
+  @supports(height:100dvh){#intro,.hm-t27{--w:max(100vw,46.154dvh)}}
+  #intro:before,.hm-t27 .bgb{background:none}
+  #intro:after,.hm-t27 .fr{position:absolute;left:50%;top:50%;width:var(--w);height:var(--h);aspect-ratio:auto;transform:translate(-50%,-50%);background:url(img/hm/titre2027.jpg) center/100% 100% no-repeat;filter:none}
+  .hm-t27 .fr:before{display:none}
+  .hm-t27 .go{left:13.5%;top:83.5%;bottom:auto;width:73%;height:7.4%;transform:none;border:0;border-radius:999px;background:transparent;box-shadow:none;animation:hmGlow 2.4s ease-in-out infinite}
+  .hm-t27 .go:after{display:none}
+  .hm-t27 .go:active{transform:scale(.97);background:rgba(255,230,160,.12)}
+  #intro .ld{left:calc(50% - var(--w)*.31);width:calc(var(--w)*.62);top:calc(50% - var(--h)/2 + var(--h)*.848);bottom:auto;height:calc(var(--h)*.05);transform:none;border:0;border-radius:999px;background:#0c1a33;box-shadow:none}
+}
+
+/* ---------- choix de l'univers : les deux cartes remplissent l'écran ---------- */
+.hm-uc{max-height:none!important;min-height:0!important}
+.hm-ucim{background-position:50% 50%!important}
+@media (min-width:700px),(orientation:landscape){
+  .hm-un{padding-left:calc(env(safe-area-inset-left) + 20px);padding-right:calc(env(safe-area-inset-right) + 20px)}
+  .hm-unh{position:absolute;z-index:2;top:calc(env(safe-area-inset-top) + 14px);right:calc(env(safe-area-inset-right) + 20px)}
+  .hm-unt{min-height:46px;align-items:center;justify-content:flex-start;gap:16px}
+}
+@media (min-width:700px) and (min-height:600px){
+  .hm-unt h1{font-size:36px}.hm-ucim{bottom:96px}.hm-ucb{height:96px;padding:14px 24px}.hm-ucb b{font-size:36px}.hm-ucb small{font-size:16px}.hm-ucb em{height:58px;padding:0 28px;font-size:26px}
+  .hm-uct,.hm-ucn{font-size:16px;top:16px}.hm-uct{left:16px}.hm-ucn{right:16px}
+}
+@media (orientation:landscape){
+  .hm-un{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto minmax(0,1fr);gap:14px 18px}
+  .hm-unt{grid-column:1/-1}.hm-uc{height:100%}
+}
+@media (orientation:landscape) and (max-height:520px){.hm-un{padding-top:10px;padding-bottom:calc(env(safe-area-inset-bottom) + 14px);gap:8px 14px}
+  .hm-unh{top:8px}.hm-ucim{bottom:62px}.hm-ucb{height:62px;padding:6px 12px}.hm-ucb b{font-size:23px}.hm-ucb small{font-size:12px}.hm-ucb em{height:40px;font-size:18px;padding:0 14px}}
+
+body.hm-galop .hm-t.dc .hm-tim{background-position:50% 32%!important}
+
+/* ---------- accueil et pages : l'image du thème derrière la page dès que l'écran est plus large que la colonne ---------- */
+@media (min-width:700px){
+  #app.full.hmu:not(.title){background:#08111f!important}
+  body.hm-galop #app.full.hmu:not(.title){background:#08170f!important}
+  #app.full.hmu:not(.title):before{display:block!important;opacity:1;content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(6,13,26,.35),rgba(6,13,26,.72)),var(--aff) center/cover no-repeat;background-size:cover}
+  #app.full.home.hmu:before{inset:-30px;filter:blur(12px)}
+  #app.full.home.hmu{overflow:hidden;max-width:none!important;left:0!important;right:0!important;margin:0!important;transform:none!important}
+  #app.home.hmu #page{background:none!important;max-width:1180px!important}
+  #app.home.hmu .hm-h{background:none!important;padding-left:20px;padding-right:20px}
+  .hm-t.big{height:min(34vh,380px)}.hm-t.dc{height:min(20vh,220px)}.hm-g .hm-t{height:min(20vh,220px)}
+}
+@media (min-width:700px) and (orientation:landscape){
+  .hm-h{display:grid;grid-template-columns:1.35fr 1fr;grid-template-rows:auto auto auto auto auto auto;align-content:start;gap:14px}
+  .hm-top,.hm-g,.hm-rs,.hm-reset{grid-column:1/-1}
+  .hm-t.big{grid-column:1;grid-row:2/4;height:auto;min-height:min(46vh,480px)}
+  .hm-t.dc{grid-column:2;grid-row:2;height:auto;min-height:120px}.hm-mpt-big{grid-column:2;grid-row:3}
+  .hm-g{grid-template-columns:repeat(4,minmax(0,1fr))}.hm-g .hm-t{height:min(26vh,260px);min-height:130px}
+}
+
+/* programme du jour : photos plus hautes quand la colonne est large, et vraies images de nuit sans filtre */
+@media (min-width:700px) and (min-height:600px){.jr-ph{height:190px}}
+.jr-ph.nuit img[src*="aff/"],.rp-hero.nuit img[src*="aff/"]{filter:none}
+/* liste des partants : la discipline de la course de chaque côté de la liste */
+@media (min-width:900px){
+  #partants#partants{background:linear-gradient(90deg,transparent calc(50% - 364px),var(--mgS) calc(50% - 364px) calc(50% + 364px),transparent calc(50% + 364px)),linear-gradient(rgba(6,13,26,.15),rgba(6,13,26,.45)),var(--aff) center/cover no-repeat!important}
+}
+/* ouverture du centre d'entraînement */
+#ctr .ld.ld{background:linear-gradient(rgba(6,13,26,.35),rgba(6,13,26,.7)),url(img/aff/ecurie.webp) center/cover no-repeat}
+.jr-ph img[src*="aff/"],.rp-hero img[src*="aff/"]{object-position:50% 28%}
