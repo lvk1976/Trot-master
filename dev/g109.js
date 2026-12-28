@@ -1,11 +1,11 @@
-/* Galop v115-v116 : commandes de course (version de test).
+/* Galop v115-v117 : commandes de course (version de test).
    dev/index.html insère ce fichier dans le jeu juste avant le lancement de la boucle, comme hippo.js et son.js :
    il a accès aux fonctions du jeu et n'oblige pas à refaire le patch tm1..tm4.
    - Départ : barre de visée (proposition A de Figma) à la place du cadran rond.
    - Une seule caméra : un bouton près des rênes, chaque appui passe à la vue suivante (dont une vue près des rênes).
    - Cravache visible : 10 coups par course, utilisable partout, chaque coup coûte un peu de réserve.
    - Réserve de fin de course : baisse quand il pousse, remonte quand il est caché ou qu'il attend. */
-var G109={za:0.56,zb:0.74,crMax:10,crE:4,cams:[0,1,2,3,'b'],names:{0:'Près des rênes',1:'Derrière ton cheval',2:'Plus haut',3:'De côté (télé)',b:'Arrière'}};
+var G109={za:0.56,zb:0.74,crMax:4,crE:4,cams:[0,1,2,3,'b'],names:{0:'Près des rênes',1:'Derrière ton cheval',2:'Plus haut',3:'De côté (télé)',b:'Arrière'}};
 try{GJV[0]=-0.5;GJV[1]=3.15;GJV[2]=14;GJV[3]=0.3;GAL_CAMN[0]='Près des rênes';}catch(e){}
 
 /* vraies rênes comme au trot : on redessine les rênes du trot avec la traction des rênes du galop */
@@ -13,8 +13,8 @@ try{GJV[0]=-0.5;GJV[1]=3.15;GJV[2]=14;GJV[3]=0.3;GAL_CAMN[0]='Près des rênes';
 /* cravache : en galop, 10 coups, à tout moment de la course */
 {const o=cravache;cravache=function(){if(!G||!G.gal)return o.apply(this,arguments);
   if(!G.essai||mode!=='run'||G.paused)return;const p=G.player,E=G.ess;if(!p||p.finished||p.dq||!E)return;E.crN=E.crN||0;
-  if(E.crN>=G109.crMax){try{once('cr_max9','Les 10 coups de cravache sont utilisés','red',1300,3);}catch(_){}buzz(6);return;}
-  if((p.crCd||0)>G.t)return;E.crN++;p.crCd=G.t+CRAV.cd;p.wT=0;p.whip=1.0;p.whips=(p.whips||0)+1;p.wS=(p.wS||0)+0.55;p.E=Math.max(0,p.E-0.8);E.crFx=0.35;E.wFx=0.7;
+  if(E.crN>=G109.crMax){try{once('cr_max9','Règlement : 4 coups de cravache maximum','red',1400,3);}catch(_){}buzz(6);return;}
+  if((p.crCd||0)>G.t)return;E.crN++;p.crCd=G.t+CRAV.cd;if((p.E!=null&&p.E<15)||GAL.sE<3){p.whip=1.0;p.whips=(p.whips||0)+1;GAL.crT=0.25;try{toast('Il ne progresse plus : la cravache ne sert à rien','red',1500);}catch(_){}buzz(10);return;}p.wT=0;p.whip=1.0;p.whips=(p.whips||0)+1;p.wS=(p.wS||0)+0.55;p.E=Math.max(0,p.E-0.8);E.crFx=0.35;E.wFx=0.7;
   GAL.crT=0.25;GAL.sE=Math.max(0,GAL.sE-G109.crE);buzz([18,30,18]);};}
 
 /* réserve : caché derrière un cheval, elle remonte aussi hors de sa place préférée */
@@ -35,7 +35,6 @@ function g109UI(){const u=document.getElementById('g91');if(!u||document.getElem
 #g91.st #g91Say{opacity:0!important}
 #galHint{margin-top:44px}
 #galBan{margin-top:44px}
-html body.galr #svL,html body.galr #svR{display:block!important}
 #g91RL svg,#g91RR svg,#g91RL .gp,#g91RR .gp{opacity:0!important}
 .g91r{width:116px!important}
 #g109St{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 252px);width:340px;margin-left:-170px;padding:12px 14px 10px;box-sizing:border-box;border-radius:24px;background:rgba(15,30,61,.82);border:2px solid rgba(224,174,74,.7);opacity:0;transform:translateY(8px);transition:opacity .2s,transform .2s;pointer-events:none}
@@ -64,7 +63,7 @@ html body.galr #svL,html body.galr #svR{display:block!important}
   document.head.appendChild(st);
   const d=document.createElement('div');d.id='g109';d.style.cssText='position:absolute;inset:0;pointer-events:none';
   d.innerHTML=`<div id="g109St"><p>APPUIE QUAND LE CURSEUR ENTRE DANS LE VERT</p><div class="tr"><i class="tl" id="g109Tl"></i><i class="zn"></i><i class="cu" id="g109Cu"></i></div><div class="lb"><i class="a">TROP TÔT</i><i class="b">PORTES</i><i class="c">TROP TARD</i></div></div>
-<button id="g109Crv" class="g109b"><span>🏇</span><b id="g109CrN">10</b>cravache</button>
+<button id="g109Crv" class="g109b"><span>🏇</span><b id="g109CrN">4</b>cravache</button>
 <button id="g109Cam" class="g109b"><span>🎥</span>vue</button>
 <div id="g109Res"><div class="t"><span>RÉSERVE FIN DE COURSE<i id="g109ResA"></i></span><b id="g109ResT"></b></div><div class="br"><i id="g109ResF"></i></div></div>`;
   u.appendChild(d);
@@ -82,7 +81,7 @@ function g109Hud(){if(!G||!G.gal||!G109.ui)return;const p=G.player;if(!p)return;
   const u=$('g91'),st=u&&u.classList.contains('st'),dl=$('g91Dial');if(dl)dl.classList.toggle('g109h',!!st);
   if(st){let g=GAL.sPress!=null?(3-GAL.sPress)/GAL_SG:galStartG();g=g109X(Math.max(0,Math.min(1,g)));const c=$('g109Cu'),t=$('g109Tl');if(c)c.style.left=(g*100).toFixed(1)+'%';if(t){t.style.left=Math.max(0,g-0.22)*100+'%';t.style.width=Math.min(g,0.22)*100+'%';}
     const S=$('g109St');if(S&&GAL.sPress!=null){const e=GAL.sPress;S.className=(e>=-0.25&&e<=0.15)?'ok':'bad';}}
-  const E=G.ess,n=Math.max(0,G109.crMax-((E&&E.crN)||0)),cn=$('g109CrN');if(cn&&cn.textContent!==String(n)){cn.textContent=String(n);$('g109Crv').classList.toggle('vide',n===0);}
+  const E=G.ess,n=Math.max(0,G109.crMax-((E&&E.crN)||0)),cn=$('g109CrN');if(cn)$('g109Crv').classList.toggle('vide',n===0);
   /* réserve : combien de mètres de sprint il reste (au rythme actuel de la dépense) */
   const sE=Math.max(0,Math.min(100,GAL.sE||0)),f=$('g109ResF');if(f){f.style.width=sE.toFixed(0)+'%';f.className=sE<25?'r':sE<50?'o':'';}
   const v=Math.max(14,(p.speed||15)*1.06),m=Math.round(sE/GAL_E.drain*v/10)*10,rem=G.D-p.d,T=$('g109ResT');
@@ -116,4 +115,67 @@ function g116JK(){const p=G&&G.player;if(!p||!G.D)return 1;const pr=Math.max(0,M
   const wm=(1+0.6*(1-input.pace))*(GAL.easy?1.3:1)*k,zl=1-0.22*wm/1.5,zw=0.22*wm/1.5,A=x=>Math.PI*(1-Math.max(0,Math.min(1,x))),P=x=>[145+120*Math.cos(A(x)),125-120*Math.sin(A(x))];
   const zn=document.getElementById('g91Zn');if(zn){const [x0,y0]=P(Math.max(0,zl)),[x1,y1]=P(Math.min(1,zl+zw));zn.setAttribute('d',`M${x0.toFixed(1)} ${y0.toFixed(1)} A120 120 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)}`);zn.dataset.k='';}
   const tt=document.getElementById('g91DialT');if(tt&&GAL.jq==null&&k<0.85)tt.textContent='IL FATIGUE : ZONE PLUS PETITE';}}catch(e){}return r;};}
-try{GAL_VER='v116';}catch(e){}
+
+/* v117 : les nouvelles mains du trot (gants noirs en 3D, rênes noires, boucle) en galop, rapprochées au milieu ;
+   les rênes dessinées en SVG (anciennes mains) restent cachées en galop */
+G109.ox=0.25;/* écart des mains : part de la demi-largeur de l'écran (0,55 au trot) */
+{const o=ovRender;ovRender=function(dt){if(!(G&&G.gal))return o(dt);if(!(mode==='run'||mode==='count'||mode==='end'))return;if(GAL.camB||G.ecam===3)return;const p=G.player;if(!p||p.finished||p.dq)return;
+  const O=ovBuild();if(!O)return;const w=renderer.domElement.clientWidth||innerWidth,hgt=renderer.domElement.clientHeight||innerHeight,por=w<hgt;O.cam.aspect=w/hgt;O.cam.updateProjectionMatrix();
+  const ph=p.phase||0,bob=Math.sin(ph*2)*0.012,V=(x,y,z)=>new THREE.Vector3(x,y,z);O.upM.emissive.setRGB(0.1,0.1,0.11);if(O.whip)O.whip.visible=false;
+  const tgt=[GAL.rL||0,GAL.rR||0];
+  O.hands.forEach((H,i)=>{const s=i?1:-1;O.pull[i]+=(tgt[i]-O.pull[i])*Math.min(1,(dt||0.016)*12);const k=O.pull[i];
+    const z=-2,hh=Math.tan(25*Math.PI/180)*2,hw=hh*O.cam.aspect,kk=por?Math.min(0.3,hw*0.7):Math.min(0.46,hh*0.5),gx=s*((por?G109.ox:0.2)*hw),gy=(por?-0.84:-1.08)*hh+0.8*kk;
+    H.h.scale.setScalar(kk);H.h.position.set(gx-s*0.04*k*kk,gy-0.12*k*kk+bob*kk,z+0.18*k);H.h.rotation.set(0.12*k,0,0);H.h.updateMatrixWorld();
+    const T=H.h.localToWorld(H.top.clone()),A0=V(T.x+s*0.02*kk,T.y+0.62*kk,T.z-0.2),sag=(1-Math.min(1,k*1.5))*0.06*kk;
+    const pts=ovRib(H.up,A0,V(A0.x-s*sag,A0.y-0.2*kk,A0.z),V(T.x-s*sag*0.6,T.y+0.18*kk,T.z),T,0.1*kk);
+    const bp=pts[14],bq=pts[15];H.bk.position.copy(bp);H.bk.position.z+=0.012;H.bk.rotation.set(0,0,Math.atan2(bq.y-bp.y,bq.x-bp.x)-Math.PI/2);H.bk.scale.setScalar(kk);});
+  const ac=renderer.autoClear;renderer.autoClear=false;renderer.clearDepth();renderer.render(O.S,O.cam);renderer.autoClear=ac;};}
+
+/* v117 : écran de course d'après le modèle de l'utilisateur : position et distance, énergie / fatigue / vitesse,
+   état du cheval, chrono, écart avec le leader, bouton caméra en haut à droite, cravache n/4 en bas à gauche */
+const G117={};
+function g117UI(){const u=document.getElementById('g91');if(!u||document.getElementById('g117'))return;const st=document.createElement('style');st.textContent=`
+#g91Top,#g109Res,#galOrd{display:none!important}
+#g91 #g91Say{display:none!important}
+html body #galBan{top:calc(env(safe-area-inset-top) + 236px)!important;margin-top:0!important}html body #galHint{top:calc(env(safe-area-inset-top) + 236px)!important;margin-top:0!important}
+#g117{position:absolute;left:0;right:0;top:0;pointer-events:none;color:#fff;font-family:Nunito,system-ui;transition:opacity .25s}
+#g91.pre #g117,#g91.st #g117 .ln2{opacity:0}
+#g117 .pn{position:absolute;background:rgba(15,30,61,.78);border:1px solid rgba(255,255,255,.22);border-radius:14px;box-sizing:border-box}
+#g117 .pd{left:8px;right:60px;top:calc(env(safe-area-inset-top) + 8px);height:50px;display:flex;align-items:center}
+#g117 .pd>div{flex:1;display:flex;align-items:center;gap:6px;padding:0 7px;white-space:nowrap}#g117 .pd>div+div{border-left:1px solid rgba(255,255,255,.25)}
+#g117 .pd i{font-style:normal;font-size:17px}#g117 .pd small{display:block;font:800 10px Nunito;opacity:.85}#g117 .pd b{display:block;font:400 18px/1 'Lilita One',system-ui}
+#g117 .pd b sub{font:400 13px 'Lilita One';opacity:.8;vertical-align:baseline}
+#g117 .bars{left:8px;width:calc(100% - 128px);top:calc(env(safe-area-inset-top) + 64px);padding:5px 9px}
+#g117 .br{display:flex;align-items:center;gap:6px;height:21px;font:900 11.5px Nunito}#g117 .br+.br{border-top:1px solid rgba(255,255,255,.12)}
+#g117 .br i{font-style:normal;width:16px;text-align:center;font-size:13px}#g117 .br span{width:52px}#g117 .br u{flex:1;height:9px;border-radius:5px;background:rgba(0,0,0,.45);overflow:hidden;text-decoration:none}
+#g117 .br u em{display:block;height:100%;border-radius:5px;width:50%;transition:width .2s}#g117 .br b{width:58px;text-align:right;font:900 11.5px Nunito}
+#g117E{background:linear-gradient(90deg,#3fae4c,#7be36a)}#g117F{background:linear-gradient(90deg,#e0741f,#f5b23b)}#g117V{background:linear-gradient(90deg,#2b7fd6,#4fb3ff)}
+#g117 .ec{right:8px;width:112px;height:36px;text-align:center;padding-top:3px;top:calc(env(safe-area-inset-top) + 94px)}
+#g117 .ec small{display:block;font:800 9.5px Nunito;opacity:.85}#g117 .ec b{display:block;font:900 13.5px Nunito}
+#g117 .g7e{left:8px;top:calc(env(safe-area-inset-top) + 142px);display:flex;align-items:center;gap:8px;padding:5px 12px 5px 9px;max-width:calc(100% - 92px)}
+#g117 .g7e i{font-style:normal;font-size:20px}#g117 .g7e small{display:block;font:800 9.5px Nunito;opacity:.85}#g117 .g7e b{display:block;font:900 13px Nunito;white-space:nowrap}
+#g117 .g7e.g7g b{color:#9be3b9}#g117 .g7e.g7o b{color:#ffd28a}#g117 .g7e.g7r b{color:#ff9a9a}#g117 .g7e.g7p b{color:#ffc2dc}
+#g109Cam{top:calc(env(safe-area-inset-top) + 142px)!important;bottom:auto!important;right:8px!important;width:64px!important;height:52px!important;border-radius:14px!important}
+#g109Crv{width:72px!important;height:72px!important}#g109Crv svg{width:34px;height:30px}#g109Crv b{font:900 11px Nunito!important;color:#E0AE4A}`;document.head.appendChild(st);
+  const d=document.createElement('div');d.id='g117';d.innerHTML=`<div class="pn pd"><div><i>🏆</i><span><small>Position</small><b id="g117P">-</b></span></div><div><i>🏁</i><span><small>Distance</small><b id="g117D">-</b></span></div><div><i>⏱</i><span><small>Chrono</small><b id="g117C">0:00.0</b></span></div></div>
+<div class="pn bars ln2"><div class="br"><i>⚡</i><span>Énergie</span><u><em id="g117E"></em></u><b id="g117Et">-</b></div><div class="br"><i>❤️</i><span>Fatigue</span><u><em id="g117F"></em></u><b id="g117Ft">-</b></div><div class="br"><i>⏲</i><span>Vitesse</span><u><em id="g117V"></em></u><b id="g117Vt">-</b></div></div>
+<div class="pn ec ln2"><small>Écart leader</small><b id="g117G">-</b></div>
+<div class="pn g7e ln2" id="g117S"><i>🐎</i><span><small>État du cheval</small><b id="g117St">-</b></span></div>`;u.appendChild(d);
+  const cv=document.getElementById('g109Crv');if(cv)cv.innerHTML=`<svg viewBox="0 0 34 30"><path d="M4 26 L22 8" stroke="#6b4423" stroke-width="4" stroke-linecap="round"/><path d="M4 26 L9 21" stroke="#2a1a0e" stroke-width="5" stroke-linecap="round"/><path d="M22 8 Q27 2 30 6 Q32 10 27 12" fill="none" stroke="#1b1b1b" stroke-width="2.4" stroke-linecap="round"/></svg>Cravache<b id="g109CrN">(4/4)</b>`;
+  G117.ui=1;}
+{const o=gal91UI;gal91UI=function(u){const r=o.apply(this,arguments);try{g117UI();}catch(e){console.warn('g117',e);}return r;};}
+function g117Fmt(t){t=Math.max(0,t);const m=Math.floor(t/60),s=t-m*60;return m+':'+(s<10?'0':'')+s.toFixed(1);}
+function g117Hud(){if(!G||!G.gal||!G117.ui)return;const p=G.player;if(!p)return;const $=id=>document.getElementById(id),set=(id,v)=>{const e=$(id);if(e&&e.textContent!==v)e.textContent=v;};
+  const hs=G.horses.filter(h=>!h.dq),srt=hs.slice().sort((a,b)=>(b.finished?1e6-(b.ft||0):b.d)-(a.finished?1e6-(a.ft||0):a.d)),rk=srt.indexOf(p)+1;
+  const P=$('g117P');if(P){const v=rk+'<sub> / '+hs.length+'</sub>';if(P.innerHTML!==v)P.innerHTML=v;}
+  const rem=Math.max(0,G.D-p.d);set('g117D',(Math.round(rem/10)*10).toLocaleString('fr-FR')+' m');
+  const en=Math.max(0,Math.min(100,GAL.sE||0)),fa=Math.max(0,Math.min(100,100-(p.E==null?100:p.E))),kmh=(p.speed||0)*3.6;
+  const w=(id,f)=>{const e=$(id);if(e)e.style.width=(f*100).toFixed(1)+'%';};w('g117E',en/100);w('g117F',fa/100);w('g117V',Math.min(1,kmh/72));
+  set('g117Et',Math.round(en)+' %');set('g117Ft',Math.round(fa)+' %');set('g117Vt',kmh.toFixed(1).replace('.',',')+' km/h');
+  if(mode==='run'||mode==='end')set('g117C',g117Fmt(p.finished&&p.ft?p.ft:G.t));
+  {const ld=srt[0],v=Math.max(4,p.speed||0);let t;if(ld===p){const s2=srt[1];t=s2?'en tête (+'+((p.d-s2.d)/v).toFixed(1).replace('.',',')+' s)':'en tête';}else t='+ '+((ld.d-p.d)/v).toFixed(1).replace('.',',')+' s';set('g117G',t);}
+  {let x=['',''];try{x=gal91Say(p,mode==='run',rem);}catch(_){}let t=x[0],c=x[1];if(!t){t=mode==='count'?'Prêt pour le départ':'Bon rythme';c='g';}const S=$('g117S');if(S){const k='pn g7e ln2 '+'g7'+({g:'g',v:'g',o:'o',r:'r',p:'p',b:'g'}[c]||'g');if(S.className!==k)S.className=k;}set('g117St',t);}
+  for(const id of ['galHint','galBan']){const e=$(id);if(e&&!e.dataset.g7){e.dataset.g7=1;e.style.setProperty('top','calc(env(safe-area-inset-top) + 196px)','important');e.style.setProperty('margin-top','0','important');}}
+  {const n=Math.max(0,G109.crMax-((G.ess&&G.ess.crN)||0));set('g109CrN','('+n+'/'+G109.crMax+')');}}
+{const o=gal91Hud;gal91Hud=function(){const r=o.apply(this,arguments);try{g117Hud();}catch(e){}return r;};}
+try{GAL_VER='v117';}catch(e){}
