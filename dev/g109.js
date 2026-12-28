@@ -5,7 +5,7 @@
    - Une seule caméra : un bouton près des rênes, chaque appui passe à la vue suivante (dont une vue près des rênes).
    - Cravache visible : 10 coups par course, utilisable partout, chaque coup coûte un peu de réserve.
    - Réserve de fin de course : baisse quand il pousse, remonte quand il est caché ou qu'il attend. */
-var G109={za:0.56,zb:0.74,crMax:4,crE:4,cams:[0,1,2,3,'b'],names:{0:'Près des rênes',1:'Derrière ton cheval',2:'Plus haut',3:'De côté (télé)',b:'Arrière'}};
+var G109={za:0.56,zb:0.74,crMax:4,crE:4,cams:[0,1,2,3],names:{0:'Près des rênes',1:'Derrière ton cheval',2:'Plus haut',3:'De côté (télé)',b:'Arrière'}};
 try{GJV[0]=-0.5;GJV[1]=3.15;GJV[2]=14;GJV[3]=0.3;GAL_CAMN[0]='Près des rênes';}catch(e){}
 
 /* vraies rênes comme au trot : on redessine les rênes du trot avec la traction des rênes du galop */
@@ -177,5 +177,32 @@ function g117Hud(){if(!G||!G.gal||!G117.ui)return;const p=G.player;if(!p)return;
   {let x=['',''];try{x=gal91Say(p,mode==='run',rem);}catch(_){}let t=x[0],c=x[1];if(!t){t=mode==='count'?'Prêt pour le départ':'Bon rythme';c='g';}const S=$('g117S');if(S){const k='pn g7e ln2 '+'g7'+({g:'g',v:'g',o:'o',r:'r',p:'p',b:'g'}[c]||'g');if(S.className!==k)S.className=k;}set('g117St',t);}
   for(const id of ['galHint','galBan']){const e=$(id);if(e&&!e.dataset.g7){e.dataset.g7=1;e.style.setProperty('top','calc(env(safe-area-inset-top) + 196px)','important');e.style.setProperty('margin-top','0','important');}}
   {const n=Math.max(0,G109.crMax-((G.ess&&G.ess.crN)||0));set('g109CrN','('+n+'/'+G109.crMax+')');}}
-{const o=gal91Hud;gal91Hud=function(){const r=o.apply(this,arguments);try{g117Hud();}catch(e){}return r;};}
-try{GAL_VER='v117';}catch(e){}
+{const o=gal91Hud;gal91Hud=function(){const r=o.apply(this,arguments);try{g117Hud();if(G109.camLong)G109.camLong();}catch(e){}return r;};}
+
+/* v118 : rênes plus sensibles (toucher une main suffit, glisser vers le bas tire plus), zones larges sous POUSSER ;
+   les deux rênes ensemble retiennent un peu ; caméra : appui court = vue suivante, appui long = regarder derrière ;
+   cravache en haut à gauche, à la hauteur de la caméra */
+G109.r0=0.55;G109.rpx=45;
+function g118UI(){if(document.getElementById('g118css'))return;const st=document.createElement('style');st.id='g118css';st.textContent=`
+#g91 .g91r{height:148px!important;bottom:0!important;width:auto!important}
+#g91 .g91r.l{left:0!important;right:calc(50% + 4px)!important}
+#g91 .g91r.r{right:0!important;left:calc(50% + 4px)!important}
+#g109Crv{top:calc(env(safe-area-inset-top) + 142px)!important;bottom:auto!important;left:8px!important;width:64px!important;height:52px!important;border-radius:14px!important}
+#g109Crv svg{width:26px!important;height:20px!important}#g109Crv b{font-size:10px!important}
+#g117 .g7e{left:80px!important;max-width:calc(100% - 160px)!important}
+#g91 .g91r.on::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 70%,rgba(255,255,255,.10),rgba(255,255,255,0) 70%);pointer-events:none}`;document.head.appendChild(st);
+  for(const [id,k] of [['g91RL','rL'],['g91RR','rR']]){const r=document.getElementById(id);if(!r)continue;let S=null;
+    r.addEventListener('pointerdown',e=>{S={id:e.pointerId,y:e.clientY};GAL[k]=G109.r0;});
+    r.addEventListener('pointermove',e=>{if(!S||e.pointerId!==S.id)return;const dy=e.clientY-S.y;GAL[k]=Math.max(0.3,Math.min(1,G109.r0+dy/G109.rpx*(1-G109.r0)));});
+    const end=e=>{if(S&&e.pointerId===S.id)S=null;};r.addEventListener('pointerup',end);r.addEventListener('pointercancel',end);}
+  {const h=document.getElementById('g91Help');if(h)h.textContent='Touche une main pour tourner (glisse vers le bas pour tirer plus) · les deux mains = retenir';}
+  const ob=document.getElementById('g109Cam');if(ob){const b=ob.cloneNode(true);ob.replaceWith(b);let T=null,lg=false;
+    const back=on=>{GAL.camB=on;lookBack=on;try{sweep=on?1:0;camInit=false;}catch(_){}};
+    b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();try{b.setPointerCapture(e.pointerId);}catch(_){}b.classList.add('on');lg=false;T=Date.now();});
+    G109.camLong=()=>{if(T&&!lg&&Date.now()-T>320){lg=true;back(true);buzz(8);}};
+    const up=e=>{b.classList.remove('on');if(!T)return;G109.camLong();if(lg){back(false);lg=false;}else g109Cam();T=null;};
+    b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);}}
+{const o=gal91UI;gal91UI=function(u){const r=o.apply(this,arguments);try{g118UI();}catch(e){console.warn('g118',e);}return r;};}
+/* les deux rênes : retenir un peu plus fort (jamais accélérer) */
+{const o=galControl;galControl=function(dt){o(dt);try{const p=G.player;if(G.gal&&mode==='run'&&GAL.sDone&&p&&!p.finished&&Math.min(GAL.rL||0,GAL.rR||0)>0.4&&!GAL.spr){p.speed=Math.max(0,p.speed-0.9*dt);}}catch(e){}};}
+try{GAL_VER='v118';}catch(e){}
