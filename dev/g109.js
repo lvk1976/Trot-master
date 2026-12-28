@@ -1,4 +1,4 @@
-/* Galop v115 : commandes de course (version de test).
+/* Galop v115-v116 : commandes de course (version de test).
    dev/index.html insère ce fichier dans le jeu juste avant le lancement de la boucle, comme hippo.js et son.js :
    il a accès aux fonctions du jeu et n'oblige pas à refaire le patch tm1..tm4.
    - Départ : barre de visée (proposition A de Figma) à la place du cadran rond.
@@ -38,7 +38,7 @@ function g109UI(){const u=document.getElementById('g91');if(!u||document.getElem
 html body.galr #svL,html body.galr #svR{display:block!important}
 #g91RL svg,#g91RR svg,#g91RL .gp,#g91RR .gp{opacity:0!important}
 .g91r{width:116px!important}
-#g109St{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 214px);width:340px;margin-left:-170px;padding:12px 14px 10px;box-sizing:border-box;border-radius:24px;background:rgba(15,30,61,.82);border:2px solid rgba(224,174,74,.7);opacity:0;transform:translateY(8px);transition:opacity .2s,transform .2s;pointer-events:none}
+#g109St{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 252px);width:340px;margin-left:-170px;padding:12px 14px 10px;box-sizing:border-box;border-radius:24px;background:rgba(15,30,61,.82);border:2px solid rgba(224,174,74,.7);opacity:0;transform:translateY(8px);transition:opacity .2s,transform .2s;pointer-events:none}
 #g91.st #g109St{opacity:1;transform:none}
 #g109St p{margin:0 0 8px;text-align:center;font:900 11px Nunito,system-ui;letter-spacing:.04em}
 #g109St .tr{position:relative;height:26px;border-radius:13px;background:linear-gradient(90deg,#e5484d 0%,#f5b23b var(--a),#5DB98A var(--a),#5DB98A var(--b),#f5b23b var(--b),#e5484d 100%)}
@@ -89,4 +89,31 @@ function g109Hud(){if(!G||!G.gal||!G109.ui)return;const p=G.player;if(!p)return;
   const txt=rem<=400&&!p.finished&&m>=rem?'jusqu’au poteau':'≈ '+m+' m';if(T&&T.textContent!==txt)T.textContent=txt;
   const A=$('g109ResA');if(A){const d=GAL.sEd||0,k=d>0.3?'up':d<-0.3?'dn':'';const s=k==='up'?' ▲':k==='dn'?' ▼':'';if(A.textContent!==s){A.textContent=s;A.className=k;}}}
 {const o=gal91Hud;gal91Hud=function(){const r=o.apply(this,arguments);try{g109Hud();}catch(e){}return r;};}
-try{GAL_VER='v115';}catch(e){}
+
+/* v116 : les deux mains rapprochées au milieu (mains du trot, bien visibles), POUSSER plus petit juste au-dessus,
+   cravache et vue en bas sur les côtés ; la zone de saut rétrécit avec la fatigue */
+G109.hx=46;/* écart d'une main au milieu de l'écran, en px */
+{const o=drawRein;drawRein=function(ob,pull,op){if(G&&G.gal)op=GAL.camB?0.35:0.97;return o(ob,pull,op);};}
+function g116UI(){if(document.getElementById('g116css'))return;const st=document.createElement('style');st.id='g116css';const H=G109.hx;st.textContent=`
+html body.galr .rein{width:min(30vw,150px)!important;opacity:1}
+html body.galr #svL{left:calc(50% - ${H}px - .56 * min(30vw,150px))!important}
+html body.galr #svR{right:calc(50% - ${H}px - .56 * min(30vw,150px))!important}
+#g91 .g91r{width:118px!important;bottom:calc(env(safe-area-inset-bottom) + 4px)!important;transform:none!important}
+#g91 .g91r.l{left:calc(50% - ${H}px - 84px)!important}
+#g91 .g91r.r{right:calc(50% - ${H}px - 84px)!important;left:auto!important}
+#g91 .g91r small{display:none!important}
+#g91Push{bottom:calc(env(safe-area-inset-bottom) + 150px)!important;transform:translateX(-50%) scale(.58)!important;transform-origin:50% 100%}
+#g91Fr{bottom:calc(env(safe-area-inset-bottom) + 132px)!important}
+.g109b{bottom:calc(env(safe-area-inset-bottom) + 30px)!important}
+#g109Crv{left:12px!important}#g109Cam{right:12px!important}`;document.head.appendChild(st);}
+{const o=gal91UI;gal91UI=function(u){const r=o.apply(this,arguments);try{g116UI();}catch(e){console.warn('g116',e);}return r;};}
+
+/* saut : la zone verte se réduit au fil du parcours si le cheval s'épuise ; un cheval bien ménagé garde sa lucidité */
+function g116JK(){const p=G&&G.player;if(!p||!G.D)return 1;const pr=Math.max(0,Math.min(1,p.d/G.D)),E=p.E==null?100:p.E,
+  fr=Math.max(0,Math.min(1,(E-35)/50))*0.6+Math.max(0,Math.min(1,(GAL.sE||0)/60))*0.4;return Math.max(0.5,1-0.55*pr*(1-fr));}
+{const o=galJumpPress;galJumpPress=function(){const k=g116JK(),t=GAL.jtt;if(k<1&&t!=null)GAL.jtt=t/k;try{return o.apply(this,arguments);}finally{GAL.jtt=t;}};}
+{const o=gal91Hud;gal91Hud=function(){const r=o.apply(this,arguments);try{const p=G.player;if(G.gal&&mode==='run'&&GAL.sDone&&GAL.jArm&&p&&!p.dq&&!p.finished){const k=g116JK();
+  const wm=(1+0.6*(1-input.pace))*(GAL.easy?1.3:1)*k,zl=1-0.22*wm/1.5,zw=0.22*wm/1.5,A=x=>Math.PI*(1-Math.max(0,Math.min(1,x))),P=x=>[145+120*Math.cos(A(x)),125-120*Math.sin(A(x))];
+  const zn=document.getElementById('g91Zn');if(zn){const [x0,y0]=P(Math.max(0,zl)),[x1,y1]=P(Math.min(1,zl+zw));zn.setAttribute('d',`M${x0.toFixed(1)} ${y0.toFixed(1)} A120 120 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)}`);zn.dataset.k='';}
+  const tt=document.getElementById('g91DialT');if(tt&&GAL.jq==null&&k<0.85)tt.textContent='IL FATIGUE : ZONE PLUS PETITE';}}catch(e){}return r;};}
+try{GAL_VER='v116';}catch(e){}
