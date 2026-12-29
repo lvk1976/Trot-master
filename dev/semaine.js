@@ -1,12 +1,12 @@
 /* Challenge de la semaine et accueil (version de test, trot et galop).
    dev/index.html insère ce fichier dans le jeu, comme jour.js : il a accès à ses fonctions.
    1. Chaque semaine (du lundi au dimanche), une course sur un hippodrome. On choisit un cheval et on cherche la meilleure
-      réduction kilométrique, au niveau confirmé pour tout le monde. Au trot, il y a aussi le vrai record de la course à battre.
+      réduction kilométrique, au niveau Expert (clé « confirme ») pour tout le monde. Au trot, il y a aussi le vrai record de la course à battre.
       Au galop, la course est inventée et aucun record réel n'est affiché : la référence est le meilleur temps des joueurs.
    2. Le classement de la semaine fait gagner des pièces (SEM_GAINS, à régler ici).
-   3. Au trot, le multijoueur en ligne se court sur cette même course, à 8 partants, au niveau médium, avec son propre classement.
+   3. Au trot, le multijoueur en ligne se court sur cette même course, à 8 partants, au niveau intermédiaire (clé « medium », qui n'est plus proposée au joueur), avec son propre classement.
    4. L'accueil, dans l'ordre : un jour aux courses, écurie, multijoueur en ligne, courses de légende, challenge de la semaine, boutique, classements. */
-try{GAL_VER='v131';}catch(e){}
+try{GAL_VER='v133';}catch(e){}
 {
 /* pièces gagnées à la fin de la semaine : [jusqu'à cette place, pièces] ; SEM_PART pour tous les autres joueurs classés */
 const SEM_GAINS=[[1,3000],[2,2000],[3,1500],[10,800],[50,300]],SEM_PART=100;
@@ -61,7 +61,7 @@ const SP={vitesse:{n:'Rapide',d:'Une grande pointe de vitesse. Cache-le et atten
  depart:{n:'Bon partant',d:'Il démarre fort. Prends la tête ou reste tout près.',st:{acc:.06,man:.04,vit:-.005,pte:-.04},s:'meneur'},
  coeur:{n:'Généreux',d:'Son cœur redescend vite. Il supporte plusieurs efforts.',st:{rec:.08,men:.04,vit:-.01,acc:-.02},s:'regulier'}};
 const SPK=Object.keys(SP);
-/* vitesse de chaque course, réglée au niveau confirmé avec environ 150 courses simulées par épreuve (v131, à refaire si la conduite du trot change) :
+/* vitesse de chaque course, réglée au niveau Expert (DIFF.confirme) avec environ 150 courses simulées par épreuve (v131, à refaire si la conduite du trot change) :
    les 5 % de courses les mieux menées arrivent à 0,3 s environ du record, car un joueur habile fait un peu mieux que la simulation */
 const SK={calvados:1.004,idf:1.025,selection:1.034,bretagne:1.018,washington:1.039,bourbonnais:1.02,bourgogne:1.018,amerique:1.022,pparis:1.015,kerjacques:1.026,chambonp:1.021,stleger:0.993,belgique:1.009,france:1.023,vitesse:1.026,ducs:1.025,crit5:1.032,continental:1.021,cornulier:1.013,jeunes:0.992,atlantique:1.008,elitloppet:1.042,elites:1.023};
 
@@ -129,7 +129,7 @@ const sDate=dn=>{const d=new Date(dn*864e5+43200000);return d.toLocaleDateString
 function semHero(w){const r=w.r,left=w.mon+7-dayNum(today()),m=semMine(),best=m.solo,q=SQ.solo.wk===w.wk&&SQ.solo.d&&SQ.solo.d.top[0]||null,L=r.rec?[r.rec[0],'Record de la course',`${r.rec[1]}, ${r.rec[2]}`]:[q?q.pts:0,'Meilleur temps de la semaine',q?(q.me?'c’est toi !':'par '+q.pseudo):'personne n’a encore couru'];
   return `<div class="dc-hero sm-hero"><img src="${sPhoto(r)}" alt=""><div><b>${r.n}</b><small>${esc(sVn(r))} · ${mgN(r.D)} m · ${sDep(r)} · ${sDisc(r)}</small></div></div>
    <div class="sm-rec"><div><small>${L[1]}</small><b>${sRk(L[0])}</b><span>${esc(L[2])}</span></div><div><small>Ta meilleure réduction</small><b class="${best&&L[0]&&best.pts<L[0]?'ok':''}">${best?sRk(best.pts):'–'}</b><span>${best?!L[0]?'à défendre':r.rec&&best.pts<L[0]?'Record battu !':best.pts===L[0]?(r.rec?'Record égalé':'le meilleur'):sGap(best.pts-L[0])+(r.rec?' du record':' du meilleur'):'pas encore couru'}</span></div></div>
-   <p class="sm-in"><b class="sm-niv">Niveau confirmé</b> La réduction kilométrique, c’est le temps moyen pour faire un kilomètre. ${w.classic?'Pas de très grande course cette semaine : on rejoue une classique. ':w.day!=null?(dayNum(today())>w.day?`La vraie course s’est courue ${sDate(w.day)}. `:`La vraie course se court ${sDate(w.day)}. `):''}${left>1?`Encore ${left} jours pour améliorer ton temps.`:'Dernier jour pour améliorer ton temps !'}</p>`;}
+   <p class="sm-in"><b class="sm-niv">Niveau Expert</b> La réduction kilométrique, c’est le temps moyen pour faire un kilomètre. ${w.classic?'Pas de très grande course cette semaine : on rejoue une classique. ':w.day!=null?(dayNum(today())>w.day?`La vraie course s’est courue ${sDate(w.day)}. `:`La vraie course se court ${sDate(w.day)}. `):''}${left>1?`Encore ${left} jours pour améliorer ton temps.`:'Dernier jour pour améliorer ton temps !'}</p>`;}
 const semPrize=()=>`<div class="dc-lb sm-pz"><div class="dc-lh"><b>Pièces à gagner</b><small>versées le lundi suivant</small></div><div>${SEM_GAINS.map((g,i)=>{const f=i?SEM_GAINS[i-1][0]+1:1;return `<span><b>${mgN(g[1])}</b><small>${f===g[0]?(f===1?'1er':f+'e'):f+'e à '+g[0]+'e'}</small></span>`;}).join('')}<span><b>${mgN(SEM_PART)}</b><small>les autres</small></span></div></div>`;
 const sBars=h=>HMG?'':[['Vitesse',h.st.vit],['Départ',h.st.acc],['Tenue',h.st.end],['Cœur',h.st.rec]].map(([n,v])=>`<span><small>${n}</small><i><u style="width:${Math.round(Math.max(8,Math.min(100,(v-.70)/.18*100)))}%"></u></i></span>`).join('');
 function semPick(w){const m=semMine();return `<div class="rp-h3">Choisis ton cheval <small>${w.real?w.r.L==='bourgogne'&&w.id==='bourgogne'?'les vrais engagés':'les vrais champions du moment':HMG?'':'chevaux du jeu'}</small></div>
@@ -147,7 +147,7 @@ function semPage(){const w=semCur(),m=semMine(),h=semHorse(),nx=[1,2,3,4].map(i=
 function directPage(){const w=semCur(),h=semHorse(),m=semMine();
   return `<div class="jr sm">${sTop('accueil','MULTIJOUEUR EN LIGNE',w.r.n)}
    <div class="dc-hero sm-hero"><img src="${sPhoto(w.r)}" alt=""><div><b>En direct, à 8 partants</b><small>${esc(sVn(w.r))} · ${mgN(w.r.D)} m · ${sDep(w.r)} · ${sDisc(w.r)}</small></div></div>
-   <p class="sm-in">C’est la course du challenge de la semaine, contre d’autres joueurs, au niveau médium. Le départ est donné 40 secondes après l’arrivée du premier. Les places libres sont prises par des chevaux du jeu.</p>
+   <p class="sm-in">C’est la course du challenge de la semaine, contre d’autres joueurs. Le niveau est le même pour tous. Le départ est donné 40 secondes après l’arrivée du premier. Les places libres sont prises par des chevaux du jeu.</p>
    ${semPick(w)}${semGoBar(`<button class="dc-go" data-mponline="1" ${h?'':'disabled'}>${hmI('wifi',18)} ENTRER DANS LE SALON</button>`,h)}
    <p class="sm-in">Si un autre joueur a pris le même cheval avant toi, tu en reçois un de même caractère.${m.direct?` Ta meilleure réduction en direct : <b>${sRk(m.direct.pts)}</b>.`:''}</p>
    ${semBoard('direct','Classement en direct')}</div>`;}
@@ -171,7 +171,7 @@ for(const t of ['semaine','direct','legendes'])if(!V5T.includes(t))V5T.push(t);
   if(HMG){mp.dataset.hmsoon='Le multijoueur en ligne';mp.removeAttribute('data-t');mp.querySelector('small').textContent='Pas encore disponible au galop';const tg=mp.querySelector('.hm-mpb-tag'),go=mp.querySelector('.hm-mpb-go');if(tg)tg.remove();if(go)go.textContent='BIENTÔT';}
   else{mp.dataset.t='direct';mp.querySelector('small').textContent='Contre d’autres joueurs · 8 partants';}
   const leg=T('data-t="legendes"',HMG?AFF('steeple'):'assets/hero.webp','cup','Courses de légende',HMG?'Pas encore disponible au galop':'Seul ou en multijoueur local, entre amis','sm-w sm-l',.16,'50% 40%',HMG?'BIENTÔT':'');
-  const ch=T('data-t="semaine"',sPhoto(r),'chrono','Challenge de la semaine',`${r.rec?r.n+' · record '+sRk(r.rec[0]):sVn(r)+' · '+mgN(r.D)+' m · '+sDisc(r)}${m.solo?` · toi ${sRk(m.solo.pts)}`:''}<br>Niveau confirmé · ${mgN(SEM_GAINS[0][1])} pièces au premier`,'sm-w sm-s',.2,'50% 45%');
+  const ch=T('data-t="semaine"',sPhoto(r),'chrono','Challenge de la semaine',`${r.rec?r.n+' · record '+sRk(r.rec[0]):sVn(r)+' · '+mgN(r.D)+' m · '+sDisc(r)}${m.solo?` · toi ${sRk(m.solo.pts)}`:''}<br>Niveau Expert · ${mgN(SEM_GAINS[0][1])} pièces au premier`,'sm-w sm-s',.2,'50% 45%');
   for(const x of [ec,mp,leg,ch])if(x)H.insertBefore(x,g);if(bo&&cl)g.append(bo,cl);
   if(ve){ve.remove();rs.insertBefore(el(`<button class="hm-r" data-t="ventes" style="animation-delay:.43s"><span>${hmI('gavel',28)}</span>Ventes aux enchères</button>`),rs.children[1]||null);}
   return D.innerHTML;};}
@@ -189,7 +189,7 @@ function semGo(){const w=semCur(),h=semHorse(),r=w.r;if(!h){toastApp('Choisis d�
   F.entries=w.H.map(h=>{const p=h===me,b=p?mine:oth[k++]||oth[0],S=horseSilks(h.n);return Object.assign({},b,{player:p,name:h.n,num:h.num,slot:h.num-1,st:Object.assign({},h.st),temp:'calme',eq:.7,fer:0,robe:h.robe,style:HMG?b.style:SP[h.p].s,hasPlugs:true,skills:[],cote:null,fav:0,db:null,age:null},HMG?{geq:galTrainerEq(h.n)}:{},p?{cas:[cfg.c1,cfg.c2,cfg.c3,cfg.cs,cfg.ct],design:cfg.design}:{cas:S.cas,design:S.design,strat:HMG?{devant:'tete',milieu:'peloton',derriere:'attente'}[h.p]:{finisseur:'attente',regulier:'peloton',meneur:'tete'}[SP[h.p].s]});});
   F.pnum=F.entries.findIndex(e=>e.player)+1;F.n=F.entries.length;F.dc=1;F.sem=w.wk;F.semh=me.n;F.rowN=F.start==='volte'?8:8;return F;};}
 {const o0=openPartants;openPartants=function(){o0.apply(this,arguments);const s=isSem()&&FIELD&&FIELD.sem;$('#partants').classList.toggle('sem',!!s);if(!s)return;const w=semCur(),r=w.r,h=semHorse()||w.H[0];
-  $('#pSub').textContent=`${sVn(r)} · ${mgN(r.D)} m · ${sDep(r)} · ${sDisc(r)} · ${w.H.length} partants · niveau confirmé · gratuit`;
+  $('#pSub').textContent=`${sVn(r)} · ${mgN(r.D)} m · ${sDep(r)} · ${sDisc(r)} · ${w.H.length} partants · niveau Expert · gratuit`;
   const je=document.querySelector('#pMe .je');if(je)je.innerHTML=`${hmI('chrono',18)}<span>${r.rec?`À battre : <b>${sRk(r.rec[0])}</b></span><small>${esc(r.rec[1])}, ${r.rec[2]}</small>`:`Vise la meilleure réduction kilométrique</span>`}`;
   const nm=document.querySelector('#pMe .rp-h small');if(nm)nm.textContent=`${HMG?'Place préférée : '+SGP[h.p].n.toLowerCase():SP[h.p].n} · ton choix pour le challenge`;};}
 function semSave(kind,pts,horse,pos,n){const m=semMine(),o=m[kind],better=!o||pts<o.pts;if(kind==='solo')m.n++;if(better){m[kind]={pts,horse:String(horse).slice(0,40),pos,n};m.send[kind]=1;}saveCfg();if(better)semPush(kind);return {better,old:o};}
