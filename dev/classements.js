@@ -101,7 +101,7 @@ function page(){if(!S.lv)S.lv=can('diff')?difK():'debutant';const role=S.role,lv
    ${seg('lv',LVK.map(x=>[x,LV[x][0],LV[x][1]]),lv)}
    ${seg('per',[['mois','Ce mois'],['an','Cette année']],S.per)}
    ${d?seg('d',DK.map(x=>[x,HMG?`Cravache d’or ${TIT[x][1].toLowerCase()}`:`${TIT[x][0]} d’or · ${TIT[x][1].toLowerCase()}`]),d):''}
-   <div class="rk-me"><div class="rk-k"><b>${k?pl(k):'–'}</b><small>${D?`sur ${mgN(D.total)}`:'&nbsp;'}</small></div><div><b>${vic(w)}</b><small>${COUR(n)} en ${LV[lv][0]}</small><p>${!w?(ent?'Gagne avec un cheval de ton écurie pour entrer au classement.':'Gagne une course à ce niveau pour entrer au classement.'):k===1?'Tu es en tête !':dev>0?`Encore ${vic(dev)} pour rejoindre le ${pl(k-1)}.`:k?`À égalité de victoires avec le ${pl(k-1)}, qui a eu besoin de moins de courses.`:'Ta place s’affichera dès que le classement en ligne répondra.'}</p></div></div>
+   <div class="rk-me"><div class="rk-k"><b>${k?pl(k):'–'}</b><small>${D?`sur ${mgN(D.total)}`:'&nbsp;'}</small></div><div><b>${vic(w)}</b><small>${COUR(n)} en ${LV[lv][0]}</small><p>${!w?(ent?'Gagne avec un cheval de ton écurie pour entrer au classement.':'Gagne une course à ce niveau pour entrer au classement.'):k===1?'Tu es en tête !':dev>0?`Encore ${vic(dev)} pour rejoindre le ${pl(k-1)}.`:k?`À égalité de victoires avec le ${pl(k-1)} : encore une et tu passes devant.`:'Ta place s’affichera dès que le classement en ligne répondra.'}</p></div></div>
    ${att?`<p class="rk-in">${COUR(att)} en attente d’envoi. Elle${att>1?'s partiront':' partira'} dès que le classement répondra, dans les 3 jours.</p>`:''}
    <div class="rk-h"><b>${nom}</b><small>${j>1?`encore ${j} jours`:'dernier jour'}</small></div>
    <div class="rk-pz">${cases}</div>
