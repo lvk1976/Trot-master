@@ -35,8 +35,11 @@ const pente=()=>.4+.5*Math.min(1,(ec().w||0)/EC.victoires);
 for(const T of [DIFF,ESSD])Object.defineProperty(T,'eco',{enumerable:false,configurable:true,get(){return ent(lerpO(T.debutant,T.medium,pente()),['attMax','attFrom','mf']);}});
 {const n0=newRace;newRace=function(F){niveau();
   if(!F||F.sem||F.semNet||F.dc||F.tuto||F.essai||F.mode==='net'||F.pathI!=null)return n0.apply(this,arguments);
-  const d=cfg.diff,k=pro()?'medium':'eco';let r;cfg.diff=k;try{r=n0.apply(this,arguments);}finally{cfg.diff=d;}
-  if(G)G.ed=ESSD[k];return r;};}
+  /* en Expert, la division règle les adversaires : 3 = « medium », 1 = « confirme », 2 = entre les deux */
+  const d=cfg.diff,k=pro()?'medium':'eco',dv=pro()&&window.__div?__div.div():3,DM=DIFF.medium,EM=ESSD.medium;let r,ed;cfg.diff=k;
+  if(dv<3){const u=dv===2?.5:1;DIFF.medium=ent(lerpO(DM,DIFF.confirme,u),['attMax','attFrom','mf']);ESSD.medium=ent(lerpO(EM,ESSD.confirme,u),['mf']);}
+  try{ed=ESSD[k];r=n0.apply(this,arguments);}finally{cfg.diff=d;DIFF.medium=DM;ESSD.medium=EM;}
+  if(G)G.ed=ed;return r;};}
 renderDiff=function(){const e=$('#pDiff');if(e){e.innerHTML='';e.style.display='none';}};
 const ouverte=r=>pro()||(r.star||1)<=1;
 const cat=r=>(r.star||1)<=1?['Débutant','d']:(r.star>=4)?['Groupe, Expert','g']:['Expert','x'];
