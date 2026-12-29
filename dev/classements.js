@@ -1,6 +1,6 @@
 /* Classements par niveau (version de test, trot et galop).
    dev/index.html insère ce fichier dans le jeu en dernier, après semaine.js : il a accès à ses fonctions.
-   1. Chaque course comptée est notée avec son niveau (débutant ou expert), puis envoyée au serveur.
+   1. Chaque course comptée est notée avec son niveau (apprenti ou expert), puis envoyée au serveur.
    2. Drivers (jockeys au galop) : toutes les victoires du joueur. Entraîneurs : celles gagnées avec un cheval de son écurie.
       Au mois et à l'année ; les deux niveaux ne se mélangent jamais.
    3. À l'année, les titres des vraies courses : Sulky d'or (trot attelé), Étrier d'or (trot monté), Cravache d'or (galop).
@@ -15,7 +15,7 @@ const RK_WAIT=4; /* les récompenses s'ouvrent le 4 : les courses courues sans r
 
 const ESSAI=TESTM&&!window.TM_DEV; /* le mode « nouveau joueur » du jeu public ; dans dev, TESTM est toujours vrai */
 /* deux niveaux depuis le 29/12 ; la clé « confirme » est gardée pour la base, elle s'affiche « Expert ». L'ancien « medium » compte comme expert */
-const LV={debutant:['Débutant','#35d08a'],confirme:['Expert','#ff6b5e']},LVK=Object.keys(LV);
+const LV={debutant:['Apprenti','#35d08a'],confirme:['Expert','#ff6b5e']},LVK=Object.keys(LV);
 const DRV=HMG?'Jockeys':'Drivers';
 /* à l'année : une course au titre par discipline pour les drivers, une seule pour les entraîneurs */
 const TIT=HMG?{plat:['Cravache','Plat'],obstacle:['Cravache','Obstacle']}:{attele:['Sulky','Attelé'],monte:['Étrier','Monté']},DK=Object.keys(TIT);

@@ -1,12 +1,14 @@
 /* Économie et niveaux (version de test, trot et galop). Chargé en dernier par dev/index.html.
-   1. Deux niveaux. Débutant : petites courses seulement. À 50 victoires dans les petites courses, on passe Expert, comme un
+   1. Deux niveaux. Apprenti : petites courses seulement. À 50 victoires dans les petites courses, on passe Expert, comme un
       vrai driver passe professionnel. Il n'y a plus de réglage de difficulté : le niveau se gagne.
-   2. Contrats d'entraîneurs : gratuits, 3 payés par jour, chevaux de plus en plus bons avec la confiance.
+   2. Contrats d'entraîneurs : gratuits, 3 payés par jour si on finit dans les 5 premiers, chevaux de plus en plus bons avec la confiance.
    3. Écurie : pension, maréchal, vétérinaire, blessures, mise au pré. Un cheval ne souffre jamais faute de pièces.
    4. Cadeaux du jour réduits.
    Tous les montants sont dans EC. */
 {
-const EC={depart:2500,fers:20,victoires:50,fixe:50,part:.10,payes:3,pension:60,ferrure:400,ferJours:21,veto:300,vetoJours:30,conf0:2};
+const EC={depart:2500,fers:20,victoires:50,fixe:50,part:.10,payes:3,pension:60,ferrure:400,ferJours:21,veto:300,vetoJours:30,conf0:2,places:5};
+/* seuls les 5 premiers se partagent l'allocation, dans toutes les courses. Les zéros vont jusqu'à 20 partants : la table d'origine s'arrêtait à 8 */
+for(let i=EC.places;i<20;i++)PAY8[i]=0;
 const jr=()=>dayNum(today());
 const ec=()=>prof.eco||(prof.eco={});
 const reels=()=>(prof.stable||[]).filter(h=>!h.ph);
@@ -26,11 +28,16 @@ function niveau(){const k=pro()?'confirme':'debutant';if(cfg.diff!==k)cfg.diff=k
 /* ================= 1. Deux niveaux ================= */
 /* « medium » reste lisible pour la course en direct (semaine.js) et sert de première division aux Experts */
 for(const T of [DIFF,PNIV])if(T.medium)Object.defineProperty(T,'medium',{value:T.medium,enumerable:false,configurable:true,writable:true});
-DIFF.confirme.n=PNIV.confirme.n='Expert';DIFF.debutant.d='Petites courses, adversaires de plus en plus forts au fil de tes victoires.';DIFF.confirme.d='Toutes les courses, jusqu’aux Groupes.';
+DIFF.confirme.n=PNIV.confirme.n='Expert';DIFF.debutant.n=PNIV.debutant.n=CATS.debutant.n=STARS[1]='Apprenti';DIFF.debutant.d='Petites courses, adversaires de plus en plus forts au fil de tes victoires.';DIFF.confirme.d='Toutes les courses, jusqu’aux Groupes.';
 /* les rangs d'expérience portaient les mêmes mots que les deux niveaux */
-['Apprenti','Amateur','Driver régulier','Driver reconnu','Driver réputé'].forEach((n,i)=>{RANKS[i]=HMG?n.replace('Driver','Jockey'):n;});
+['Novice','Amateur','Driver régulier','Driver reconnu','Driver réputé'].forEach((n,i)=>{RANKS[i]=HMG?n.replace('Driver','Jockey'):n;});
+/* la présentation du jeu parlait encore de trois niveaux au choix */
+{const T=k=>DTUT.find(d=>d.k===k)||{},a=T('Le parcours'),b=T('Classements'),c=T('À toi de jouer');
+  a.k='Ton niveau';a.t='D’Apprenti à Expert';a.x=`Tu commences Apprenti, avec les petites courses de région. À ${EC.victoires} victoires, tu passes Expert : les grandes courses et les Groupes s’ouvrent. Seuls les ${EC.places} premiers de chaque course gagnent des pièces.`;
+  a.a=`<div class="ta-lv"><div style="animation-delay:.4s">🟢<b>Apprenti</b>petites courses</div><div style="animation-delay:1.2s">🏅<b>${EC.victoires} victoires</b>à gagner</div><div style="animation-delay:2s">🔴<b>Expert</b>toutes les courses</div></div>`;
+  if(b.x)b.x=b.x.replace(', encore plus en Confirmé','');if(c.x)c.x='Crée ton profil, puis va courir tes premières courses d’Apprenti. Bonne course !';}
 const ent=(o,L)=>{for(const k of L)if(typeof o[k]==='number')o[k]=Math.round(o[k]);return o;};
-/* le Débutant n'est pas une promenade : il commence à 40 % du chemin vers la première division Expert et y arrive presque à 50 victoires */
+/* le niveau Apprenti n'est pas une promenade : il commence à 40 % du chemin vers la première division Expert et y arrive presque à 50 victoires */
 const pente=()=>.4+.5*Math.min(1,(ec().w||0)/EC.victoires);
 for(const T of [DIFF,ESSD])Object.defineProperty(T,'eco',{enumerable:false,configurable:true,get(){return ent(lerpO(T.debutant,T.medium,pente()),['attMax','attFrom','mf']);}});
 {const n0=newRace;newRace=function(F){niveau();
@@ -42,10 +49,10 @@ for(const T of [DIFF,ESSD])Object.defineProperty(T,'eco',{enumerable:false,confi
   if(G)G.ed=ed;return r;};}
 renderDiff=function(){const e=$('#pDiff');if(e){e.innerHTML='';e.style.display='none';}};
 const ouverte=r=>pro()||(r.star||1)<=1;
-const cat=r=>(r.star||1)<=1?['Débutant','d']:(r.star>=4)?['Groupe, Expert','g']:['Expert','x'];
+const cat=r=>(r.star||1)<=1?['Apprenti','d']:(r.star>=4)?['Groupe, Expert','g']:['Expert','x'];
 const badge=r=>{const [n,c]=cat(r);return `<span class="eb ${c}">${ouverte(r)?'':'🔒 '}${n}</span>`;};
 function jauge(){const w=ec().w||0,N=EC.victoires,P=pro();
-  return `<div class="ej"><div class="ej-t"><b>${P?'Driver Expert':'Driver Débutant'}</b><span>${P?mgN(w)+' victoire'+(w>1?'s':''):`${w} / ${N} victoires`}</span></div>
+  return `<div class="ej"><div class="ej-t"><b>${P?'Driver Expert':'Driver Apprenti'}</b><span>${P?mgN(w)+' victoire'+(w>1?'s':''):`${w} / ${N} victoires`}</span></div>
    ${P?'':`<i class="ej-b" role="progressbar" aria-valuemin="0" aria-valuemax="${N}" aria-valuenow="${w}"><i style="width:${Math.min(100,w/N*100)}%"></i></i>`}
    <p>${P?'Toutes les courses te sont ouvertes, jusqu’aux Groupes II.':`Encore ${N-w} victoire${N-w>1?'s':''} dans les petites courses pour passer Expert, comme un driver qui devient professionnel. Tu pourras alors courir les courses nationales, relevées et les Groupes, avec de plus grosses allocations.`}</p></div>`;}
 if(HMG){const j0=jauge;jauge=function(){return j0().replace(/un driver/g,'un jockey').replace(/Driver/g,'Jockey');};}
@@ -78,13 +85,18 @@ const RB={};
 {const a0=v5after;v5after=function(){const on=contrat()&&G&&!!cfg.v4Exp,e=ec();let d=0;if(on){const p=G.player,pl=p.dq?99:1+G.horses.filter(h=>h!==p&&h.finished&&!h.dq&&h.finishTime<p.finishTime).length;d=pl<cfg.v4Exp?1:pl>cfg.v4Exp?-1:0;}
   a0.apply(this,arguments);if(!on)return;e.rep=(e.rep||0)+d;if(Math.abs(e.rep)>=3){const s=Math.sign(e.rep),A=prof.conf==null?EC.conf0:prof.conf,B=Math.max(1,Math.min(4,A+s));e.rep=0;prof.conf=B;if(B!==A)for(const k in prof.confT)if(prof.confT[k]===A&&k!==cfg.v4Tr)prof.confT[k]=B;}};}
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-addouble]')&&G&&!G.adUsed)ec().ad=today();},true);
-{const s0=showResults;showResults=function(){const F=G&&G.field,neuf=F&&!G.paid&&!G.training,ct=neuf&&F.mode==='driver'&&!F.sem&&!F.dc&&contrat(),own=neuf&&F.cRace&&prof.horse&&!prof.horse.ph?prof.horse:null,r=ct?course():own?F.cRace:null;
-  s0.apply(this,arguments);if(!G||!G.paid||!(ct||own))return;
-  try{const e=ec(),p=G.player,L=[],rk=p.dq?99:1+G.horses.filter(h=>h!==p&&h.finished&&!h.dq&&h.finishTime<p.finishTime).length;let gain=0;
+const place=()=>{const p=G.player;return p.dq?99:1+G.horses.filter(h=>h!==p&&h.finished&&!h.dq&&h.finishTime<p.finishTime).length;};
+{const s0=showResults;showResults=function(){const F=G&&G.field,neuf=F&&!G.paid&&!G.training,ct=neuf&&F.mode==='driver'&&!F.sem&&!F.dc&&contrat(),own=neuf&&F.cRace&&prof.horse&&!prof.horse.ph?prof.horse:null,r=ct?course():own?F.cRace:null,b0=prof.ecus;
+  s0.apply(this,arguments);if(!G||!G.paid)return;
+  /* le jeu d'origine donne aussi un petit lot fixe jusqu'à la 8e place dans certaines courses */
+  if(neuf&&!F.sem&&!F.dc&&G.player&&place()>EC.places&&prof.ecus>b0){const n=prof.ecus-b0;prof.ecus=b0;G.adPay=0;G.gainHtml=(G.gainHtml||'').replace(`+${n} pièces`,'+0 pièce').replace(/<button class="gbtn y adx" data-addouble[\s\S]*?<\/button>/,'');$('#rGain').innerHTML=G.gainHtml;saveCfg();}
+  if(!(ct||own))return;
+  try{const e=ec(),p=G.player,L=[],rk=place();let gain=0;
     let h=G.gainHtml||'';
     if(ct){if(e.cd!==today()){e.cd=today();e.cn=0;}
       const paye=e.cn<EC.payes,g=r&&!p.dq?Math.round(r.purse*payShare(rk,8)):0,part=Math.round(g*EC.part);h=h.replace(/<span class="(?:up|dn)">(?:Engagement[^<]*?· )?Gain \+0[^<]*<\/span>/,'');
-      if(paye){e.cn++;gain=EC.fixe+part;prof.ecus+=gain;e.g=(e.g||0)+gain;L.push(`<span class="up">Contrat payé : ${EC.fixe} de fixe${part?` + ${mgN(part)} (10 % de ${mgN(g)})`:''} = +${pcs(gain)}</span>`,`<span>${e.cn} contrat${e.cn>1?'s':''} payé${e.cn>1?'s':''} sur ${EC.payes} aujourd’hui</span>`);}
+      if(rk>EC.places)L.push(`<span class="dn">Pas de gain : seuls les ${EC.places} premiers sont payés.</span>`);
+      else if(paye){e.cn++;gain=EC.fixe+part;prof.ecus+=gain;e.g=(e.g||0)+gain;L.push(`<span class="up">Contrat payé : ${EC.fixe} de fixe${part?` + ${mgN(part)} (10 % de ${mgN(g)})`:''} = +${pcs(gain)}</span>`,`<span>${e.cn} contrat${e.cn>1?'s':''} payé${e.cn>1?'s':''} sur ${EC.payes} aujourd’hui</span>`);}
       else L.push(`<span>Tes ${EC.payes} contrats payés du jour sont faits : celui-ci compte pour la confiance et les victoires.</span>`);}
     else{gain=G.adPay||0;e.g=(e.g||0)+gain;blessure(own,L);}
     if(rk===1&&r&&(r.star||1)<=1||rk===1&&pro())victoire(L);
@@ -144,23 +156,23 @@ function geste(k,i){const h=prof.stable[i],e=ec(),j=jr();if(!h||h.ph)return;
   saveCfg();renderApp();}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-eco]');if(!b)return;e.stopPropagation();e.preventDefault();const [k,i]=b.dataset.eco.split('|');
   if(k==='expert'){const c=ec();c.pro=today();c.fete=0;niveau();saveCfg();toastApp('Version de test : niveau Expert ouvert');renderApp();return;}
-  if(k==='debut'){const c=ec();c.pro=null;c.w=0;niveau();saveCfg();toastApp('Version de test : retour au niveau Débutant');renderApp();return;}
+  if(k==='debut'){const c=ec();c.pro=null;c.w=0;niveau();saveCfg();toastApp('Version de test : retour au niveau Apprenti');renderApp();return;}
   geste(k,+i);},true);
 
 /* ================= Écrans : catégories, contrats, jauge du profil ================= */
 {const h0=v5HTML;v5HTML=function(tab){if(tab==='frais')return pageFrais();let h=h0.apply(this,arguments);
   if(tab==='reunion'){const dr=dayRaces(jr()+V5.d),v=V5.v||dr[0].v,L=dr.filter(x=>x.v===v);let k=0;h=h.replace(/(<button class="mgtr mgprog[\s\S]*?<span class="mgrt"><b>[\s\S]*?<\/b>)/g,m=>L[k]?m+badge(L[k++]):m);}
-  if(tab==='prop')h=h.replace(/(<button class="rp-b jbig")/,`<p class="rp-mut">Gratuit pour toi. ${payes()<EC.payes?`Tu touches ${EC.fixe} pièces, plus 10 % de ce que gagne le cheval.`:`Tes ${EC.payes} contrats payés du jour sont faits : celui-ci compte pour la confiance et les victoires.`}</p>$1`);
+  if(tab==='prop')h=h.replace(/(<button class="rp-b jbig")/,`<p class="rp-mut">Gratuit pour toi. ${payes()<EC.payes?`Dans les ${EC.places} premiers, tu touches ${EC.fixe} pièces, plus 10 % de ce que gagne le cheval. Au-delà, rien.`:`Tes ${EC.payes} contrats payés du jour sont faits : celui-ci compte pour la confiance et les victoires.`}</p>$1`);
   if(tab==='ecurie5')h=h.replace(/(<button class="mgline" data-go="carriere">)/,`<button class="mgline" data-t="frais"><span class="mgico">${mgi('heart')}</span><span class="mgrt"><b>Frais et santé</b><small>pension, maréchal, vétérinaire</small></span>${mgi('chev',16)}</button>$1`);
   if(tab==='local')h=h.replace(/<button[^>]*data-v5diff[\s\S]*?<\/button>/g,'');
   return h;};}
 {const r0=reuProps;reuProps=function(td){let h=r0.apply(this,arguments);const dr=dayRaces(td+V5.d),v=V5.v&&dr.some(r=>r.v===V5.v)?V5.v:dr[0].v,L=dr.filter(r=>r.v===v),reste=EC.payes-payes(),G0={};
   L.forEach((r,i)=>{const k=cat(r)[0];(G0[k]=G0[k]||{r,L:[],m:0}).L.push('C'+(i+1));G0[k].m=Math.max(G0[k].m,r.purse);});
-  const c=['Débutant','Expert','Groupe, Expert'].filter(k=>G0[k]).map(k=>`<div class="ec-l"><span>${badge(G0[k].r)} ${G0[k].L.join(', ')}</span><b>jusqu’à ${mgN(G0[k].m)}</b></div>`).join('');
+  const c=['Apprenti','Expert','Groupe, Expert'].filter(k=>G0[k]).map(k=>`<div class="ec-l"><span>${badge(G0[k].r)} ${G0[k].L.join(', ')}</span><b>jusqu’à ${mgN(G0[k].m)}</b></div>`).join('');
   h=h.replace(/(<div class="rp-lg">[\s\S]*?<\/div>)/,`$1<div class="rp-c ec-cat">${c}${pro()?'':`<p class="rp-mut">Les courses Expert s’ouvrent à ${EC.victoires} victoires. Tu en as ${ec().w||0}.</p>`}</div>`);
-  return h.replace(/(Demandes des entraîneurs <small>★ confiance<\/small><\/div>)/,`$1<p class="rp-mut">Gratuites pour toi. ${reste>0?`Encore ${reste} contrat${reste>1?'s':''} payé${reste>1?'s':''} aujourd’hui : ${EC.fixe} pièces, plus 10 % des gains du cheval.`:'Tes contrats payés du jour sont faits. Tu peux continuer pour la confiance et les victoires.'}</p>`);};}
+  return h.replace(/(Demandes des entraîneurs <small>★ confiance<\/small><\/div>)/,`$1<p class="rp-mut">Gratuites pour toi. ${reste>0?`Encore ${reste} contrat${reste>1?'s':''} payé${reste>1?'s':''} aujourd’hui : ${EC.fixe} pièces, plus 10 % des gains du cheval, si tu finis dans les ${EC.places} premiers.`:'Tes contrats payés du jour sont faits. Tu peux continuer pour la confiance et les victoires.'}</p>`);};}
 function habiller(){if(appTab==='frais')$('#app').classList.add('nv','full');if(appTab!=='profil')return;const p=$('#page');if(!p)return;const d=p.querySelector('[data-setdiff]');if(d)d.closest('.pdiff').remove();
-  const c=p.querySelector('.pcard');if(c&&!p.querySelector('.ej'))c.insertAdjacentHTML('afterend',jauge()+`<button class="sec-btn ej-x" data-eco="${pro()?'debut':'expert'}">Version de test : ${pro()?'revenir au niveau Débutant':'passer Expert tout de suite'}</button>`);}
+  const c=p.querySelector('.pcard');if(c&&!p.querySelector('.ej'))c.insertAdjacentHTML('afterend',jauge()+`<button class="sec-btn ej-x" data-eco="${pro()?'debut':'expert'}">Version de test : ${pro()?'revenir au niveau Apprenti':'passer Expert tout de suite'}</button>`);}
 
 /* ================= 4. Cadeaux du jour ================= */
 [60,120,80,250,100,1000,160,500].forEach((v,i)=>{if(WHEEL[i])WHEEL[i].v=v;});

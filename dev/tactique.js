@@ -1,6 +1,6 @@
 /* ================= v135 : tactique des adversaires (trot et galop) =================
    Aucune vitesse ajoutée : ils placent mieux leur cheval et choisissent mieux leur moment.
-   Qualité tactique taQ, tirée de G.dif.ai : de 0,3 à 0,7 en Débutant (0,85 à 0,975 selon les victoires), 0,8 en Expert division 3 (1), 1 en « confirme » (1,25).
+   Qualité tactique taQ, tirée de G.dif.ai : de 0,3 à 0,7 en Apprenti (0,85 à 0,975 selon les victoires), 0,8 en Expert division 3 (1), 1 en « confirme » (1,25).
    Coupée dans le Challenge de la semaine, dont les temps sont réglés sur l'ancien comportement. */
 /* at : distance où il lance son effort ; pop : tant qu'il est caché derrière un cheval qui avance, il ne sort pas avant cette distance ;
    drop : au large et à découvert, il cherche un dos ; vir : il ne déboîte pas en plein virage ; hold : allure d'attente avant l'effort */
