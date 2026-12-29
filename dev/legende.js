@@ -18,18 +18,26 @@ const lgHas=(k,y)=>Object.prototype.hasOwnProperty.call(RGP,k)&&RGP[k].data.find
 const lgX=(k,y)=>(window.LGX||{})[k+y]||{};
 const lgDrv=(k,E,x)=>x[3]||(lgX(k,E.y).drv||{})[x[0]]||'';
 const lgKey=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/gi,'').toLowerCase();
-const LGSK={};for(const n in window.LGS||{})LGSK[lgKey(n)]=window.LGS[n];
-const lgSilk=n=>LGSK[lgKey(n)]||null;
+/* casaques officielles : LGS[id] = [couleurs du corps, manches, toque, dessin du corps]. Le motif 'lt:id' est peint sur le driver en 3D. */
+const LGS=window.LGS||{},lgHx=h=>h?'#'+h:undefined;
+const lgSilk=x=>{const id=x&&x[4],S=id&&Object.prototype.hasOwnProperty.call(LGS,id)&&LGS[id];if(!S)return null;const c=S[0].match(/.{6}/g).map(lgHx);return {c:[c[0],c[1]||c[0],c[2],lgHx(S[1]),lgHx(S[2])],d:S[3]?'lt:'+id:'unie'};};
+{const t0=casaqueTex,W=27,H=38,XM=16;casaqueTex=function(design,c1,c2,c3){const id=/^lt:(\d{7})$/.exec(design||'');if(!id)return t0(design,c1,c2,c3);const key='L'+design+c1+c2+(c3||'');if(CAS_TEX[key])return CAS_TEX[key];
+  const S=LGS[id[1]];if(!S||!S[3])return t0('unie',c1,c2,c3);const b=atob(S[3]),g=[];for(const ch of b){let v=ch.charCodeAt(0),o=[];for(let k=0;k<5;k++){o.unshift(v%3);v=Math.floor(v/3);}g.push(...o);}
+  return CAS_TEX[key]=canvasTex(256,256,x=>{const im=x.createImageData(256,256),C=[c1,c2,c3||c2].map(h=>{const n=parseInt(h.slice(1),16);return [n>>16&255,n>>8&255,n&255];});
+    for(let y=0;y<256;y++){const v=(y%128)/128,gx=Math.min(W-1,Math.round(v<.5?v*2*XM:XM+(v-.5)*2*(W-1-XM)));for(let u=0;u<256;u++){const c=C[g[Math.min(H-1,Math.floor(u/256*H))*W+gx]||0],i=(y*256+u)*4;im.data[i]=c[0];im.data[i+1]=c[1];im.data[i+2]=c[2];im.data[i+3]=255;}}
+    x.putImageData(im,0,0);},null);};}
 const lgWin=E=>E.r.find(x=>x[2]===1);
-const lgPl=p=>p==='DAI'?'Disqualifié':p==null?'Place non trouvée':p===1?'Vainqueur':p+'e';
+const lgPl=p=>p==='DAI'?'Disqualifié':p==null?'Non placé':p===1?'Vainqueur':p+'e';
 const lgWon=(k,y)=>(prof.pdaW||{})[k==='pda'?String(y):k+y];
 const lgSt=E=>E.start==='volte'?'départ volté':'autostart';
 const LG={k:null,y:null,am:false,bots:true};
+const LGM=['janv.','févr.','mars','avril','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
+const lgDate=E=>{const [y,m,d]=E.date.split('-').map(Number);return `${d===1?'1er':d} ${LGM[m-1]}${y!==E.y?' '+y:''}`;};
 const lgH=s=>{let h=7;for(const c of String(s))h=(h*31+c.charCodeAt(0))>>>0;return h;};
 
 /* ---------- le plateau : vrai hippodrome, vrais drivers et casaques quand une source les donne ---------- */
 function lgFix(F){const k=GPK,R=RGP[k],E=pdaByY(F.pdaY);if(!R||!E)return F;F.V=venueById(R.venue||'paris');F.lgK=k;
-  for(const e of F.entries){const x=E.r.find(r=>r[0]===e.num);if(!x)continue;const d=lgDrv(k,E,x),s=lgSilk(x[1]);e.lgD=d;e.lgS=!!s;
+  for(const e of F.entries){const x=E.r.find(r=>r[0]===e.num);if(!x)continue;const d=lgDrv(k,E,x),s=lgSilk(x);e.lgD=d;e.lgS=!!s;
     if(!e.player)e.driver=d;e.robe=robeRnd(seeded(lgH(x[1]))());if(s){e.cas=s.c.slice();e.design=s.d||'unie';}}
   return F;}
 {const g0=genField;genField=function(){const F=g0();return F&&F.mode==='pda'?lgFix(F):F;};}
@@ -39,7 +47,7 @@ function lgFix(F){const k=GPK,R=RGP[k],E=pdaByY(F.pdaY);if(!R||!E)return F;F.V=v
 {const o0=openPartants;openPartants=function(){o0();const F=FIELD;if(!F||F.mode!=='pda'||$('#partants').classList.contains('hidden'))return;const me=F.entries[F.pnum-1];
   $('#pSub').textContent=`${F.V.id==='paris'?'Vincennes':F.V.n} · ${mgN(F.D)} m · ${F.disc==='monte'?'trot monté':'trot attelé'} · ${F.start==='volte'?'départ volté':'autostart'} · ${F.entries.length} vrais partants · ton cheval : n° ${me.num}, ${me.name}`;};}
 {const s0=showResults;showResults=function(){s0();const F=G&&G.field;if(!F||F.mode!=='pda'||!G.gainHtml)return;const E=lgHas(F.lgK,F.pdaY),w=E&&lgWin(E),t=lgX(F.lgK,F.pdaY).t||(E&&E.t);
-  G.gainHtml=G.gainHtml.replace(/Engagement −0 · /,'').replace(/ → \+?\d+ pièces/,' pièces')+(w?`<span>Le vrai vainqueur ${F.pdaY} : ${esc(w[1])}${lgDrv(F.lgK,E,w)?', '+esc(lgDrv(F.lgK,E,w)):''}${t?` en ${esc(t)}`:''}</span>`:'');$('#rGain').innerHTML=G.gainHtml;};}
+  G.gainHtml=G.gainHtml.replace(/Engagement −0 · /,'').replace('avait terminé classé (place à vérifier)','n’était pas dans les premiers').replace('avait terminé vainqueur','avait gagné').replace('avait terminé disqualifié','avait été disqualifié').replace(/ → \+?\d+ pièces/,' pièces')+(w?`<span>Le vrai vainqueur ${F.pdaY} : ${esc(w[1])}${lgDrv(F.lgK,E,w)?', '+esc(lgDrv(F.lgK,E,w)):''}${t?` en ${esc(t)}`:''}</span>`:'');$('#rGain').innerHTML=G.gainHtml;};}
 
 /* ---------- écrans ---------- */
 V5T.push('legendes');
@@ -52,10 +60,10 @@ function lgHome(){const card=([k,n,v])=>{const D=RGP[k].data,W=D.filter(e=>lgWon
    ${mgSec('Rejoindre des amis','',`<div class="mgpb hm-join"><input id="mpCode" inputmode="numeric" maxlength="4" placeholder="Code à 4 chiffres" aria-label="Code de la partie"><button class="mgbtn go" data-mpjoin="1">Rejoindre</button></div>`)}</main>`;}
 function lgYears(k){const R=RGP[k],have=new Set(R.data.map(e=>e.y)),miss=[];for(let y=LGY1;y>=LGY0;y--)if(!have.has(y))miss.push(y);
   return `${mgHead('legendes',esc(R.n),'Choisis ton année')}<main class="mgm"><div class="lg-y">${R.data.map(E=>{const w=lgWin(E),d=w&&lgDrv(k,E,w),o=lgWon(k,E.y);
-    return `<button data-lgy="${E.y}"${o?' class="won"':''}><b>${E.y}</b><span>${w?esc(w[1]):'Vainqueur non trouvé'}</span><small>${d?esc(d)+' · ':''}${E.r.length} partants</small>${o?`<em>Gagnée avec ${esc(o)}</em>`:''}</button>`;}).join('')}</div>
+    return `<button data-lgy="${E.y}"${o?' class="won"':''}><b>${E.y}</b><i>${lgDate(E)}</i><span>${w?esc(w[1]):'Vainqueur non trouvé'}</span><small>${d?esc(d)+' · ':''}${E.t?esc(E.t)+' · ':''}${E.r.length} partants</small>${o?`<em>Gagnée avec ${esc(o)}</em>`:''}</button>`;}).join('')}</div>
    ${miss.length?`<p class="mgnote">Années pas encore disponibles : ${miss.join(', ')}.</p>`:''}</main>`;}
-function lgRunners(k,E){const R=RGP[k],nd=E.r.filter(x=>!lgDrv(k,E,x)).length,ns=E.r.filter(x=>!lgSilk(x[1])).length,who=R.disc==='monte'?'jockeys':'drivers',full=v=>v===E.r.length?'':` pour ${v} chevaux sur ${E.r.length}`;
-  const row=x=>{const s=lgSilk(x[1]),d=lgDrv(k,E,x),t=`${lgNum(x[0])}${s?`<img src="${casaquePreview(s.d||'unie',s.c[0],s.c[1],s.c[2],s.c[3])}" alt="">`:''}<span><b>${esc(x[1])}</b><small>${d?esc(d):''}</small></span><em>${lgPl(x[2])}</em>`;
+function lgRunners(k,E){const R=RGP[k],nd=E.r.filter(x=>!lgDrv(k,E,x)).length,ns=E.r.filter(x=>!lgSilk(x)).length,who=R.disc==='monte'?'jockeys':'drivers',full=v=>v===E.r.length?'':` pour ${v} chevaux sur ${E.r.length}`;
+  const row=x=>{const s=lgSilk(x),d=lgDrv(k,E,x),t=`${lgNum(x[0])}${s?`<img src="${casaquePreview(s.d||'unie',s.c[0],s.c[1],s.c[2],s.c[3])}" alt="">`:''}<span><b>${esc(x[1])}</b><small>${d?esc(d):''}</small></span><em>${lgPl(x[2])}</em>`;
     return LG.am?`<div class="lg-r">${t}</div>`:`<button class="lg-r" data-lgp="${x[0]}">${t}</button>`;};
   return `${mgHead('legendes',`${esc(R.n)} ${E.y}`,`${R.venue==='paris'?'Vincennes':esc(venueById(R.venue).n)} · ${mgN(E.D)} m · ${lgSt(E)}`)}<main class="mgm">
    <div class="lg-m" role="tablist"><button role="tab" aria-selected="${!LG.am}" data-lgm="0">Seul</button><button role="tab" aria-selected="${LG.am}" data-lgm="1">Entre amis</button></div>
@@ -123,7 +131,7 @@ let lgPl0=null;
 .lg-l{display:flex;flex-direction:column}.lg-c{display:flex;align-items:center;gap:12px;width:100%;min-height:78px;padding:9px 12px;border:0;border-top:1px solid #DDE3EA;background:#fff;color:#14263A;text-align:left}.lg-c:first-child{border-top:0}
 .lg-c>i{flex:none;width:84px;height:60px;border-radius:9px;background:#C9D2DC center/cover}.lg-c>span{flex:1;min-width:0}.lg-c b{display:block;font-size:16px;font-weight:800}.lg-c small{display:block;font-size:12.5px;color:#4A5B6D;margin-top:2px}.lg-c em{display:block;font-style:normal;font-size:12.5px;font-weight:700;color:#8A5A17;margin-top:3px}
 .lg-y{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:9px}.lg-y button{text-align:left;background:#fff;color:#14263A;border:1px solid #DDE3EA;border-radius:12px;padding:10px 12px;min-height:88px}.lg-y .won{border:2px solid #C08A2C}
-.lg-y b{display:block;font-size:22px;font-weight:900;line-height:1.1}.lg-y span{display:block;font-size:14px;font-weight:700;margin-top:3px}.lg-y small{display:block;font-size:12px;color:#4A5B6D;margin-top:2px}.lg-y em{display:block;font-style:normal;font-size:12px;font-weight:700;color:#8A5A17;margin-top:3px}
+.lg-y b{display:block;font-size:22px;font-weight:900;line-height:1.1}.lg-y i{display:block;font-style:normal;font-size:12.5px;color:#4A5B6D}.lg-y span{display:block;font-size:14px;font-weight:700;margin-top:3px}.lg-y small{display:block;font-size:12px;color:#4A5B6D;margin-top:2px}.lg-y em{display:block;font-style:normal;font-size:12px;font-weight:700;color:#8A5A17;margin-top:3px}
 .lg-m{display:flex;gap:4px;padding:4px;border-radius:12px;background:#DDE3EA}.lg-m button{flex:1;min-height:44px;border:0;border-radius:9px;background:transparent;color:#14263A;font-weight:800;font-size:15px}.lg-m [aria-selected=true]{background:#14263A;color:#fff}
 .lg-r{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:6px 12px;border:0;border-top:1px solid #DDE3EA;background:#fff;color:#14263A;text-align:left}.lg-r:first-child{border-top:0}.lg-r>img{flex:none;width:30px;height:34px;object-fit:contain}.lg-r>span:not(.lg-n){flex:1;min-width:0}.lg-r b{display:block;font-size:15px;font-weight:800}.lg-r small{display:block;font-size:12.5px;color:#4A5B6D}.lg-r em{font-style:normal;font-size:12.5px;font-weight:700;color:#4A5B6D;white-space:nowrap}
 .lg-n{flex:none;width:28px;height:28px;border-radius:7px;display:grid;place-items:center;font-weight:900;font-size:14px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.18)}
