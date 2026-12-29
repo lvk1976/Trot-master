@@ -104,4 +104,15 @@ const duGo=ms=>{const H=NET.hold;if(!H||H.go)return;H.go=1;clearInterval(H.iv);s
     if(H.me)netSend('rdy',{r:H.rid});const el=performance.now()-H.t,all=H.me&&pl.hum.every(u=>u===NET.id||H.ok[u]);
     if(isHost&&(all||(H.me&&el>12000))){netSend('go',{r:H.rid});setTimeout(()=>netSend('go',{r:H.rid}),150);duGo(560);}
     else if(!isHost&&H.me&&el>15000)duGo(0);},300);};}
+
+/* ---------- v123 : sol en mosaïque au départ (Vincennes) ----------
+   l'aire de volte passe sur la bande claire de la voiture suiveuse et sur la piste, à quelques centimètres près : le téléphone affichait tantôt l'une, tantôt l'autre.
+   Là où elles se superposent, l'ordre est maintenant fixe : la piste dessus, l'aire de volte, puis les bas-côtés (seule la profondeur change, pas leur place à l'image). */
+function duSol(){if(!VG)return;const G_=VG.children.filter(o=>o.isMesh&&!Array.isArray(o.material)&&o.material&&o.material.polygonOffset);if(!G_.some(o=>o.material.polygonOffsetFactor===-3))return;
+  for(const o of G_){const m=o.material,f=m.polygonOffsetFactor;if((f!==-3&&f!==-1)||m.userData.duSol)continue;m.userData.duSol=1;const b=m.onBeforeCompile,k=m.customProgramCacheKey.bind(m),e=(f===-1?.8:.4).toFixed(2),key=k()+'|sol'+e;
+    m.onBeforeCompile=function(sh,r){if(b)b.call(this,sh,r);
+      sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying float duY;').replace('#include <project_vertex>','#include <project_vertex>\nduY=(modelMatrix*vec4(transformed,1.)).y;');
+      sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying float duY;').replace('#include <logdepthbuf_fragment>','#include <logdepthbuf_fragment>\n#ifdef USE_LOGDEPTHBUF\ngl_FragDepth=log2(vFragDepth*(1.+'+e+'/max(.6,cameraPosition.y-duY)))*logDepthBufFC*.5;\n#endif');};
+    m.customProgramCacheKey=()=>key;m.needsUpdate=true;}}
+{const n0=newRace;newRace=function(F){const r=n0(F);try{duSol();}catch(e){console.warn('sol',e);}return r;};}
 }
