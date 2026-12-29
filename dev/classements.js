@@ -1,20 +1,21 @@
 /* Classements par niveau (version de test, trot et galop).
    dev/index.html insère ce fichier dans le jeu en dernier, après semaine.js : il a accès à ses fonctions.
-   1. Chaque course comptée est notée avec son niveau (débutant, médium, confirmé), puis envoyée au serveur.
+   1. Chaque course comptée est notée avec son niveau (débutant ou expert), puis envoyée au serveur.
    2. Drivers (jockeys au galop) : toutes les victoires du joueur. Entraîneurs : celles gagnées avec un cheval de son écurie.
-      Au mois et à l'année ; les trois niveaux ne se mélangent jamais.
+      Au mois et à l'année ; les deux niveaux ne se mélangent jamais.
    3. À l'année, les titres des vraies courses : Sulky d'or (trot attelé), Étrier d'or (trot monté), Cravache d'or (galop).
    4. Récompenses à la fin du mois et de l'année : RKR ci-dessous, seul endroit à changer.
    Le classement du Challenge de la semaine est à part, dans semaine.js. Serveur : dev/sql/tm_rank.sql. */
 {
 /* ================= Les récompenses, en pièces : [jusqu'à cette place, pièces] ================= */
 const RKR={
- mois:{debutant:[[1,800],[2,500],[3,300],[10,100]],medium:[[1,1500],[2,900],[3,600],[10,200]],confirme:[[1,3000],[2,1800],[3,1200],[10,400]]},
- an:{debutant:[[1,3000],[2,1800],[3,1200],[10,400]],medium:[[1,6000],[2,3600],[3,2400],[10,800]],confirme:[[1,12000],[2,7500],[3,5000],[10,1500]]}};
+ mois:{debutant:[[1,800],[2,500],[3,300],[10,100]],confirme:[[1,3000],[2,1800],[3,1200],[10,400]]},
+ an:{debutant:[[1,3000],[2,1800],[3,1200],[10,400]],confirme:[[1,12000],[2,7500],[3,5000],[10,1500]]}};
 const RK_WAIT=4; /* les récompenses s'ouvrent le 4 : les courses courues sans réseau ont 3 jours pour arriver */
 
 const ESSAI=TESTM&&!window.TM_DEV; /* le mode « nouveau joueur » du jeu public ; dans dev, TESTM est toujours vrai */
-const LV={debutant:['Débutant','#35d08a'],medium:['Médium','#ffb23e'],confirme:['Confirmé','#ff6b5e']},LVK=Object.keys(LV);
+/* deux niveaux depuis le 29/12 ; la clé « confirme » est gardée pour la base, elle s'affiche « Expert ». L'ancien « medium » compte comme expert */
+const LV={debutant:['Débutant','#35d08a'],confirme:['Expert','#ff6b5e']},LVK=Object.keys(LV);
 const DRV=HMG?'Jockeys':'Drivers';
 /* à l'année : une course au titre par discipline pour les drivers, une seule pour les entraîneurs */
 const TIT=HMG?{plat:['Cravache','Plat'],obstacle:['Cravache','Obstacle']}:{attele:['Sulky','Attelé'],monte:['Étrier','Monté']},DK=Object.keys(TIT);
@@ -40,7 +41,8 @@ function local(role,lv,d,p){let w=0,n=0;const M=rk().m;for(const m in M)if(m.sta
 function compte(F){if(!F||F.sem||F.semNet||F.dc||F.lg||F.tuto||F.essai||F.tourK||ESSAI)return false;
   if(F.mode==='driver')return !/^(dc-|sem-|lgc-test)/.test((cfg.cashRace&&cfg.cashRace.id)||'')||F.pathI!=null;
   return F.mode==='carriere'||F.mode==='gp';}
-const niveau=F=>{const k=F.mode==='driver'&&F.pathI!=null?F.pathNiv||pnK():difK();return LV[k]?k:'debutant';};
+const nivK=k=>k==='medium'?'confirme':LV[k]?k:'debutant';
+const niveau=F=>{const k=F.mode==='driver'&&F.pathI!=null?F.pathNiv||pnK():difK();return nivK(k);};
 {const n0=newRace;newRace=function(F){let c=null;try{if(compte(F))c=niveau(F);}catch(e){}const r=n0.apply(this,arguments);try{if(G)G.rkLv=c;}catch(e){}return r;};}
 function noter(){const F=G.field,p=G.player,win=!p.dq&&!!p.finished&&!G.horses.some(h=>h!==p&&h.finished&&!h.dq&&h.finishTime<p.finishTime),own=F.mode!=='driver'||F.own!=null,
     d=HMG?(G.gtype&&G.gtype!=='plat'?'obstacle':'plat'):F.disc==='monte'?'monte':'attele',lv=G.rkLv,j=jour(),R=rk(),m=j.slice(0,7);
@@ -86,7 +88,7 @@ function prendre(k){const x=aPrendre().find(a=>a.k===k);if(!x)return;const R=rk(
 /* ================= 4. L'écran ================= */
 const S={role:'driver',per:'mois',lv:null,d:DK[0]};
 const seg=(k,L,v)=>`<div class="rk-seg" role="group">${L.map(([id,t,c])=>`<button data-rk="${k}" data-v="${id}" class="${v===id?'on':''}" aria-pressed="${v===id}">${c?`<i style="background:${c}"></i>`:''}${t}</button>`).join('')}</div>`;
-function page(){if(!S.lv)S.lv=can('diff')?difK():'debutant';const role=S.role,lv=S.lv,an=S.per==='an',p=an?jour().slice(0,4):jour().slice(0,7),d=an&&role==='driver'?S.d:null,q=charger(role,lv,d,p),D=q.d,loc=local(role,lv,d,p),me=(D&&D.me)||null,ent=role==='entraineur',att=rk().q.length;
+function page(){if(!S.lv)S.lv=can('diff')?nivK(difK()):'debutant';const role=S.role,lv=S.lv,an=S.per==='an',p=an?jour().slice(0,4):jour().slice(0,7),d=an&&role==='driver'?S.d:null,q=charger(role,lv,d,p),D=q.d,loc=local(role,lv,d,p),me=(D&&D.me)||null,ent=role==='entraineur',att=rk().q.length;
   /* sans réponse du serveur, on montre au moins son propre compte */
   const w=Math.max(me?me.w:0,loc.w),n=Math.max(me?me.r:0,loc.n),k=me&&me.k,j=reste(p);
   const dev=k&&k>1&&D.top[k-2]?D.top[k-2].w-me.w:0;
