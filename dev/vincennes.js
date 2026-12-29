@@ -91,9 +91,24 @@ function vinDress(){if(VG.userData.vin)return;VG.userData.vin=1;const bx=new THR
     if(m.isMeshLambertMaterial&&m.alphaTest>.3&&m.alphaTest<.6&&t==='BufferGeometry'||m.isMeshBasicMaterial&&m.opacity===.55&&o.renderOrder===1||(t==='CircleGeometry'||t==='RingGeometry')&&o.renderOrder!==-7&&(o.scale.x*(o.geometry.parameters.radius||o.geometry.parameters.outerRadius))>15)o.visible=false;
     else if(o.isInstancedMesh&&t==='BoxGeometry'){const p=o.geometry.parameters;if(p.width===1&&p.depth===1&&(p.height===1&&m.map===LEAF_TEX||p.height===.08))o.visible=false;}}
   /* anciens barnums des abords : ils tombaient au milieu des arbres */for(const o of VG.children)if(o.isGroup&&o.children.length>=2&&o.children[0].geometry&&o.children[0].geometry.type==='BoxGeometry'){const p=o.children[0].geometry.parameters;if(p.width===60&&p.height===4&&p.depth===10)o.visible=false;}
+  /* dalles de béton et mâts plantés dans l'aire de volte : les chevaux passaient au travers */
+  {const pad=VG.children.filter(o=>o.isMesh&&o.geometry.type==='BoxGeometry'&&o.geometry.parameters.width===6&&o.geometry.parameters.depth===6&&o.geometry.parameters.height===.16);for(const o of VG.children)if(o.isMesh&&!o.isInstancedMesh&&pad.some(p=>Math.abs(p.position.x-o.position.x)<.01&&Math.abs(p.position.z-o.position.z)<.01))o.visible=false;}
   const g=vinRelief();if(!g)return;vinGround(g);vinFar();
   const A='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/',D=i=>A.indexOf(VIN.T[i])*64+A.indexOf(VIN.T[i+1]),L=[];for(let i=0;i<VIN.T.length;i+=6){const x=D(i)-1000,z=D(i+2)-1000,q=D(i+4),k=q>>9,h=(q&511)/10;if(window.__aprOK&&!window.__aprOK(x,z))continue;L.push([x,terrainH(x,z)-.15,z,k,h]);}
   VIN.n=L.length;vinTrees(L);vinCars(vinHedges());vinLake();}
-{const b0=buildVenue;buildVenue=function(V){const r=b0(V);if(V&&V.id==='paris'&&!V.centre)try{vinDress();}catch(e){console.warn('vincennes',e);}return r;};}
-if(VENUE&&VENUE.id==='paris'&&VG)try{vinDress();}catch(e){console.warn('vincennes',e);}
+/* aire de rassemblement et de volte : le jeu ne la préparait que pour ses distances habituelles (2 175, 2 700, 4 150 m). À 2 850 m (Bourbonnais, Belgique) ou 2 650, 2 450, 2 200, 4 125 m,
+   les chevaux se présentaient hors piste, au milieu des arbres. On la prépare pour la distance courue ; 2 850 m l'est toujours. */
+VIN.D=[];const vinD=D=>[...new Set([D||0,2850])].filter((d,i)=>d&&(i===0||Math.abs(d-(D||0))>=60));
+{const b0=buildVenue,d0=venueDistances;let X=null;
+  venueDistances=function(V,disc){const L=d0(V,disc);if(!X||!V||V.id!=='paris')return L;return X.L.map(D=>({D,start:'volte',cat:'fond'})).concat(L.filter(o=>o.start!=='volte'||!X.L.some(D=>D!==o.D&&Math.abs(D-o.D)<60)));};
+  buildVenue=function(V){const P=V&&V.id==='paris'&&!V.centre;if(!P)return b0(V);const F=VIN.F||(typeof FIELD!=='undefined'&&FIELD),D=F&&F.V===V&&F.start==='volte'?F.D:0;X={L:vinD(D)};let r;try{VIN.D=venueDistances(V,'attele').concat(venueDistances(V,'monte')).filter(o=>o.start==='volte').map(o=>o.D);r=b0(V);}finally{X=null;}try{vinDress();}catch(e){console.warn('vincennes',e);}return r;};
+  const n0=newRace;newRace=function(F){if(F&&F.V&&F.V.id==='paris'&&F.start==='volte'&&VENUE===F.V&&!VIN.D.includes(F.D))try{clearRace();VIN.F=F;buildVenue(F.V);}catch(e){console.warn('volte',e);}finally{VIN.F=null;}
+    VIN.F=F;try{return n0.apply(this,arguments);}finally{VIN.F=null;}};}
+/* 2 450 m : l'aire de volte croise la petite piste, plus haute ; les chevaux y étaient enfoncés jusqu'au ventre. Ils suivent la surface réelle. */
+{const p0=placeHorse,rc=new THREE.Raycaster(),A=new THREE.Vector3(),dn=new THREE.Vector3(0,-1,0);let vg=null,M=[],K=new Map();
+  const at=(i,j,y)=>{const k=i*4096+j;let v=K.get(k);if(v===undefined){rc.set(A.set(i*2,y+6,j*2),dn);const h=rc.intersectObjects(M,false)[0];v=h?h.point.y:null;K.set(k,v);}return v==null?-1e3:v;};
+  placeHorse=function(h,dt){p0(h,dt);if(!G||G.D!==2450||!VENUE||VENUE.id!=='paris'||!(mode==='count'||G.t<12||!G.t)||!h.mesh)return;
+    if(vg!==VG){vg=VG;K.clear();VG.updateMatrixWorld(true);M=VG.children.filter(o=>o.isMesh&&!o.isInstancedMesh&&o.visible&&o.geometry.type==='BufferGeometry'&&o.geometry.index&&!/^vin/.test(o.name)&&(o.renderOrder===-1||o.material.polygonOffset));}
+    const p=h.mesh.root.position,x=p.x/2,z=p.z/2,i=Math.floor(x),j=Math.floor(z),u=x-i,v=z-j,y=(at(i,j,p.y)*(1-u)+at(i+1,j,p.y)*u)*(1-v)+(at(i,j+1,p.y)*(1-u)+at(i+1,j+1,p.y)*u)*v;if(y>p.y&&y<p.y+3)p.y=y;};}
+if(VENUE&&VENUE.id==='paris'&&VG)try{buildVenue(VENUE);}catch(e){console.warn('vincennes',e);}
 }
