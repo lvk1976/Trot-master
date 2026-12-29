@@ -214,4 +214,4 @@ function g128UI(){if(document.getElementById('g128css'))return;const st=document
 #g109Crv,#g109Cam{top:auto!important;bottom:calc(env(safe-area-inset-bottom) + 258px)!important;z-index:4}
 #g117 .g7e{left:8px!important;max-width:calc(100% - 136px)!important}`;document.head.appendChild(st);}
 {const o=gal91UI;gal91UI=function(u){const r=o.apply(this,arguments);try{g128UI();}catch(e){console.warn('g128',e);}return r;};}
-try{GAL_VER='v128';}catch(e){}
+try{GAL_VER='v130';}catch(e){}
