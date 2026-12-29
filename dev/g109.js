@@ -205,4 +205,13 @@ function g118UI(){if(document.getElementById('g118css'))return;const st=document
 {const o=gal91UI;gal91UI=function(u){const r=o.apply(this,arguments);try{g118UI();}catch(e){console.warn('g118',e);}return r;};}
 /* les deux rênes : retenir un peu plus fort (jamais accélérer) */
 {const o=galControl;galControl=function(dt){o(dt);try{const p=G.player;if(G.gal&&mode==='run'&&GAL.sDone&&p&&!p.finished&&Math.min(GAL.rL||0,GAL.rR||0)>0.4&&!GAL.spr){p.speed=Math.max(0,p.speed-0.9*dt);}}catch(e){}};}
-try{GAL_VER='v118';}catch(e){}
+
+/* v128 : la zone tactile de chaque rêne monte jusqu'en haut des mains (on touchait la main au-dessus de la zone, sans effet) ;
+   POUSSER reste devant les zones ; cravache et caméra juste au-dessus des rênes, sur les côtés */
+function g128UI(){if(document.getElementById('g128css'))return;const st=document.createElement('style');st.id='g128css';st.textContent=`
+#g91 .g91r{height:250px!important;z-index:1}
+#g91Push{z-index:3}
+#g109Crv,#g109Cam{top:auto!important;bottom:calc(env(safe-area-inset-bottom) + 258px)!important;z-index:4}
+#g117 .g7e{left:8px!important;max-width:calc(100% - 136px)!important}`;document.head.appendChild(st);}
+{const o=gal91UI;gal91UI=function(u){const r=o.apply(this,arguments);try{g128UI();}catch(e){console.warn('g128',e);}return r;};}
+try{GAL_VER='v130';}catch(e){}

@@ -7,7 +7,6 @@
    4. Récompenses à la fin du mois et de l'année : RKR ci-dessous, seul endroit à changer.
    Le classement du Challenge de la semaine est à part, dans semaine.js. Serveur : dev/sql/tm_rank.sql. */
 {
-try{GAL_VER='v132';}catch(e){}
 /* ================= Les récompenses, en pièces : [jusqu'à cette place, pièces] ================= */
 const RKR={
  mois:{debutant:[[1,800],[2,500],[3,300],[10,100]],medium:[[1,1500],[2,900],[3,600],[10,200]],confirme:[[1,3000],[2,1800],[3,1200],[10,400]]},
