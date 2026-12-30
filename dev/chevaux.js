@@ -1,5 +1,5 @@
 
-/* ================= CHEVAUX ET VITESSE (dev v138) =================
+/* ================= CHEVAUX ET VITESSE (dev v138, v139) =================
    - balzanes, listes en tête, protections aux membres, bride et bricole : peints dans la matière du cheval,
      à partir de la position au repos. Aucun triangle ni texture en plus, un seul programme pour tous les chevaux.
    - vue du driver plus proche et plus basse, sol légèrement flou avec la vitesse, vibration du sulky.
@@ -122,7 +122,7 @@ const CHV_SOL={v:{value:new THREE.Vector2()},k:{value:0}}; /* v : pas du flou en
  b0=buildVenue,n0=newRace;buildVenue=function(...a){const r=b0(...a);tout();return r;};newRace=function(F){const r=n0(F);tout();return r;};}
 
 /* ----- vue du driver ----- */
-const CHV_CAM={av:.45,bas:.16,vib:.011,fl:.085},_chvF=new THREE.Vector3(),_chvP=new THREE.Vector3();
+const CHV_CAM={av:.95,bas:.34,vib:.016,fl:.14},_chvF=new THREE.Vector3(),_chvP=new THREE.Vector3();
 function chvPov(){return !!(CHV.vue&&G&&!G.gal&&mode==='run'&&G.essai&&!(G.ecam|0)&&!G.player.mesh.monte&&G.player.mesh.fpv);}
 {const u0=updateCamera;updateCamera=function(dt){const r=u0(dt);
   const run=CHV.vue&&G&&G.player&&mode==='run',v=run?G.player.speed||0:0,q0=run&&(G.ecam|0)<2?Math.min(1,Math.max(0,v-4)/9):0;CHV_SOL.k.value=q0;if(q0){const f=posD(G.player.d,0);CHV_SOL.v.value.set(f.hx,f.hz).multiplyScalar(CHV_CAM.fl*q0);}else CHV_SOL.v.value.set(0,0);
@@ -135,3 +135,8 @@ function chvPov(){return !!(CHV.vue&&G&&!G.gal&&mode==='run'&&G.essai&&!(G.ecam|
     if(!on||!R.visible||R.position.distanceToSquared(camera.position)>20)continue;_chvP.copy(camera.position);R.worldToLocal(_chvP);if(_chvP.x>-3.3&&_chvP.x<1.45&&Math.abs(_chvP.z)<.6){R.visible=false;h._chvH=1;}}
   else if(G&&G.horses)for(const h of G.horses)if(h._chvH&&h.mesh){h.mesh.root.visible=true;h._chvH=0;}
   return r;};}
+
+/* ----- numéro de version sur l'accueil, au trot comme au galop ----- */
+{const st=document.createElement('style');st.textContent='#chvVer{flex:none;margin-left:auto;margin-right:0;padding:5px 7px;border-radius:999px;background:rgba(255,255,255,.14);color:#fff;font:700 11px/1.2 system-ui,sans-serif;white-space:nowrap}';document.head.appendChild(st);
+ const mk=()=>{const T=document.querySelector('.hm-top');if(!T||document.getElementById('chvVer')||T.children.length<2)return;const e=document.createElement('div');e.id='chvVer';e.textContent=GAL_VER;e.setAttribute('aria-label','Version du jeu '+GAL_VER);T.insertBefore(e,T.lastElementChild);};
+ const r0=renderApp;renderApp=function(){const r=r0.apply(this,arguments);try{mk();}catch(e){}return r;};}
