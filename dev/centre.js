@@ -101,7 +101,7 @@ const LBL=[['ecurie','Écuries',-42,8.5,187],['piste:g','Grande piste',40,2,122]
 const BX=k=>{const L=k<6;return {x:-42+(L?-2.75:2.75),z:187.1+10.64-3.9*(k%6),r:L?0:Math.PI,L};};/* la porte du box k */
 const real=()=>(prof.stable||[]).filter(h=>!h.ph);
 function clearHorses(){if(CTR.hs.length){for(const o of CTR.hs)scene.remove(o.hm.root);disposeHorses(CTR.hs.map(o=>o.hm));CTR.hs=[];}}
-function addHorse(h,k){const hm=bareHorse(h.robe||0);scene.add(hm.root);const o={hm,h:{speed:0,phase:k,cyc:k*.37%1},k,ph:k*1.7,id:h};CTR.hs.push(o);if(!WK.tab&&hm.root.userData.fb)try{bakeWalk(o);}catch(e){console.warn('marche',e);WK.tab=null;}try{halter(o);}catch(e){console.warn('licol',e);}return o;}
+function addHorse(h,k){const hm=bareHorse(h.robe||0,h.name);scene.add(hm.root);const o={hm,h:{speed:0,phase:k,cyc:k*.37%1},k,ph:k*1.7,id:h};CTR.hs.push(o);if(!WK.tab&&hm.root.userData.fb)try{bakeWalk(o);}catch(e){console.warn('marche',e);WK.tab=null;}try{halter(o);}catch(e){console.warn('licol',e);}return o;}
 function setHorses(){clearHorses();if(CTR.lg)CTR.lg.visible=false;if(!HA)return;setMen();const S=prof.stable||[],a=prof.active;
   if(CTR.zone==='ecurie')S.forEach((h,k)=>{if(h.ph||k>11)return;const o=addHorse(h,k),b=BX(k);o.hm.root.position.set(b.x,.06,b.z);o.hm.root.rotation.y=b.r;});
   else if(CTR.zone==='rond'&&S[a]&&!S[a].ph)addHorse(S[a],0);
