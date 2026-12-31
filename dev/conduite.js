@@ -82,13 +82,7 @@ const cdVg=()=>Math.min(cdVb(),9);
   el.querySelector('.mvb i').style.left=f(V.o)+'%';const bt=el.querySelector('.mvv');bt.className='mvv '+(fr?z:'hidden');
   const hd=el.querySelector('.mvh'),tx=!fr?'Ton cheval monte tout seul, tu choisis quand volter':z==='r'?'Attends… pas encore':z==='g'?'MAINTENANT : VOLTE !':'Vite, volte ! tu es en retard';if(hd.textContent!==tx)hd.textContent=tx;hd.className='mvh '+(z==='g'?'go':fr&&z==='r'?'bad':'');};}
 
-/* ---------- 5) encolure ---------- */
-{const a0=animHorse;animHorse=function(hm,h,dt){if(!h||!cdOn()||!hm||!hm.root||!hm.root.userData.fb||window.__hlY!=null)return a0(hm,h,dt);
-  let c=0;const v=h.speed||0;if(v>3&&!h.vw&&h.d!=null){const s=radAtD(h.d);if(s<1e6)c=DIR*Math.min(.13,11/s);} /* virage : il s'incurve légèrement vers la corde */
-  let r=0;if(h.player){const E=G.ess;r=mode==='run'&&E?Math.max(0,E.rR||0)-Math.max(0,E.rL||0):input.R-input.L;r=Math.abs(r)<.06?0:Math.sign(r)*Math.min(1,Math.abs(r)*1.5);}
-  else if(!h.vw)r=Math.max(-.5,Math.min(.5,(h.latV||0)*.35))*DIR;
-  if(h.vw&&h.vjPull)r=-DIR*.7*h.vjPull;
-  window.__hlY=Math.max(-.6,Math.min(.6,c-.5*r));try{return a0(hm,h,dt);}finally{window.__hlY=null;}};}
+/* 5) encolure : voir dev/tete.js (v145) */
 
 /* ---------- 6) autostart ---------- */
 const CDA={W:2.2};
