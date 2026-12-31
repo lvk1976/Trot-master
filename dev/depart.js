@@ -45,5 +45,48 @@ function dpHud(){if(!G||!G.gal||!dpUI())return;const f=document.getElementById('
   for(const q of f.querySelectorAll('.dq'))q.setAttribute('stroke-dasharray',L.toFixed(1)+' 400');
   if(att){const T=document.getElementById('g91GoT'),S=document.getElementById('g91GoS'),x=n==='tot'?['TROP TÔT','']:pris?['PARTI !','']:la?['PARS !','maintenant']:e<-DP.ap?['PARTIR','vite !']:['PARTIR','attends…'];
     if(T.textContent!==x[0])T.textContent=x[0];if(S.textContent!==x[1])S.textContent=x[1];}}
-{const o=gal91Hud;gal91Hud=function(){const r=o.apply(this,arguments);try{dpHud();}catch(e){if(!DP.er){DP.er=1;console.warn('départ',e);}}return r;};}
+/* ===== v149 : le même fer pour sauter, orange avec le bleu en haut =====
+   La bille part 1,5 s avant l'appel, entre dans le bleu quand le saut est « bien », dans le bleu clair quand il est « parfait »,
+   et en sort au moment de l'appel. Mêmes marges que galJumpPress : 0,22 s et 0,10 s, élargies ou réduites par l'allure et la fatigue. */
+var SF={m:145,r:80,reste:.55,vu:0,t:0,q:null,a:-145,g:null,v:0};
+function sfUI(){const u=document.getElementById('g91Push');if(!u||document.getElementById('sfF'))return !!u;
+  const st=document.createElement('style');st.textContent=`
+#g91 #v4J{display:none!important}
+#g91 #g91Push #sfF{display:block!important;position:absolute!important;inset:auto;left:50%;top:104px;width:380px!important;height:380px!important;margin:-190px 0 0 -190px;overflow:visible;pointer-events:none;opacity:0;transform:scale(.9);transition:opacity .15s,transform .15s}
+#g91 #g91Push #sfF.on{opacity:1!important;transform:none}
+#sfF path{fill:none}#g91Push #sfF .dv{stroke-linecap:butt}
+#sfF .q{stroke:#fff}#sfF .bl{stroke:#F08A24}#sfF.la .bl,#sfF.ok .bl{stroke:#1F6FE0}
+#sfF.ok .q{stroke:#9CD0FF}#sfF.bad .q{stroke:#FF4D52}#sfF.bad .bl{stroke:#C9252F}
+#sfF .ha{opacity:.3}#sfF.la .ha,#sfF.ok .ha{opacity:.85}
+#sfF .on2{opacity:0}#sfF.ok .on2{animation:dpO .5s ease-out}
+#g91.jp #g91Push #g91Go{top:29px;width:150px;height:150px;margin-left:-75px;border-width:4px;border-color:#fff!important;background:rgba(150,66,10,.82)!important}
+#g91.jp #g91Push #g91Go b{font-size:30px;white-space:nowrap}#g91.jp #g91Push #g91Go small{font-size:16px}#g91.jp #g91Push #g91Go small:empty{display:none}
+#g91.jp #g91Push.sfla #g91Go{background:linear-gradient(#6DB6FF,#1F6FE0)!important}
+#g91.jp #g91Push.sfbad #g91Go{background:linear-gradient(#FF8A80,#C9252F)!important}#g91.jp #g91Push.sfbad #g91Go b{font-size:26px}
+@media (orientation:landscape){html body #g91.jp #g91Push{bottom:calc(env(safe-area-inset-bottom) + 50px)!important}}`;document.head.appendChild(st);
+  const full=sfArc(-SF.m,SF.m);
+  u.insertAdjacentHTML('afterbegin',`<svg id="sfF" viewBox="-120 -120 240 240"><defs><linearGradient id="sfBo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE3C2"/><stop offset="1" stop-color="#FFB366"/></linearGradient><linearGradient id="sfOr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF9F3D"/><stop offset=".5" stop-color="#E06A10"/><stop offset="1" stop-color="#9C3F06"/></linearGradient></defs>
+<path d="${full}" stroke="#000" stroke-opacity=".28" stroke-width="34"/><path d="${full}" stroke="url(#sfBo)" stroke-width="28"/><path d="${full}" stroke="url(#sfOr)" stroke-width="22"/>
+${[-122,-98,-74,-50,50,74,98,122].map(a=>`<circle cx="${(SF.r*Math.sin(a*Math.PI/180)).toFixed(1)}" cy="${(-SF.r*Math.cos(a*Math.PI/180)).toFixed(1)}" r="2.6" fill="#4A1D02" stroke="#FFD2A3" stroke-opacity=".7"/>`).join('')}
+<path class="ha dv z" stroke="#7CC0FF" stroke-width="32"/><path class="dv z" stroke="#1F6FE0" stroke-width="21"/><path class="dv y" stroke="#9CD0FF" stroke-width="21"/>
+<path class="q" d="${full}" pathLength="290" stroke-width="6"/><circle class="on2" r="80" fill="none" stroke="#7CC0FF"/>
+<g id="sfB"><circle r="18" fill="#fff" fill-opacity=".25"/><circle class="bl" r="11.5" fill="#fff" stroke-width="3.5"/></g></svg>`);return true;}
+function sfArc(a,b){const P=x=>{x*=Math.PI/180;return (SF.r*Math.sin(x)).toFixed(2)+' '+(-SF.r*Math.cos(x)).toFixed(2);};return `M${P(a)} A${SF.r} ${SF.r} 0 ${b-a>180?1:0} 1 ${P(b)}`;}
+function sfHud(){if(!G||!G.gal||G.gtype==='plat'||!sfUI())return;const p=G.player,f=document.getElementById('sfF'),pu=document.getElementById('g91Push');
+  if(SF.g!==G){SF.g=G;SF.vu=0;SF.q=null;}
+  const arm=mode==='run'&&GAL.sDone&&GAL.jArm&&!p.dq&&!p.finished,pr=arm&&GAL.jq!=null;
+  if(arm){const wm=(1+.6*(1-input.pace))*(GAL.easy?1.3:1)*(p.E<25?.8:1)*g116JK(),z=.22*wm,tt=Math.max(0,GAL.jtt);
+    if(!pr){const V=Math.max(13,Math.min(30,20*wm)),u=Math.max(0,Math.min(1,(1.5-tt)/(1.5-z)));SF.a=tt>z?-SF.m+(SF.m-V)*(.75*u+.25*u*u*u):V-2*V*tt/z;SF.la=tt<=z;
+      if(Math.abs(V-SF.v)>.4){SF.v=V;const d=sfArc(-V,V),y=sfArc(V-2*V*.10/.22,V);for(const e of f.querySelectorAll('.z'))e.setAttribute('d',d);f.querySelector('.y').setAttribute('d',y);}}
+    SF.vu=1;SF.t=G.t;SF.q=GAL.jq;}
+  else if(SF.vu===1){SF.vu=2;if(SF.q==null)SF.q=3;}
+  const on=arm||SF.vu===2&&mode==='run'&&G.t-SF.t<SF.reste&&!p.dq,q=pr||!arm?SF.q:null,la=arm&&!pr&&SF.la;
+  const c=(on?'on ':'')+(la?'la ':'')+(q==null?'':q<=1?'ok':q===3?'bad':'');if(f.getAttribute('class')!==c)f.setAttribute('class',c);
+  pu.classList.toggle('sfla',!!(la||pr&&q<=1));pu.classList.toggle('sfbad',pr&&q===3);if(!on)return;
+  const r=SF.a*Math.PI/180;document.getElementById('sfB').setAttribute('transform',`translate(${(SF.r*Math.sin(r)).toFixed(1)} ${(-SF.r*Math.cos(r)).toFixed(1)})`);
+  f.querySelector('.q').setAttribute('stroke-dasharray',(SF.a+SF.m).toFixed(1)+' 400');
+  if(pr&&q===3&&GAL.fbTxt==='Un peu tôt')GAL.fbTxt='Trop tôt';
+  if(arm){const T=document.getElementById('g91GoT'),S=document.getElementById('g91GoS'),x=pr?[['PARFAIT',''],['BIEN !',''],['SAUTER','un peu tôt'],['TROP TÔT','']][q]:la?['SAUTE !','maintenant']:['SAUTER','attends…'];
+    if(T.textContent!==x[0])T.textContent=x[0];if(S.textContent!==x[1])S.textContent=x[1];}}
+{const o=gal91Hud;gal91Hud=function(){const r=o.apply(this,arguments);try{sfHud();}catch(e){if(!SF.er){SF.er=1;console.warn('départ saut',e);}}try{dpHud();}catch(e){if(!DP.er){DP.er=1;console.warn('départ',e);}}return r;};}
 }
