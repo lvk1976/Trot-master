@@ -12,6 +12,8 @@ const cote=h=>{ /* -1 = à gauche, 1 = à droite, vu du driver ou du jockey */
 const vise=(h,dt,A)=>{const r=cote(h),t=h.teR||0;h.teR=t+(r-t)*Math.min(1,dt*(Math.abs(r)>Math.abs(t)||r*t<0?TE.vite:TE.lent));
   let c=0;if((h.speed||0)>3&&!h.vw&&h.d!=null){const s=radAtD(h.d);if(s>0&&s<1e6)c=DIR*Math.min(TE.vir,9/s);}
   return c*(1-Math.min(1,Math.abs(h.teR)*1.6))-A*h.teR;}; /* positif = vers la gauche */
+/* v146, trot monté : la bride et les œillères tournaient un peu plus à chaque image autour de la tête (rotation de l'ancien cheval, jamais remise à zéro sans rênes d'attelage) */
+if(!HMG){const a0=animHorse;animHorse=function(hm,h,dt){const r=a0(hm,h,dt);if(hm&&!hm.dyn&&!hm.glb&&hm.root&&hm.root.userData.fb)for(const k of ['head','neck','tail'])if(hm[k])hm[k].rotation.set(0,0,0);return r;};}
 /* trot, courses et entraînements */
 if(!HMG){const a0=animHorse;animHorse=function(hm,h,dt){const fb=hm&&hm.root&&hm.root.userData.fb;if(!h||!G||!G.horses||h.d==null||!fb||hm.glb||window.__hlY!=null||mode==='setup')return a0(hm,h,dt);
   const y=vise(h,dt||0,TE.trot)+.05; /* l'animation porte la tête 3 degrés à droite */if(fb.st)fb.st.yaw=y;window.__hlY=y;try{return a0(hm,h,dt);}finally{window.__hlY=null;}};}
