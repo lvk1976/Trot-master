@@ -210,7 +210,7 @@ function ecran(){const p=G.player,$=id=>document.getElementById(id),J=$('v4J');i
   const sE=Math.max(0,Math.min(100,GAL.sE||0)),e=$('v4E');if(e){e.style.width=sE.toFixed(0)+'%';const c=sE<20?'r':sE<45?'o':'';if(e.className!==c)e.className=c;}
   /* un mot seulement quand la situation change et que ça compte */
   {const S=$('g117S'),T=$('g117St');if(S&&T){const k=/g7([gorpv])/.exec(S.className.replace('g7e','')),c=k?k[1]:'g',t=T.textContent;
-     if(t!==say.t){say.t=t;const imp=/bout|Plus de gaz|Dernière|Il a du gaz|caché|À sa place/.test(t),n=say.seen[t]=(say.seen[t]||0)+1;say.at=imp&&run&&GAL.sDone&&(c==='r'||n<=1||/Dernière/.test(t)&&n<=2)?now:-9;}
+     if(t!==say.t){say.t=t;const imp=/bout|Plus de gaz|Dernière|Il a du gaz|caché|À sa place|Il suit/.test(t),n=say.seen[t]=(say.seen[t]||0)+1;say.at=imp&&run&&GAL.sDone&&(c==='r'||n<=1||/Dernière/.test(t)&&n<=2||/Il suit/.test(t)&&n<=4)?now:-9;}
      const on=run&&now-say.at<2.6&&now-info.at>3&&!GAL.jArm;S.classList.toggle('v4on',on);}}
   /* chrono et écart : à chaque kilomètre et aux 500 mètres */
   if(run&&GAL.sDone){const k=rem<=500?.5:Math.ceil(rem/1000);if(k<info.k){info.k=k;info.at=now;const H=G.horses.filter(h=>!h.dq),L=H.reduce((a,h)=>h.d>a.d?h:a,p),v=Math.max(4,p.speed||0),s2=H.filter(h=>h!==p).reduce((a,h)=>!a||h.d>a.d?h:a,null),g=(L===p?(s2?p.d-s2.d:0):L.d-p.d)/v;$('v4I').innerHTML=(k===.5?'500 m':(k*1000).toLocaleString('fr-FR')+' m')+'<span>'+g117Fmt(G.t)+'</span><span>'+(L===p?'en tête':'à '+g.toFixed(1).replace('.',',')+' s du premier')+'</span>';}}
@@ -220,6 +220,7 @@ function ecran(){const p=G.player,$=id=>document.getElementById(id),J=$('v4J');i
     const pr=GAL.jq!=null;if(!pr)J._x=x(1-Math.max(0,Math.min(1,GAL.jtt/1.5)));const q=J.firstChild.children;q[0].style.width=(W*100).toFixed(1)+'%';q[1].style.width=(W*y/z*100).toFixed(1)+'%';q[2].style.left=((J._x||0)*100).toFixed(1)+'%';J.className=pr?'f':J._x>=A?'v':'';
     const b=J.lastChild,t=(p.ji||0)<2?'SAUTE DANS LE VERT':g116JK()<.85?'IL FATIGUE':'';if(b.textContent!==t)b.textContent=t;}
   else if(J.className)J.className='';
+  if(GAL.cal){const b=$('g91GoS');if(b&&b.textContent!=='il attend')b.textContent='il attend';}
   const F=$('galFb');if(F&&!F.dataset.v4){F.dataset.v4=1;F.style.setProperty('top','calc(env(safe-area-inset-top) + 98px)','important');F.style.setProperty('bottom','auto','important');}
   const V=$('galVer');if(V){const t=GAL_VER+(window.PQ||typeof PQ!=='undefined'?' · '+(PQ.fps||'-')+' img/s · '+(PQ.cur||''):'');if(V.textContent!==t)V.textContent=t;}}
 {const o=gal91Hud;gal91Hud=function(){const r=o.apply(this,arguments);try{ecran();}catch(e){if(!VI.e2){VI.e2=1;console.warn('écran',e);}}return r;};}
