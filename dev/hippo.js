@@ -97,15 +97,17 @@ function hipMat(kind,w,off,o){o=o||{};const m=new THREE.MeshLambertMaterial({pol
  g*=.86+.30*abs(s1-s2*.62-.1);
  g*=.87+.18*n+.09*n2;
  /* vers la corde : herbe plus rase et plus jaune, là où passe le peloton */
- float ww=exp(-pow((o-2.4)/2.6,2.))*(.35+.65*n);
- g=mix(g,vec3(dot(g,vec3(.3,.59,.11)))*vec3(1.42,1.2,.6),ww*.30);
+ float ww=exp(-pow((o-2.4-(hN(vec2(vS.x*.05,3.))-.5)*2.)/2.9,2.))*(.35+.65*n);
+ g=mix(g,vec3(dot(g,vec3(.3,.59,.11)))*vec3(1.42,1.2,.6),ww*.52);
+ /* v144 : plaques usées, la terre affleure là où le peloton passe */
+ {float us=hN(q*vec2(.8))*.5+hN(q*2.6+9.)*.32+hN(q*8.5)*.18;float pl=smoothstep(.60-.20*ww,.74-.12*ww,us)*(.12+.88*ww);g=mix(g,vec3(.150,.112,.058)*(.55+2.2*la),pl*.62);}
  /* mottes retournées par les sabots */
  vec2 c=vec2(vS.x*.95,o*1.5),ci=floor(c),cf=fract(c)-.5;float h=hH(ci+3.);
  vec2 e=(cf-vec2(hH(ci+11.)-.5,hH(ci+29.)-.5)*.6)*vec2(1.5+h,2.1);float dd=length(e)+(n2-.5)*.14;
  float dv=step(1.-(.05+.30*ww),h)*(1.-smoothstep(18.,42.,ds));
  g=mix(g,vec3(.085,.058,.030)*(.7+1.4*la*3.),dv*smoothstep(.2,.05,dd)*.6);
  diffuseColor.rgb=g;}`));};
-  m.customProgramCacheKey=()=>'hip4_'+kind;return m;}
+  m.customProgramCacheKey=()=>'hip5_'+kind;return m;}
 
 /* ================= Brins d'herbe en relief autour de la caméra =================
    Un seul objet dessiné : des touffes posées le long de la piste, par tronçons de 6 m, qui suivent la caméra. */
