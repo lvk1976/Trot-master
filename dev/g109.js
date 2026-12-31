@@ -18,6 +18,13 @@ try{GJV[0]=-0.5;GJV[1]=3.15;GJV[2]=14;GJV[3]=0.3;GAL_CAMN[0]='Près des rênes';
   GAL.crT=0.25;GAL.sE=Math.max(0,GAL.sE-G109.crE);buzz([18,30,18]);};}
 
 /* réserve : caché derrière un cheval, elle remonte aussi hors de sa place préférée */
+/* calé derrière un cheval : c'est lui qui donne le tempo. Pousser ne coûte rien, la poussée part dès que la voie est libre */
+function galCale(p){const a=aheadOf(p),gp=a?a.d-p.d:1e9,g0=galGap();GAL.calA=a;GAL.calG=gp-g0;return !!a&&!a.finished&&GAL.calG<(GAL.cal?1.6:.45);}
+{const o=galControl;galControl=function(dt){const e0=GAL.sE,i0=input.pace;o(dt);try{const p=G.player,run=mode==='run'&&GAL.sDone;GAL.cal=!!(run&&G.gal&&p&&!p.finished&&!p.dq&&GAL.spr&&galCale(p));
+  if(GAL.cal){GAL.spr=false;const t=Math.max(.15,Math.min(1,effFor(p,GAL.calA.speed+Math.max(0,GAL.calG-.2)*1.2)));
+    GAL.sE=effFor(p,GAL.calA.speed)>GAL_E.cruise+.12?e0:Math.min(100,e0+(GAL.inZ?GAL_E.fill+(p.shel?GAL_E.draft:0):GAL_E.out)*dt);
+    input.pace=i0+(t-i0)*Math.min(1,dt*2.2);p.dem=input.lastW=input.pace;p.recIn=.3;GAL.cad=0;}}catch(e){}};}
+{const o=gal91Say;gal91Say=function(p,run,rem){return GAL.cal&&run&&!(GAL.crT>0)&&!GAL.jArm?['Il suit : décale-toi pour doubler','o']:o.apply(this,arguments);};}
 {const o=galControl;galControl=function(dt){o(dt);try{const p=G.player,run=mode==='run'&&GAL.sDone;GAL.sE0=GAL.sE0==null?GAL.sE:GAL.sE0;
   if(run&&p&&!p.finished&&!GAL.spr&&!GAL.inZ&&p.shel)GAL.sE=Math.min(100,GAL.sE+GAL_E.draft*dt);
   GAL.sEd=(GAL.sEd||0)*0.9+((GAL.sE-GAL.sE0)/Math.max(dt,1e-3))*0.1;GAL.sE0=GAL.sE;}catch(e){}};}
