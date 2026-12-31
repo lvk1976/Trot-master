@@ -1,5 +1,5 @@
 
-{/* ================= CENTRE D'ENTRAÎNEMENT 3D (v103) =================
+{/* ================= CENTRE D'ENTRAÎNEMENT 3D (v103, cour vivante v141) =================
    Le centre modélisé par l'utilisateur (Blender) devient l'écurie de Trot Master et de Galop Master.
    Son modèle est aux mêmes coordonnées que le jeu : grande piste en sable (rayon 115 m) et piste fibrée (rayon 77,5 m).
    Les pistes et le sol sont dessinés par le jeu, le reste vient de dev/models/centre.glb.
@@ -96,17 +96,17 @@ const targets=s=>onTrack(TRK[SURFT[s.id]||'g'].id,()=>sessionTargets(s));
 {const g0=galHud;galHud=function(){g0();if(G&&G.training&&mode==='count'){const f=document.getElementById('galFb');if(f&&/stalles|portes/.test(f.textContent))f.textContent=G.training.lance?'Il arrive lancé sur la ligne…':G.count>3?'Il se met en place…':'Touche quand la jauge est dans le vert';}};}
 
 /* ---------- la visite : caméra, chevaux, étiquettes ---------- */
-const ZN=[['vue','Vue d’ensemble'],['ecurie','Écuries'],['piste','Pistes'],['rond','Rond de détente'],['paddock','Paddocks'],['sellerie','Sellerie']];
-const LBL=[['ecurie','Écuries',-42,8.5,187],['piste:g','Grande piste',40,2,122],['piste:f','Piste fibrée',-35,2,82],['rond','Rond de détente',-102,3,162],['paddock','Paddocks',205,3,190]];
+const ZN=[['vue','Vue d’ensemble'],['ecurie','Écuries'],['piste','Pistes'],['marcheur','Marcheur'],['camion','Camion'],['rond','Rond de détente'],['paddock','Paddocks'],['sellerie','Sellerie']];
+const LBL=[['ecurie','Écuries',-42,8.5,187],['piste:g','Grande piste',40,2,122],['piste:f','Piste fibrée',-35,2,82],['marcheur','Marcheur',-21,4.6,186],['camion','Départ aux courses',-21,4.4,204.5],['rond','Rond de détente',-102,3,162],['paddock','Paddocks',205,3,190]];
 const BX=k=>{const L=k<6;return {x:-42+(L?-2.75:2.75),z:187.1+10.64-3.9*(k%6),r:L?0:Math.PI,L};};/* la porte du box k */
 const real=()=>(prof.stable||[]).filter(h=>!h.ph);
-function clearHorses(){if(CTR.hs.length){for(const o of CTR.hs)scene.remove(o.hm.root);disposeHorses(CTR.hs.map(o=>o.hm));CTR.hs=[];}}
+function clearHorses(){if(CTR.sk)for(const o of CTR.hs)CTR.sk(o.hm.root);if(CTR.hs.length){for(const o of CTR.hs)scene.remove(o.hm.root);disposeHorses(CTR.hs.map(o=>o.hm));CTR.hs=[];}}
 function addHorse(h,k){const hm=bareHorse(h.robe||0,h.name);scene.add(hm.root);const o={hm,h:{speed:0,phase:k,cyc:k*.37%1},k,ph:k*1.7,id:h};CTR.hs.push(o);if(!WK.tab&&hm.root.userData.fb)try{bakeWalk(o);}catch(e){console.warn('marche',e);WK.tab=null;}try{halter(o);}catch(e){console.warn('licol',e);}return o;}
 function setHorses(){clearHorses();if(CTR.lg)CTR.lg.visible=false;if(!HA)return;setMen();const S=prof.stable||[],a=prof.active;
   if(CTR.zone==='ecurie')S.forEach((h,k)=>{if(h.ph||k>11)return;const o=addHorse(h,k),b=BX(k);o.hm.root.position.set(b.x,.06,b.z);o.hm.root.rotation.y=b.r;});
   else if(CTR.zone==='rond'&&S[a]&&!S[a].ph)addHorse(S[a],0);
   else if(CTR.zone==='paddock'){let n=0;S.forEach((h,k)=>{if(h.ph||(k!==a&&n>=2))return;const o=addHorse(h,k),i=k===a?0:++n;o.hm.root.position.set([195,215,173][i],.03,[202,186,191][i]);o.hm.root.rotation.y=[-2.6,.4,1.2][i];});}
-  if(CTR.ecu){const E=CTR.ecu[0],in_=CTR.zone==='ecurie';E.all.visible=!in_;for(const d of E.doors)d.visible=in_;for(const m of E.roof.children.length?[E.roof]:[E.roof])m.traverse(x=>{if(x.isMesh)x.castShadow=!in_&&CTR.zone!=='sellerie';});}}
+  if(CTR.ecu){const E=CTR.ecu[0],in_=CTR.zone==='ecurie';E.all.visible=!in_;for(const d of E.doors)d.visible=in_;for(const m of E.roof.children.length?[E.roof]:[E.roof])m.traverse(x=>{if(x.isMesh)x.castShadow=!in_&&CTR.zone!=='sellerie';});}if(CTR.cour)CTR.cour.set();}
 /* chemin parcouru : « Retour » ramène à l'endroit d'avant, sans rejouer l'arrivée */
 const NAV=[];
 function goZone(z,trk,back){if(!back){const p=CTR.zone+':'+CTR.trk,q=z+':'+(trk||CTR.trk);if(z==='vue')NAV.length=0;else if(p!==q){const i=NAV.indexOf(q);if(i>=0)NAV.length=i;else NAV.push(p);}}
@@ -116,13 +116,14 @@ const por=()=>innerWidth<innerHeight;
 function shotOf(dt){const z=CTR.zone,tk=CTR.talk&&MEN[CTR.talk]&&MEN[CTR.talk].root.visible&&MEN[CTR.talk].root,gp=CTR.game&&CTR.game.k==='panse',ho=CTR.hs.find(o=>o.k===prof.active),P=por(),y=CTR.yaw,c=CTR._c||(CTR._c=new V3()),l=CTR._l||(CTR._l=new V3());let f=P?58:46;
   if(tk){const a=tk.rotation.y+(CTR.zone==='rond'?0:.32)+y,R=P?2.5:2.2;l.set(tk.position.x,1.42,tk.position.z);c.set(l.x+Math.sin(a)*R,1.62,l.z+Math.cos(a)*R);f=P?46:40;}
   else if(gp){l.set(PD[0]-.6,1.25,PD[1]);c.set(PD[0]-.75+Math.sin(y*.3)*4,1.55,PD[1]+(P?9:5.6));f=P?42:40;}
-  else if(z==='vue'){const Z=CTR.VU||(P?[-22,146,-.66,146,46]:[-10,140,-.5,125,42]),a=Z[2]+y*.9,r=Z[3],h=Z[4]*(1+CTR.pit);l.set(Z[0],0,Z[1]);c.set(l.x+Math.sin(a)*r,h,l.z+Math.cos(a)*r);const e=Math.max(0,1-CTR.t/3.2),q=e*e*e;c.y+=120*q;c.z+=110*q;}
+  else if(z==='vue'){const Z=CTR.VU||(P?[-16,176,-.5,94,41]:[-8,170,-.42,92,36]),a=Z[2]+y*.9,r=Z[3],h=Z[4]*(1+CTR.pit);l.set(Z[0],0,Z[1]);c.set(l.x+Math.sin(a)*r,h,l.z+Math.cos(a)*r);const e=Math.max(0,1-CTR.t/3.2),q=e*e*e;c.y+=120*q;c.z+=110*q;}
   else if(z==='ecurie'){const k=Math.max(0,prof.active),b=BX(k),s=b.L?1:-1,q=k%6<3?-1:1,zz=b.z+(CTR.pan||0);l.set(b.x+s*.2,1.5,zz);c.set(-42+s*(P?1.5:1.7),1.75,zz+q*(P?3.7:3.2));c.x+=Math.sin(y)*1.2;f=P?66:56;}
   else if(z==='piste'){const h=preview&&preview.root;if(h){const t=trackPos(CTR.d||0,0),a=y+.0,ox=-t.hz*-1,fx=t.hx,fz=t.hz;const nx=t.hz,nz=-t.hx;/* vers la corde */
       const R=P?9.5:7.5,A=2.45+a,ux=fx*Math.cos(A)-nx*-Math.sin(A)*1,uz=fz*Math.cos(A)-nz*-Math.sin(A)*1;l.set(h.position.x-fx*1.2,1.25,h.position.z-fz*1.2);c.set(l.x-ux*R*-1,2.3+CTR.pit*4+(P?.6:0),l.z-uz*R*-1);}f=P?56:46;}
   else if(z==='rond'){/* caméra au bord du rond : le cheval tourne autour du lad */
     const w=(ho&&ho.w0)||0,a=w-.12+y;l.set(RD[0]+Math.cos(w)*RL*.93,1.15,RD[1]+Math.sin(w)*RL*.93);c.set(RD[0]+Math.cos(a)*(RL+(P?10:7)),2.5+CTR.pit*6,RD[1]+Math.sin(a)*(RL+(P?10:7)));f=P?46:40;}
   else if(z==='paddock'){const la=MEN.lad&&MEN.lad.root.position,ap=CTR.md&&CTR.md.k==='appel'&&ho&&la;if(ap&&CTR.ay==null){const dx=la.x-ho.hm.root.position.x,dz=la.z-ho.hm.root.position.z;CTR.ay=Math.atan2(dz,dx)+Math.PI/2;if(Math.sin(CTR.ay)<0)CTR.ay+=Math.PI;}if(!ap)CTR.ay=null;const hp=ho&&ho.hm.root.position,a=(ap?CTR.ay:hp?Math.atan2(PD[1]-hp.z,PD[0]-hp.x)+.32:1.05)+y,h=ho&&ho.hm.root.position,x=h?ap?(h.x+la.x)/2:h.x*.8+PD[0]*.2:PD[0],zz=h?ap?(h.z+la.z)/2:h.z*.8+PD[1]*.2:PD[1];l.set(x,1,zz);c.set(x+Math.cos(a)*(P?10.5:8.5),2.2+CTR.pit*5,zz+Math.sin(a)*(P?10.5:8.5));f=P?50:44;}
+  else if(z==='marcheur'||z==='camion')f=CTR.cour.shot(z,l,c,y,P);
   else{const a=y;l.set(-42+3.7+Math.sin(a)*2,1.35,187.1-15.6);c.set(-42+5.5,2.0,187.1-12.6);f=P?74:62;}
   if(P){/* le panneau couvre le bas de l'écran : on vise plus bas pour remonter le sujet */const d=c.distanceTo(l);CTR.lift=d*Math.tan(f*Math.PI/360)*CTR.sh;}else CTR.lift=0;
   return {c,l,f};}
@@ -145,7 +146,7 @@ CTR.t+=dt;if(!preview)rebuildPreview();
     if(CTR.zone==='ecurie'){const b=BX(o.k),s=b.L?1:-1;o.u=(o.u||0)+((a?1:0)-(o.u||0))*Math.min(1,dt*2.4);hm.root.position.x=b.x+s*.75*o.u;const E=CTR.ecu&&CTR.ecu[0];if(E&&E.doors[o.k])E.doors[o.k].rotation.y=(b.L?1:-1)*1.75*o.u;}
     animHorse(hm,o.h,dt);
 if(WK.tab)relax(o,dt,0,1);/* au box, il regarde autour de lui */}
-  tickMen(dt);if(CTR.game){if(CTR.game.k==='longe')tickLonge(dt);else spots();}labels();};}
+  if(CTR.cour)CTR.cour.tick(dt);if(!CTR.on)return;tickMen(dt);if(CTR.cour)CTR.cour.late();if(CTR.game){if(CTR.game.k==='longe')tickLonge(dt);else if(CTR.game.k==='panse')spots();else CTR.cour.gtick(dt);}labels();};}
 const _ax=new V3(),_qa=new THREE.Quaternion(),_qb=new THREE.Quaternion();
 /* tourne un os autour d'un axe du cheval (x avant, y haut, z côté) */
 function turn(b,qr,x,y,z,an){_ax.set(x,y,z).applyQuaternion(qr);b.parent.getWorldQuaternion(_qa);_qb.setFromAxisAngle(_ax.applyQuaternion(_qa.clone().invert()),an);b.quaternion.premultiply(_qb);}
@@ -243,19 +244,19 @@ function loadMen(){if(CTR.mp)return CTR.mp;const one=async(k)=>{const L=new GLTF
     const r=new THREE.Group();r.add(s);r.visible=false;const M={k,root:r,B,w:0,v:0,t:k==='lad'?0:3,mx:new THREE.AnimationMixer(s)};
     /* debout, bras le long du corps */
     r.updateMatrixWorld(true);const rot=(n,x,y,z,a)=>{const b=B[n];if(b){turnW(b,x,y,z,a);b.updateMatrixWorld(true);}};rot('LeftArm',0,0,1,-.36);rot('RightArm',0,0,1,.36);rot('LeftForeArm',1,0,0,-.22);rot('RightForeArm',1,0,0,-.22);rot('LeftUpLeg',0,0,1,-.05);rot('RightUpLeg',0,0,1,.05);
-    M.idle=Object.values(B).map(b=>[b,b.quaternion.clone(),b.position.clone()]);M.mx.clipAction(g.animations.find(a=>a.name==='Walking')).play();MEN[k]=M;};
-  return CTR.mp=Promise.all([one('lad'),one('coach')]).then(()=>{if(CTR.on)setMen();}).catch(e=>{console.warn('lad',e);CTR.mp=null;});}
+    M.idle=Object.values(B).map(b=>[b,b.quaternion.clone(),b.position.clone()]);M.clip=g.animations.find(a=>a.name==='Walking');M.mx.clipAction(M.clip).play();MEN[k]=M;};
+  return CTR.mp=Promise.all([one('lad'),one('coach')]).then(()=>{if(CTR.on)setMen();if(CTR.cour)CTR.cour.menReady();}).catch(e=>{console.warn('lad',e);CTR.mp=null;});}
 function turnW(b,x,y,z,a){const q=b.parent.getWorldQuaternion(new THREE.Quaternion()).invert(),v=new V3(x,y,z).applyQuaternion(q).normalize();b.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(v,a));}
 function setMen(){for(const k in MEN){const m=MEN[k];if(m.root.parent!==scene)scene.add(m.root);m.root.visible=false;m.v=0;}
   const put=(k,x,z,a)=>{const m=MEN[k];if(!m)return;m.root.position.set(x,.05,z);m.root.rotation.y=a;m.root.visible=true;},z=CTR.zone;
   if(z==='ecurie'){const j=Math.max(0,prof.active),b=BX(j),s=b.L?1:-1,q=j%6<3?-1:1;put('lad',-42+s*.55,b.z-q*1.15,Math.atan2(s*.5,q));}
-  else if(z==='rond')put('lad',RD[0],RD[1],0);else if(z==='paddock')put('lad',PD[0]+1.2,PD[1],.6);
+  else if(z==='rond')put('lad',RD[0],RD[1],0);else if(z==='paddock')put('lad',PD[0]+1.2,PD[1],.6);else if(z==='marcheur')put('lad',-14.9,193.9,-.75-Math.PI/2);else if(z==='camion')put('lad',-28,203.8,Math.PI/2);
   else if(z==='piste'){const V=TRK[CTR.trk],t=trackPos(FINISH_P-42,-1.7),i=trackPos(FINISH_P-42,3);put('coach',t.x,t.z,Math.atan2(i.x-t.x,i.z-t.z));}}
 function hideMen(){for(const k in MEN)MEN[k].root.visible=false;}
 function tickMen(dt){for(const k in MEN){const m=MEN[k];if(!m.root.visible)continue;m.t+=dt;m.w+=((m.v>.1?1:0)-m.w)*Math.min(1,dt*5);m.mx.update(dt*(m.v?m.v/1.25:0));const e=1-m.w;
     for(const [b,q,p] of m.idle){b.quaternion.slerp(q,e);b.position.lerp(p,e);}
     const say=CTR.talk===k,br=Math.sin(m.t*1.7),B=m.B,R=(n,x,y,z,a)=>{const q=m.root.quaternion;_ax.set(x,y,z).applyQuaternion(q);turnW(B[n],_ax.x,_ax.y,_ax.z,a);};m.root.updateMatrixWorld(true);
-    R('Spine1',1,0,0,.012*br);R('Spine',0,1,0,.05*Math.sin(m.t*.37));R('Head',0,1,0,.16*Math.sin(m.t*.5)*Math.sin(m.t*.21));R('Head',1,0,0,.03*Math.sin(m.t*.9)+(say?.03*Math.sin(m.t*3.1):0));
+    R('Spine1',1,0,0,.012*br);R('Spine',0,1,0,.05*Math.sin(m.t*.37));R('Head',0,1,0,.16*Math.sin(m.t*.5)*Math.sin(m.t*.21));R('Head',1,0,0,.03*Math.sin(m.t*.9)+(say?.03*Math.sin(m.t*3.1):0));if(m.pz){m.pz(R);continue;}
     m.g=(m.g||0)+((say?.5+.5*Math.sin(m.t*1.3):0)-(m.g||0))*Math.min(1,dt*3);if(k==='lad'&&CTR.zone==='rond'&&!say){R('LeftArm',1,0,0,-.55);R('LeftForeArm',1,0,0,-.75);}else if(m.g>.01){R('RightArm',1,0,0,-.25*m.g);B.RightArm.updateMatrixWorld(true);R('RightForeArm',1,0,0,-1.0*m.g);}}}
 
 /* ---------- déplacements du cheval : pas, trot, arrêt ---------- */
@@ -353,14 +354,14 @@ function talkHtml(k){const H=prof.horse,ca=careToday(H),n=esc(H.name),q=CTR.q||'
       else t=say||coachTxt(H);
       b=(H.qualif===false?btn('data-qualif="1"','Tenter la qualification','gratuit','go w2'):s?btn(`data-sess="${s.id}"`,'Je l’entraîne',`${s.n}, 20 pièces`,'go',!ok)+btn(`data-ctr="deleg:${s.id}"`,'Entraîne-le pour moi','+1, 20 pièces','',!ok):'')+btn('data-ctr="ask:but"','Changer d’objectif',H.obj?`actuel : ${nice(H.obj)}`:'')+btn('data-ctr="ask:avis"','Que vaut-il ?')+btn('data-ctr="ask:pret"','Est-il prêt à courir ?')+btn('data-ctr="page:agenda"','Voir les courses');}}
   return bub(k,t)+`<div class="ac">${b}</div>`;}
-function gameHtml(){const g=CTR.game,n=esc(prof.horse.name);
+function gameHtml(){const g=CTR.game,n=esc(prof.horse.name);if(g.k==='marche'||g.k==='camion')return CTR.cour.game(g);
   if(g.k==='longe'){if(g.end)return bub('lad',g.msg)+`<p>${g.res}</p><div class="ac">${btn('data-ctr="fin"','Terminer','','go')}${btn('data-ctr="longe"','Recommencer','pour le plaisir')}</div>`;
     return bub('lad',`<span class="big">${g.msg}</span>`)+`<div class="tm"><s style="width:${g.wait>0?100:Math.max(0,100-g.t/5*100)}%"></s></div><div class="ac a3">${['arret','pas',VIF].map(a=>btn(`data-ctr="al:${a}"`,ORD[a][1],'',g.al===a?'go':'')).join('')}</div><p class="c">Indication ${Math.min(g.s.length,Math.max(1,g.i+1))} sur ${g.s.length}</p>`;}
   if(g.end)return bub('lad',`Il brille ! ${g.res}`)+`<div class="ac">${btn('data-ctr="fin"','Terminer','','go w2')}</div>`;
   return bub('lad',`Frotte ${n} avec ton doigt pour enlever toute la poussière.`)+`<div class="tm"><s style="width:0"></s></div>`;}
 /* consignes et activités lancées depuis les boutons ; renvoie true si c'est fait ici */
-function vie(k,v){const H=prof.horse;CTR.say='';
-  if(k==='parler'){if(v==='lad'&&!['ecurie','rond','paddock'].includes(CTR.zone))goZone('ecurie');if(v==='coach'&&CTR.zone!=='piste')goZone('piste');CTR.talk=v;CTR.q='';CTR.yaw=0;CTR.snap=1;sheet();}
+function vie(k,v){const H=prof.horse;CTR.say='';if(CTR.cour&&CTR.cour.act(k,v))return true;
+  if(k==='parler'){if(v==='lad'&&!['ecurie','rond','paddock','marcheur','camion'].includes(CTR.zone))goZone('ecurie');if(v==='coach'&&CTR.zone!=='piste')goZone('piste');CTR.talk=v;CTR.q='';CTR.yaw=0;CTR.snap=1;sheet();}
   else if(k==='ask'){CTR.q=v;sheet();}
   else if(k==='feed'){const ca=careToday(H);careerModalClick({feed:v});CTR.q=ca.repas?'':'repas';CTR.say=ca.repas?`${esc(H.name)} a déjà le nez dans la mangeoire. Autre chose ?`:'';sheet();}
   else if(k==='soin'){const ca=careToday(H);careerModalClick({soin:v});CTR.q=ca.soins?'':'soin';CTR.say=ca.soins?'Je m’en occupe tout de suite. Autre chose ?':'';sheet();}
@@ -423,8 +424,9 @@ function sheet(){const u=ui(),H=prof.horse,S=real(),z=CTR.zone,has=H&&!H.ph&&S.l
       SESSIONS.filter(s=>SURFT[s.id]===CTR.trk).map(s=>{const t=targets(s),full=H.st[s.k]>=H.cap[s.k],rec=prof.rec&&prof.rec[s.id];return `<div class="se"><b>${s.n}</b><small>${full?'Son potentiel est atteint sur cette qualité.':`Travaille : ${STATN.find(x=>x[1]===s.k)[0].toLowerCase()} (${Math.round(H.st[s.k])}). ${s.d}`}</small><span class="ob">+1 en ${fmt(t.min)} · +3 en ${fmt(t.moy)} · +5 en ${fmt(t.crack)}${rec?` · record ${fmt(rec)}`:''}</span>${btn(`data-sess="${s.id}"`,'S’entraîner','20 pièces','go',!ok||sl<=0)}</div>`;}).join('');}
   else if(z==='rond')h=chips+bub('lad',CTR.pm||(ca.balade?`${esc(H.name)} a fait sa sortie du jour, mais on peut encore travailler pour le plaisir.`:`On le fait travailler à la longe ? Je te donne les indications, tu lui demandes la bonne allure.`))+`<div class="ac">${btn('data-ctr="longe"','Travailler à la longe',ca.balade?'pour le plaisir':'forme +6 à +10, fraîcheur +8','go w2')}${btn('data-ctr="parler:lad"','Parler au lad')}${btn('data-ctr="zone:paddock"','Le mettre au paddock')}</div>`;
   else if(z==='paddock'){const w=restWeeks(H);h=chips+bub('lad',CTR.pm||(w?`Il lui faut encore environ ${w} semaine${w>1?'s':''} de repos. Ici, il est bien.`:`${esc(H.name)} est reposé. On s’en occupe un peu ?`))+`<div class="ac">${btn('data-ctr="fou"','Le laisser se dépenser',ca.balade?'pour le plaisir':'forme +6, fraîcheur +8',ca.balade?'':'go')}${btn('data-ctr="panse"','Le panser',ca.soins?'fait aujourd’hui':'fraîcheur +12, forme +2',ca.soins?'':'go')}${btn('data-ctr="appel"','L’appeler',ca.carotte?'il viendra te voir':'une carotte, forme +2')}${btn('data-ctr="parler:lad"','Parler au lad')}</div>`;}
+  else if(z==='marcheur'||z==='camion')h=chips+CTR.cour.html(z,H,ca);
   else h=hd('Sellerie')+`<p>${HMG?'La casaque de ton jockey et l’équipement de tête du cheval.':'La casaque, le sulky, la ferrure et les compétences.'}</p><div class="ac">${btn('data-ctr="page:boutique"','Casaque'+(HMG?'':' et sulky'),'','go')}${btn(`data-ctr="page:${HMG?'carriere':'ecurie'}"`,HMG?'Équipement de tête':'Ferrure, compétences')}</div>`;
-  u.innerHTML=`<div class="lb">${LBL.map(l=>`<button data-ctr="${l[0].includes(':')?l[0]:'zone:'+l[0]}">${l[1]}</button>`).join('')}</div><div class="ct"><button class="bk" data-ctr="retour" aria-label="Retour">${mgi('back',18)}Retour</button><div><small>${esc((prof.ident&&prof.ident.ec)||'Mon écurie')}</small><b>${CTR.game?(CTR.game.k==='longe'?'Travail à la longe':'Pansage'):z==='vue'?'Centre d’entraînement':z==='piste'?['Grande piste','Piste fibrée'][+(CTR.trk==='f')]:ZN.find(x=>x[0]===z)[1]}</b></div><span class="co" aria-label="${mgN(prof.ecus)} pièces">🪙 ${mgN(prof.ecus)}</span></div>
+  u.innerHTML=`<div class="lb">${LBL.map(l=>`<button data-ctr="${l[0].includes(':')?l[0]:'zone:'+l[0]}">${l[1]}</button>`).join('')}</div><div class="ct"><button class="bk" data-ctr="retour" aria-label="Retour">${mgi('back',18)}Retour</button><div><small>${esc((prof.ident&&prof.ident.ec)||'Mon écurie')}</small><b>${CTR.game?CTR.cour.titre(CTR.game)||(CTR.game.k==='longe'?'Travail à la longe':'Pansage'):z==='vue'?'Centre d’entraînement':z==='piste'?['Grande piste','Piste fibrée'][+(CTR.trk==='f')]:ZN.find(x=>x[0]===z)[1]}</b></div><span class="co" aria-label="${mgN(prof.ecus)} pièces">🪙 ${mgN(prof.ecus)}</span></div>
    ${CTR.game&&CTR.game.k==='panse'&&!CTR.game.end?`<div class="dst">${SPOT.map(()=>'<i></i>').join('')}</div>`:''}<div class="sh"><div class="nv"${CTR.game?' style="display:none"':''}>${ZN.map(([k,n])=>`<button class="${k===z?'on':''}" data-ctr="zone:${k}">${n}</button>`).join('')}</div><div class="bd">${h}</div></div>`;
   CTR.lb=u.querySelector('.lb');labels();const on=u.querySelector('.nv .on');if(on)on.scrollIntoView({block:'nearest',inline:'center'});const bd=u.querySelector('.bd');bd.scrollTop=keep;CTR.sh=por()?u.querySelector('.sh').offsetHeight/innerHeight:0;}
 
@@ -433,7 +435,7 @@ function open(zone){if(CTR.on||CTR.opening)return;const u=ui();u.classList.add('
     try{CTR.on=true;CTR.t=zone==='vue'&&!CTR.seen?0:9;CTR.seen=1;buildVenue(TRK[CTR.trk]);while(poleGroup.children.length)poleGroup.remove(poleGroup.children[0]);CTR.zone=zone||'vue';CTR.game=CTR.md=null;CTR.talk=CTR.wt||null;CTR.wt=null;CTR.q=CTR.say=CTR.pm='';CTR.yaw=CTR.pit=CTR.pan=0;CTR.snap=1;document.body.classList.add('ctr');setHorses();sheet();loadMen();}catch(e){fail(e);}};
   const fail=e=>{console.warn('centre',e);CTR.opening=0;CTR.on=false;u.classList.remove('on');document.body.classList.remove('ctr');CTR.pass=1;$('#app').classList.remove('hidden');renderApp();};/* sans le modèle, l'ancienne page prend le relais */
   if(CTR.m&&HP.hipStrip){go();return;}CTR.opening=1;u.innerHTML='<div class="ld">Ouverture du centre…<small>On prépare les boxes et les pistes</small></div>';load().then(go,fail);}
-function close(back){if(!CTR.on)return;CTR.on=false;CTR.game=null;camera.clearViewOffset();clearHorses();hideMen();if(CTR.lg)CTR.lg.visible=false;document.body.classList.remove('ctr');const u=$('#ctr');if(u){u.classList.remove('on');u.innerHTML='';}CTR.lb=null;if(preview)preview.root.visible=true;if(back)rebuildPreview();}
+function close(back){if(!CTR.on)return;CTR.on=false;CTR.game=null;if(CTR.cour)CTR.cour.stop();camera.clearViewOffset();clearHorses();hideMen();if(CTR.lg)CTR.lg.visible=false;document.body.classList.remove('ctr');const u=$('#ctr');if(u){u.classList.remove('on');u.innerHTML='';}CTR.lb=null;if(preview)preview.root.visible=true;if(back)rebuildPreview();}
 /* sur les pages ouvertes depuis le centre, un bouton ramène à l'endroit exact qu'on a quitté */
 const bkB=document.createElement('button');bkB.id='ctrBk';bkB.innerHTML=mgi('back',18)+'Retour à l’écurie';document.body.appendChild(bkB);
 bkB.onclick=()=>{const f=CTR.from;CTR.from=null;bkB.style.display='none';CTR.pass=0;CTR.wt=f.talk;appTab='ecurie5';if(f.zone==='vue'){renderApp();return;}CTR.n=real().length;open(f.zone);};
@@ -443,4 +445,5 @@ bkB.onclick=()=>{const f=CTR.from;CTR.from=null;bkB.style.display='none';CTR.pas
   if(CTR.on){close(1);show('setup');}return r0();};}
 /* la courte vidéo de l'ancien haras est remplacée par l'arrivée au centre */
 startHarasCine=function(){};
+CTR.k={WK,PAS,bub,btn,rotB,BX};CTR.fermer=close;/* pour dev/cour.js */
 }
