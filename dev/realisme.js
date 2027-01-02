@@ -7,7 +7,7 @@
    Sans effet sur le Challenge, la course de la semaine, le jeu en ligne et les courses de légende (temps et chances déjà réglés).
    Tous les réglages sont dans RL. */
 {
-const RL={froid:[500,.04],fin:[450,.014],tir:[700,.006],souple:[.988,.05],lourd:[.972,.1],mouille:.992,df:.992,dfE:.06,dfFat:10,dfJ:14,photo:.12};
+const RL={froid:[500,.04],fin:[450,.014],tir:[700,.006],souple:[.988,.05],lourd:[.972,.1],mouille:.992,df:.992,dfE:.06,dfFat:10,dfJ:14,photo:.12,nez:HMG?.15:.45};
 const jr=()=>dayNum(today()),place=n=>n===1?'1er':n+'e';
 /* courses du jour (contrat ou cheval de l'écurie) */
 const vraie=F=>!!F&&['driver','carriere'].includes(F.mode)&&!F.sem&&!F.semNet&&!F.dc&&!F.tuto&&F.pathI==null;
@@ -127,11 +127,37 @@ function serre(){const F=arrivee(),i=F.indexOf(G.player);if(i<0)return null;let 
 {const f0=finishRace;finishRace=function(){const r=f0.apply(this,arguments);try{if(seul()&&mode==='end'&&!G.player.dq){const i=arrivee().indexOf(G.player);if(i>0&&(i<3||serre()))startReplay(true);}}catch(e){console.warn('arrivée',e);}return r;};}
 const ph=document.createElement('div');ph.id='rlPh';ph.className='hidden';document.body.appendChild(ph);let phF=null;
 function phOff(){ph.className='hidden';if(phF!=null){renderer.domElement.style.filter=phF;phF=null;}}
-{const t0=replayTick;replayTick=function(dt){const P=G.rp;if(P.fz>0){P.fz-=dt;if(P.fz<=0){phOff();for(const h of G.horses)h.animTs=.2;}return;}
-  t0(dt);if(mode!=='replay'||!P.photo||P.fzd||!G.rlS)return;const S=G.rlS;if(S.a.d<G.D)return;P.fzd=1;P.fz=3;for(const h of G.horses)h.animTs=0;
+/* Tout ralentit ensemble : P.k = vitesse réelle des images. Chevaux, jockeys, poussière et pluie avancent avec elle (au galop la foulée ignorait le ralenti). */
+const RA={d:60,v:.45,p:.16,de:26,ap:3,fz:3.2},lis=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t);};
+const sujet=()=>G.horses[G.rp.foc!=null?G.rp.foc:G.rp.lead];
+/* du bout du nez à l'origine du cheval, pour figer l'image quand le nez est au poteau */
+function nez(h){if(h.rlN)return h.rlN;const b=new THREE.Box3(),m=h.mesh.root,q=new THREE.Vector3();let n=0;m.updateMatrixWorld(true);m.traverse(o=>{if(o.isBone&&/^head/i.test(o.name)){m.worldToLocal(o.getWorldPosition(q));n=Math.max(n,q.x);}});
+  if(!n&&h.mesh.head){m.worldToLocal(h.mesh.head.getWorldPosition(q));n=q.x;}return h.rlN=(n||1.5)+RL.nez;}
+{const t0=replayTick;replayTick=function(dt){const P=G.rp;if(P.fz>0){P.k=0;P.fz-=dt;if(P.fz<=0)phOff();return;}
+  const F=sujet(),S=G.rlS,pho=P.photo&&!P.fzd&&S;if(pho&&G.D-S.a.d<3)S.a.rlN=0;/* l'encolure bouge : on remesure tout près du poteau */P.photo=false;
+  if(!P.full){if(!P.deb){P.deb=1;const R=G.rep,j=P.foc!=null?P.foc:P.lead,i=R.findIndex(f=>f.h[j][0]>=G.D-RA.d);if(i>P.i){P.i=i;P.t=R[i].t;}}
+    const x=G.D-nez(F)-F.d,v=x>0?RA.p+(RA.v-RA.p)*lis(2,RA.de,x):RA.p+(RA.v-RA.p)*lis(RA.ap,RA.ap+6,-x);P.v=v;t0(dt*v/.55);}
+  else t0(dt);
+  if(mode!=='replay')return;P.photo=!!pho;P.k=P.full?P.sp:P.v;for(const h of G.horses)h.animTs=1;
+  if(!pho||S.a.d<G.D-nez(S.a))return;P.fzd=1;P.fz=RA.fz;P.k=0;
   phF=renderer.domElement.style.filter;renderer.domElement.style.filter='grayscale(1) contrast(1.15)';const m=S.g*Math.max(8,S.a.speed||13);
-  ph.innerHTML=`<i></i><div><small>Photo-finish · ${S.r===1?'1re':S.r+'e'} place</small><b>N° ${S.a.num} ${esc(S.a.name)}</b><span>devant le n° ${S.b.num} ${esc(S.b.name)}, ${marge(m)}</span></div>`;ph.className='';};}
-{const e0=endReplay;endReplay=function(){const on=mode==='replay',P=G&&G.rp;phOff();e0.apply(this,arguments);if(!on||!P||P.full||!seul())return;
+  ph.innerHTML=`<i></i><u style="left:${(50+50*cote()).toFixed(1)}%"></u><div><small>Photo-finish · ${S.r===1?'1re':S.r+'e'} place</small><b>N° ${S.a.num} ${esc(S.a.name)}</b><span>devant le n° ${S.b.num} ${esc(S.b.name)}, ${marge(m)}</span></div>`;ph.className='';};}
+const kR=()=>mode==='replay'&&G&&G.rp&&G.rp.k!=null?G.rp.k:1;
+{const a0=animHorse;animHorse=function(hm,h,dt){return a0(hm,h,dt*kR());};const g0=galAnim;galAnim=function(h,dt){return g0(h,dt*kR());};
+ const d0=updateDust;updateDust=function(dt){return d0(dt*kR());};const w0=wxTick;wxTick=function(dt){return w0(dt*kR());};}
+/* caméra du juge à l'arrivée : posée sur la ligne, face au poteau. Le nez est décalé dans l'image pour garder tout le cheval. */
+const cote=()=>.3*DIR;let decal=false;
+function decaler(on){if(on){const W=innerWidth,H=innerHeight;camera.setViewOffset(W,H,-W*cote()/2,0,W,H);decal=true;}else if(decal){camera.clearViewOffset();decal=false;}}
+/* le tableau de bord du galop remonte l'image à chaque tour : il ne doit pas toucher à ces images-ci */
+{const g0=gal91Hud;gal91Hud=function(){const r=g0.apply(this,arguments);if(decal)decaler(true);return r;};}
+{const c0=updateCamera;updateCamera=function(dt){const P=mode==='replay'&&G&&G.rp,F=P&&sujet();
+  if(!P||(P.full&&F.d<G.D-RA.d)){decaler(false);return c0.apply(this,arguments);}
+  const fz=P.fz>0,S=G.rlS,N=nez(F),por=innerWidth<innerHeight,lo=h=>laneOff(h.laneY||0),l=fz?(lo(S.a)+lo(S.b))/2:lo(F),
+   C=posD(G.D,Math.min(Math.max(TRACK_W-.4,l+9),l+15)),dx=Math.min(0,F.d+N-G.D),T=posD(G.D+(fz?0:dx),l),D=Math.hypot(C.x-T.x,C.z-T.z),
+   w=(HMG?2.7:3.6)*(fz?1:1.25),asp=innerWidth/innerHeight,f=Math.max(por?24:14,Math.min(60,2*Math.atan(w/asp/D)*180/Math.PI));
+  CROWD.u.uNear.value=11;camera.position.set(C.x,C.y+2.3,C.z);camera.lookAt(T.x,T.y+(por?.7:1.2),T.z);camPos.copy(camera.position);camLook.set(T.x,T.y+1,T.z);camInit=false;setFov(f,dt,true);decaler(true);
+  G.player.mesh.root.visible=true;if(G.player.mesh.drv)G.player.mesh.drv.visible=true;};}
+{const e0=endReplay;endReplay=function(){const on=mode==='replay',P=G&&G.rp;phOff();e0.apply(this,arguments);if(on)for(const h of G.horses)h.speed*=.55;/* le jeu les relançait presque deux fois trop vite */if(!on||!P||P.full||!seul())return;
   if(P.hon&&P.fin[0]===G.player){clearTimeout(G.podT);$('#podium').classList.add('hidden');retour(P.fin);}};}
 /* l'avis de l'entraîneur attend la fin des images */
 let att=null;
@@ -155,8 +181,9 @@ function retour(fin){const w=fin[0];G.pod={rl:1,t:0,w,top:[w],saved:[],g:new THR
 #partants#partants #pMe .rl-c small{color:#ffd257!important}#partants#partants #pMe .rl-l small,#partants#partants #pMe .rl-f>small{color:#a9c4d6!important}
 .rl-f{padding:8px 0 0}.rl-f>small{font:700 13px/1.3 system-ui,sans-serif}.rl-f>div{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}.rl-f button{min-height:54px;padding:8px;border:2px solid rgba(255,255,255,.22);border-radius:12px;background:rgba(0,0,0,.25);color:#fff;font:600 12.5px/1.3 system-ui,sans-serif}.rl-f button b{display:block;font-size:15px;font-weight:900}.rl-f button.on{border-color:#ffd257;background:rgba(255,210,87,.18)}.rl-f button.no{opacity:.55}
 .rl-w{margin:8px 2px 2px;font:700 14px/1.35 system-ui,sans-serif;color:#cfe0ec}
-#rlPh{position:fixed;inset:0;z-index:9;pointer-events:none;display:flex;align-items:flex-end;justify-content:center;padding:0 16px calc(40px + env(safe-area-inset-bottom))}#rlPh.hidden{display:none}#rlPh>i{position:absolute;inset:0;background:#fff;animation:rlfl .45s ease-out forwards}@keyframes rlfl{to{opacity:0}}
+#rlPh{position:fixed;inset:0;z-index:9;pointer-events:none;display:flex;align-items:flex-end;justify-content:center;padding:0 16px calc(40px + env(safe-area-inset-bottom))}#rlPh.hidden{display:none}#rlPh>u{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:#fff;opacity:.85}#rlPh>i{z-index:1;position:absolute;inset:0;background:#fff;animation:rlfl .45s ease-out forwards}@keyframes rlfl{to{opacity:0}}
 #rlPh>div{position:relative;width:min(380px,100%);padding:14px 16px;border-radius:14px;background:rgba(8,14,24,.88);color:#fff;font-family:system-ui,sans-serif}#rlPh small{display:block;font-size:13px;font-weight:700;color:#ffd257}#rlPh b{display:block;margin:3px 0;font-size:20px;font-weight:900}#rlPh span{font-size:15px}
+@media (orientation:landscape) and (max-height:500px){#rlPh{padding-bottom:10px}#rlPh>div{padding:8px 14px}#rlPh b{display:inline;font-size:17px}#rlPh span{display:block;font-size:14px}}
 #podium.rlh small.ptap{font-size:13px}
 @media (prefers-reduced-motion:reduce){#rlPh>i{display:none}}`;document.head.appendChild(s);}
 window.__rl={RL,terrain,consigne,csTient,wxJour,serre,dfNon,pluie,lignes,retour};
