@@ -142,7 +142,8 @@ function semPage(){const w=semCur(),m=semMine(),h=semHorse(),nx=[1,2,3,4].map(i=
    <p class="sm-in">${m.n?`${m.n} course${m.n>1?'s':''} cette semaine. `:''}Tu cours autant de fois que tu veux, gratuitement, contre ${w.H.length-1} adversaires. Seule ta meilleure réduction compte ; une disqualification ne compte pas.</p>
    ${semPrize()}${semBoard('solo','Classement de la semaine')}
    ${HMG?'':`<button class="sm-lk" data-t="direct">${hmI('globe',22)}<span><b>La même course en direct</b><small>8 partants, contre d’autres joueurs</small></span>${mgi('chev',16)}</button>
-   <button class="sm-lk" data-t="defi">${hmI('chrono',22)}<span><b>Challenge du jour</b><small>Une course courte, un cheval surprise à chaque essai</small></span>${mgi('chev',16)}</button>`}
+   `}
+   <button class="sm-lk" data-t="dujour">${hmI('chrono',22)}<span><b>Course du jour</b><small>La même course et le même cheval pour tous, trois essais</small></span>${mgi('chev',16)}</button>
    <div class="rp-h3">Les prochaines semaines</div><div class="dc-lb">${nx.map(x=>`<div class="sm-nx"><span>${mgDate(x.mon).replace(/^\S+ /,'')}</span><b>${x.r.n}<small>${esc(sVn(x.r))} · ${mgN(x.r.D)} m · ${x.r.galT?GAL_TN[x.r.galT].toLowerCase():x.r.m?'monté':'attelé'}</small></b><i>${x.r.rec?sRk(x.r.rec[0]):''}</i></div>`).join('')}</div></div>`;}
 function directPage(){const w=semCur(),h=semHorse(),m=semMine();
   return `<div class="jr sm">${sTop('accueil','MULTIJOUEUR EN LIGNE',w.r.n)}
