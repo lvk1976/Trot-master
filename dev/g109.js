@@ -184,7 +184,7 @@ function g117Hud(){if(!G||!G.gal||!G117.ui)return;const p=G.player;if(!p)return;
   {let x=['',''];try{x=gal91Say(p,mode==='run',rem);}catch(_){}let t=x[0],c=x[1];if(!t){t=mode==='count'?'Prêt pour le départ':'Bon rythme';c='g';}const S=$('g117S');if(S){const k='pn g7e ln2 '+'g7'+({g:'g',v:'g',o:'o',r:'r',p:'p',b:'g'}[c]||'g');if(S.className!==k)S.className=k;}set('g117St',t);}
   for(const id of ['galHint','galBan']){const e=$(id);if(e&&!e.dataset.g7){e.dataset.g7=1;e.style.setProperty('top','calc(env(safe-area-inset-top) + 196px)','important');e.style.setProperty('margin-top','0','important');}}
   {const n=Math.max(0,G109.crMax-((G.ess&&G.ess.crN)||0));set('g109CrN','('+n+'/'+G109.crMax+')');}}
-{const o=gal91Hud;gal91Hud=function(){const r=o.apply(this,arguments);try{g117Hud();if(G109.camLong)G109.camLong();}catch(e){}return r;};}
+{const o=gal91Hud;gal91Hud=function(){const r=o.apply(this,arguments);try{g117Hud();g153Tick();if(G109.camLong)G109.camLong();}catch(e){}return r;};}
 
 /* v118 : rênes plus sensibles (toucher une main suffit, glisser vers le bas tire plus), zones larges sous POUSSER ;
    les deux rênes ensemble retiennent un peu ; caméra : appui court = vue suivante, appui long = regarder derrière ;
@@ -221,4 +221,17 @@ function g128UI(){if(document.getElementById('g128css'))return;const st=document
 #g109Crv,#g109Cam{top:auto!important;bottom:calc(env(safe-area-inset-bottom) + 258px)!important;z-index:4}
 #g117 .g7e{left:8px!important;max-width:calc(100% - 136px)!important}`;document.head.appendChild(st);}
 {const o=gal91UI;gal91UI=function(u){const r=o.apply(this,arguments);try{g128UI();}catch(e){console.warn('g128',e);}return r;};}
-try{GAL_VER='v130';}catch(e){}
+
+/* v153 : 18 stalles de départ au galop, même quand le champ est plus petit (les stalles en trop restent vides),
+   la première à 1,50 m de la corde ; largeur d'une stalle = ce que permet la piste (2 m au plus) */
+var G153={n:18,lice:1.5,max:1.21,marge:1.0};/* max = écart entre deux stalles avant la v153 (2,0 × 0,605) */
+{const o=buildStalls;buildStalls=function(hs){if(!((typeof HMG!=="undefined"&&HMG)&&hs&&hs.length))return o(hs);
+  try{const ys=hs.map(h=>h.laneY).sort((a,b)=>a-b),stp=(ys.length>1?(ys[ys.length-1]-ys[0])/(ys.length-1):0)||0.605,all=hs.slice();
+    const w=Math.max(0.95,Math.min(G153.max,(TRACK_W-G153.lice-G153.marge)/G153.n));GAL_LWS=w/stp;LW=GAL_LWS;G._roG=null;
+    for(let i=hs.length;i<G153.n;i++)all.push({laneY:ys[ys.length-1]+(i-hs.length+1)*stp,num:i+1,vide:1});
+    G153.w=w;G153.stp=stp;const g=o(all);g.userData.g153=hs.length;return g;}catch(e){console.warn('g153',e);return o(hs);}};}
+/* stalles vides : pas d'ombre portée (moins de rendu au départ) */
+function g153Tick(){const S=G&&G.stalls;if(!S||!S.userData.g153||S.userData.g153ok)return;const k=S.userData.g153;let n=0;
+  S.children.forEach((b,i)=>{if(i<k)return;b.traverse(m=>{if(m.isMesh){m.castShadow=false;m.receiveShadow=false;n++;}});});if(n)S.userData.g153ok=1;}
+{const o=galRO0;galRO0=function(){if(!(typeof HMG!=="undefined"&&HMG)||!G153.w)return o();return G153.lice+G153.w/2;};}
+try{GAL_VER='v153';}catch(e){}
